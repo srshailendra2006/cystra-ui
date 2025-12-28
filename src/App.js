@@ -1,0 +1,52 @@
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './core/context/AuthContext';
+import ProtectedRoute from './core/components/ProtectedRoute';
+import MainLayout from './shared/layouts/MainLayout';
+import Dashboard from './app/pages/Dashboards/Dashboard';
+import Login from './app/pages/users/components/login';
+import Register from './app/pages/users/components/register';
+import CylinderMaster from './app/pages/Masters/cylindermaster/components/CylinderMaster';
+import CylinderInfo from './app/pages/Public/CylinderInfo/CylinderInfo';
+import './App.css';
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/signup" element={<Register />} />
+          
+          {/* Public Cylinder Info Page (QR Code Scan) */}
+          <Route path="/cyl" element={<CylinderInfo />} />
+          
+          {/* Protected Routes */}
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <MainLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            
+            {/* Masters Routes */}
+            <Route path="masters/cylinders" element={<CylinderMaster />} />
+            
+            {/* Add more protected routes here as needed */}
+          </Route>
+          
+          {/* Catch all - redirect to dashboard or login */}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
+  );
+}
+
+export default App;

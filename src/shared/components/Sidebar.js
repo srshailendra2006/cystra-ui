@@ -1,0 +1,127 @@
+import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import './Sidebar.css';
+
+const Sidebar = ({ isOpen }) => {
+  const location = useLocation();
+  const [expandedMenus, setExpandedMenus] = useState({});
+
+  const menuItems = [
+    {
+      id: 'dashboard',
+      title: 'Dashboard',
+      icon: '📊',
+      path: '/dashboard'
+    },
+    // {
+    //   id: 'users',
+    //   title: 'Users',
+    //   icon: '👥',
+    //   submenu: [
+    //     { title: 'All Users', path: '/users' },
+    //     { title: 'Add User', path: '/users/add' },
+    //     { title: 'User Roles', path: '/users/roles' }
+    //   ]
+    // },
+    {
+      id: 'masters',
+      title: 'Masters',
+      icon: '📋',
+      submenu: [
+        { title: 'Cylinders', path: '/masters/cylinders' },
+        // { title: 'Categories', path: '/masters/categories' },
+        // { title: 'Suppliers', path: '/masters/suppliers' }
+      ]
+    },
+    // {
+    //   id: 'orders',
+    //   title: 'Orders',
+    //   icon: '🛒',
+    //   path: '/orders'
+    // },
+    // {
+    //   id: 'reports',
+    //   title: 'Reports',
+    //   icon: '📈',
+    //   submenu: [
+    //     { title: 'Sales Report', path: '/reports/sales' },
+    //     { title: 'Inventory Report', path: '/reports/inventory' },
+    //     { title: 'User Report', path: '/reports/users' }
+    //   ]
+    // },
+    // {
+    //   id: 'settings',
+    //   title: 'Settings',
+    //   icon: '⚙️',
+    //   path: '/settings'
+    // }
+  ];
+
+  const toggleSubmenu = (menuId) => {
+    setExpandedMenus(prev => ({
+      ...prev,
+      [menuId]: !prev[menuId]
+    }));
+  };
+
+  const isActiveLink = (path) => {
+    return location.pathname === path;
+  };
+
+  return (
+    <aside className={`sidebar ${isOpen ? 'open' : 'closed'}`}>
+      <nav className="sidebar-nav">
+        <ul className="menu-list">
+          {menuItems.map((item) => (
+            <li key={item.id} className="menu-item">
+              {item.submenu ? (
+                <>
+                  <div
+                    className={`menu-link ${expandedMenus[item.id] ? 'expanded' : ''}`}
+                    onClick={() => toggleSubmenu(item.id)}
+                  >
+                    <span className="menu-icon">{item.icon}</span>
+                    <span className="menu-title">{item.title}</span>
+                    <span className="arrow">{expandedMenus[item.id] ? '▼' : '▶'}</span>
+                  </div>
+                  {expandedMenus[item.id] && (
+                    <ul className="submenu">
+                      {item.submenu.map((subItem, index) => (
+                        <li key={index} className="submenu-item">
+                          <Link
+                            to={subItem.path}
+                            className={`submenu-link ${isActiveLink(subItem.path) ? 'active' : ''}`}
+                          >
+                            <span className="submenu-dot">•</span>
+                            {subItem.title}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              ) : (
+                <Link
+                  to={item.path}
+                  className={`menu-link ${isActiveLink(item.path) ? 'active' : ''}`}
+                >
+                  <span className="menu-icon">{item.icon}</span>
+                  <span className="menu-title">{item.title}</span>
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+      
+      <div className="sidebar-footer">
+        <div className="version-info">
+          <span>v1.0.0</span>
+        </div>
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;
+
