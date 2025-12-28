@@ -10,9 +10,21 @@ class RoleService {
       const response = await api.get('/api/v1/roles');
       
       if (response.data.status === 'success') {
+        // Normalize API response fields to match UI expectations.
+        // API may return snake_case like: role_id, role_name, permission_level
+        const normalizedRoles = Array.isArray(response.data.data)
+          ? response.data.data.map((role) => ({
+              ...role,
+              RoleID: role.RoleID ?? role.role_id ?? role.id,
+              RoleName: role.RoleName ?? role.role_name ?? role.name,
+              PermissionLevel:
+                role.PermissionLevel ?? role.permission_level ?? role.permissionLevel ?? 0
+            }))
+          : [];
+
         return {
           success: true,
-          roles: response.data.data,
+          roles: normalizedRoles,
           results: response.data.results
         };
       } else {

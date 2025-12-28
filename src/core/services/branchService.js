@@ -11,9 +11,19 @@ class BranchService {
       const response = await api.get(`/api/v1/branches?company_id=${companyId}`);
       
       if (response.data.status === 'success') {
+        // Normalize API response fields to match UI expectations.
+        // API may return snake_case like: branch_id, branch_name
+        const normalizedBranches = Array.isArray(response.data.data)
+          ? response.data.data.map((branch) => ({
+              ...branch,
+              id: branch.id ?? branch.branch_id ?? branch.BranchID,
+              branch_name: branch.branch_name ?? branch.branchName ?? branch.name
+            }))
+          : [];
+
         return {
           success: true,
-          branches: response.data.data,
+          branches: normalizedBranches,
           results: response.data.results
         };
       } else {

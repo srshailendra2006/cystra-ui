@@ -47,16 +47,22 @@ const AddUserModal = ({ onClose, onSuccess }) => {
         // Fetch roles (all active roles - API should filter by permission level if needed)
         const roleResponse = await roleService.getAllRoles();
         if (roleResponse.success) {
-          // Filter roles based on logged-in user's permission level
-          const userPermissionLevel = user.permission_level || 0;
-          const filteredRoles = (roleResponse.roles || []).filter(
-            role => role.PermissionLevel <= userPermissionLevel
-          );
+          // Filter roles based on logged-in user's permission level (if available).
+          // If user permission level is not present in auth payload, do NOT filter (show all).
+          const userPermissionLevel =
+            user?.permission_level ?? user?.PermissionLevel ?? user?.permissionLevel;
+
+          const allRoles = roleResponse.roles || [];
+          const filteredRoles =
+            userPermissionLevel === undefined || userPermissionLevel === null
+              ? allRoles
+              : allRoles.filter((role) => (role.PermissionLevel ?? 0) <= userPermissionLevel);
+
           setRoles(filteredRoles);
         }
       } catch (error) {
         console.error('Error fetching dropdown data:', error);
-        setApiError('Failed to load form data. Please try again.');
+        setApiError(error?.message || 'Failed to load form data. Please try again.');
       } finally {
         setIsLoadingDropdowns(false);
       }
@@ -304,8 +310,8 @@ const AddUserModal = ({ onClose, onSuccess }) => {
                       >
                         <option value="">Select Branch</option>
                         {branches.map(branch => (
-                          <option key={branch.id} value={branch.id}>
-                            {branch.branch_name}
+                          <option key={branch.id ?? branch.branch_id ?? branch.BranchID} value={branch.id ?? branch.branch_id ?? branch.BranchID}>
+                            {branch.branch_name ?? branch.branchName ?? branch.name}
                           </option>
                         ))}
                       </select>
@@ -326,8 +332,8 @@ const AddUserModal = ({ onClose, onSuccess }) => {
                       >
                         <option value="">Select Role</option>
                         {roles.map(role => (
-                          <option key={role.RoleID} value={role.RoleID}>
-                            {role.RoleName}
+                          <option key={role.RoleID ?? role.role_id ?? role.id} value={role.RoleID ?? role.role_id ?? role.id}>
+                            {role.RoleName ?? role.role_name ?? role.name}
                           </option>
                         ))}
                       </select>
