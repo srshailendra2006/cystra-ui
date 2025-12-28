@@ -33,6 +33,14 @@
   animation: slideUp 0.3s ease;
 }
 
+/* Ensure the form participates in the modal flex layout so body can scroll */
+.add-user-modal form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0; /* critical for overflow scrolling in nested flex containers */
+}
+
 @keyframes slideUp {
   from {
     opacity: 0;
@@ -93,6 +101,7 @@
   padding: 28px;
   overflow-y: auto;
   flex: 1;
+  min-height: 0; /* critical for overflow scrolling in nested flex containers */
   background: #fafbfc;
 }
 
@@ -306,6 +315,7 @@
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+  flex-shrink: 0; /* keep footer visible */
   background: white;
 }
 
