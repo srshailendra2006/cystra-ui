@@ -4,6 +4,7 @@ import cylinderService from '../../../../../core/services/cylinderService';
 import CylinderForm from './CylinderForm';
 import CylinderUploadModal from './CylinderUploadModal';
 import CylinderDuplicatePreviewModal from './CylinderDuplicatePreviewModal';
+import CylinderTestingModal from './CylinderTestingModal';
 import './CylinderMaster.css';
 
 const CylinderMaster = () => {
@@ -12,7 +13,9 @@ const CylinderMaster = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showDuplicateModal, setShowDuplicateModal] = useState(false);
+  const [showTestingModal, setShowTestingModal] = useState(false);
   const [selectedCylinder, setSelectedCylinder] = useState(null);
+  const [testingCylinder, setTestingCylinder] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [error, setError] = useState('');
 
@@ -108,6 +111,11 @@ const CylinderMaster = () => {
         alert(error.message || 'Failed to delete cylinder');
       }
     }
+  };
+
+  const handleOpenTestingDetails = (cylinder) => {
+    setTestingCylinder(cylinder);
+    setShowTestingModal(true);
   };
 
   // Filter happens on server-side, but we can also filter client-side for immediate feedback
@@ -212,6 +220,13 @@ const CylinderMaster = () => {
                       </td>
                       <td>
                         <div className="action-buttons-cell">
+                          <button
+                            className="btn-icon btn-testing"
+                            onClick={() => handleOpenTestingDetails(cylinder)}
+                            title="Testing Details"
+                          >
+                            🧪
+                          </button>
                           <button 
                             className="btn-icon btn-edit"
                             onClick={() => handleEditCylinder(cylinder)}
@@ -248,6 +263,16 @@ const CylinderMaster = () => {
         <CylinderDuplicatePreviewModal 
           onClose={() => setShowDuplicateModal(false)}
           cylinders={cylinders}
+        />
+      )}
+
+      {showTestingModal && testingCylinder && (
+        <CylinderTestingModal
+          cylinder={testingCylinder}
+          onClose={() => {
+            setShowTestingModal(false);
+            setTestingCylinder(null);
+          }}
         />
       )}
     </div>

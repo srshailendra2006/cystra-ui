@@ -11,8 +11,6 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
     capacity_unit: 'Liters',
     manufacturer: '',
     manufacture_date: '',
-    last_test_date: '',
-    next_test_date: '',
     status: 'available'
   });
 
@@ -39,8 +37,6 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
       setFormData({
         ...selectedCylinder,
         manufacture_date: formatDateForInput(selectedCylinder.manufacture_date),
-        last_test_date: formatDateForInput(selectedCylinder.last_test_date),
-        next_test_date: formatDateForInput(selectedCylinder.next_test_date)
       });
     }
   }, [selectedCylinder]);
@@ -106,8 +102,6 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
       capacity_unit: 'Liters',
       manufacturer: '',
       manufacture_date: '',
-      last_test_date: '',
-      next_test_date: '',
       status: 'available'
     });
     setErrors({});
@@ -280,32 +274,6 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
               <option value="maintenance">Maintenance</option>
               <option value="retired">Retired</option>
             </select>
-          </div>
-        </div>
-
-        <div className="form-row">
-          <div className="form-group">
-            <label htmlFor="last_test_date">Last Test Date</label>
-            <input
-              type="date"
-              id="last_test_date"
-              name="last_test_date"
-              className="form-control"
-              value={formData.last_test_date}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="next_test_date">Next Test Date</label>
-            <input
-              type="date"
-              id="next_test_date"
-              name="next_test_date"
-              className="form-control"
-              value={formData.next_test_date}
-              onChange={handleChange}
-            />
           </div>
         </div>
 

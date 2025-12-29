@@ -310,6 +310,66 @@ class CylinderService {
       };
     }
   }
+
+  /**
+   * Get cylinder testing history for a cylinder
+   * Endpoint: GET /api/v1/cylinders/:cylinder_id/tests?company_id=...&branch_id=...
+   * @param {number} cylinderId
+   * @param {Object} params
+   * @param {number} params.company_id
+   * @param {number} params.branch_id
+   * @returns {Promise}
+   */
+  async getCylinderTests(cylinderId, params) {
+    try {
+      const response = await api.get(`/api/v1/cylinders/${cylinderId}/tests`, { params });
+
+      if (response.data.status === 'success') {
+        return {
+          success: true,
+          data: response.data.data || []
+        };
+      } else {
+        throw new Error(response.data.message || 'Failed to fetch cylinder tests');
+      }
+    } catch (error) {
+      console.error('Get cylinder tests error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch cylinder tests'
+      };
+    }
+  }
+
+  /**
+   * Create a new cylinder test record
+   * Endpoint: POST /api/v1/cylinders/:cylinder_id/tests
+   * NOTE: Auth token is automatically attached by api.js interceptor.
+   * @param {number} cylinderId
+   * @param {Object} testData
+   * @returns {Promise}
+   */
+  async createCylinderTest(cylinderId, testData) {
+    try {
+      const response = await api.post(`/api/v1/cylinders/${cylinderId}/tests`, testData);
+
+      if (response.data.status === 'success') {
+        return {
+          success: true,
+          data: response.data.data,
+          message: response.data.message
+        };
+      } else {
+        throw new Error(response.data.message || 'Failed to create test record');
+      }
+    } catch (error) {
+      console.error('Create cylinder test error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to create test record'
+      };
+    }
+  }
 }
 
 export default new CylinderService();
