@@ -119,6 +119,38 @@
   color: #6b7280;
 }
 
+.testing-actions-col {
+  width: 120px;
+  text-align: right;
+}
+
+.testing-actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.btn-action-icon {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.btn-action-icon:hover {
+  background: #eef2ff;
+}
+
+.btn-action-icon.danger:hover {
+  background: #fee2e2;
+}
+
+.btn-action-icon:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .testing-form {
   background: #fff;
   border: 1px solid #eef0f2;

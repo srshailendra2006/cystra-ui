@@ -370,6 +370,68 @@ class CylinderService {
       };
     }
   }
+
+  /**
+   * Update an existing cylinder test record
+   * Suggested endpoint: PUT /api/v1/cylinder-tests/:test_id
+   * (If your API uses a different path, tell me and we'll align it.)
+   * NOTE: Auth token is automatically attached by api.js interceptor.
+   * @param {number} testId
+   * @param {Object} testData
+   * @returns {Promise}
+   */
+  async updateCylinderTest(testId, testData) {
+    try {
+      const response = await api.put(`/api/v1/cylinder-tests/${testId}`, testData);
+
+      if (response.data.status === 'success') {
+        return {
+          success: true,
+          data: response.data.data,
+          message: response.data.message
+        };
+      } else {
+        throw new Error(response.data.message || 'Failed to update test record');
+      }
+    } catch (error) {
+      console.error('Update cylinder test error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to update test record'
+      };
+    }
+  }
+
+  /**
+   * Delete a cylinder test record
+   * Suggested endpoint: DELETE /api/v1/cylinder-tests/:test_id
+   * NOTE: Auth token is automatically attached by api.js interceptor.
+   * @param {number} testId
+   * @param {Object} params
+   * @param {number} params.company_id
+   * @param {number} params.branch_id
+   * @returns {Promise}
+   */
+  async deleteCylinderTest(testId, params) {
+    try {
+      const response = await api.delete(`/api/v1/cylinder-tests/${testId}`, { params });
+
+      if (response.data.status === 'success') {
+        return {
+          success: true,
+          message: response.data.message
+        };
+      } else {
+        throw new Error(response.data.message || 'Failed to delete test record');
+      }
+    } catch (error) {
+      console.error('Delete cylinder test error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to delete test record'
+      };
+    }
+  }
 }
 
 export default new CylinderService();
