@@ -103,6 +103,68 @@ class PartyService {
       };
     }
   }
+
+  /**
+   * Get party types
+   * GET /api/v1/party-types
+   */
+  async getPartyTypes() {
+    try {
+      const response = await api.get('/api/v1/party-types');
+
+      if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const types = raw
+          .filter((x) => x.is_active !== 0 && x.is_active !== false)
+          .map((x) => ({
+            id: x.id ?? x.party_type_id ?? x.type_id,
+            name: x.type_name ?? x.party_type ?? x.name
+          }))
+          .filter((x) => x.id != null && x.name);
+
+        return { success: true, data: types };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch party types');
+    } catch (error) {
+      console.error('Get party types error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch party types'
+      };
+    }
+  }
+
+  /**
+   * Get party categories
+   * GET /api/v1/party-categories
+   */
+  async getPartyCategories() {
+    try {
+      const response = await api.get('/api/v1/party-categories');
+
+      if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const categories = raw
+          .filter((x) => x.is_active !== 0 && x.is_active !== false)
+          .map((x) => ({
+            id: x.id ?? x.party_category_id ?? x.category_id,
+            name: x.category_name ?? x.party_category ?? x.name
+          }))
+          .filter((x) => x.id != null && x.name);
+
+        return { success: true, data: categories };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch party categories');
+    } catch (error) {
+      console.error('Get party categories error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch party categories'
+      };
+    }
+  }
 }
 
 export default new PartyService();

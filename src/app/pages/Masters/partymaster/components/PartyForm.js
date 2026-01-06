@@ -1,11 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import './PartyForm.css';
 
-const PartyForm = ({ onSubmit, selectedParty, onClearSelection }) => {
+const PartyForm = ({
+  onSubmit,
+  selectedParty,
+  onClearSelection,
+  partyTypes = [],
+  partyCategories = []
+}) => {
   const [formData, setFormData] = useState({
     party_code: '',
     party_name: '',
-    party_type: 'Customer',
+    party_type: '',
+    party_category: '',
     contact_person: '',
     phone: '',
     email: '',
@@ -21,7 +28,8 @@ const PartyForm = ({ onSubmit, selectedParty, onClearSelection }) => {
       setFormData({
         party_code: selectedParty.party_code || '',
         party_name: selectedParty.party_name || '',
-        party_type: selectedParty.party_type || 'Customer',
+        party_type: selectedParty.party_type || '',
+        party_category: selectedParty.party_category || '',
         contact_person: selectedParty.contact_person || '',
         phone: selectedParty.phone || '',
         email: selectedParty.email || '',
@@ -31,6 +39,15 @@ const PartyForm = ({ onSubmit, selectedParty, onClearSelection }) => {
       });
     }
   }, [selectedParty]);
+
+  // Default values when master data arrives (only when empty)
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      party_type: prev.party_type || partyTypes?.[0]?.name || '',
+      party_category: prev.party_category || partyCategories?.[0]?.name || ''
+    }));
+  }, [partyTypes, partyCategories]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -63,7 +80,8 @@ const PartyForm = ({ onSubmit, selectedParty, onClearSelection }) => {
     setFormData({
       party_code: '',
       party_name: '',
-      party_type: 'Customer',
+      party_type: partyTypes?.[0]?.name || '',
+      party_category: partyCategories?.[0]?.name || '',
       contact_person: '',
       phone: '',
       email: '',
@@ -108,13 +126,38 @@ const PartyForm = ({ onSubmit, selectedParty, onClearSelection }) => {
               value={formData.party_type}
               onChange={handleChange}
             >
-              <option value="Customer">Customer</option>
-              <option value="Supplier">Supplier</option>
-              <option value="Vendor">Vendor</option>
-              <option value="Transporter">Transporter</option>
-              <option value="Other">Other</option>
+              {partyTypes.length === 0 ? (
+                <option value="">Loading...</option>
+              ) : (
+                partyTypes.map((t) => (
+                  <option key={t.id} value={t.name}>
+                    {t.name}
+                  </option>
+                ))
+              )}
             </select>
           </div>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="party_category">Party Category</label>
+          <select
+            id="party_category"
+            name="party_category"
+            className="form-control"
+            value={formData.party_category}
+            onChange={handleChange}
+          >
+            {partyCategories.length === 0 ? (
+              <option value="">Loading...</option>
+            ) : (
+              partyCategories.map((c) => (
+                <option key={c.id} value={c.name}>
+                  {c.name}
+                </option>
+              ))
+            )}
+          </select>
         </div>
 
         <div className="form-group">

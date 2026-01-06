@@ -15,6 +15,8 @@ const PartyMaster = () => {
   const [selectedParty, setSelectedParty] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [error, setError] = useState('');
+  const [partyTypes, setPartyTypes] = useState([]);
+  const [partyCategories, setPartyCategories] = useState([]);
 
   const fetchParties = async () => {
     setIsLoading(true);
@@ -42,6 +44,26 @@ const PartyMaster = () => {
     fetchParties();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm]);
+
+  // Fetch Party Type & Category master data (for dropdowns)
+  useEffect(() => {
+    const fetchMeta = async () => {
+      try {
+        const [typesRes, categoriesRes] = await Promise.all([
+          partyService.getPartyTypes(),
+          partyService.getPartyCategories()
+        ]);
+
+        if (typesRes?.success) setPartyTypes(typesRes.data || []);
+        if (categoriesRes?.success) setPartyCategories(categoriesRes.data || []);
+      } catch (e) {
+        console.error('Error fetching party type/category:', e);
+        // Keep parties page functional even if meta fails
+      }
+    };
+
+    fetchMeta();
+  }, []);
 
   const handleSaveParty = async (partyData) => {
     try {
@@ -100,6 +122,7 @@ const PartyMaster = () => {
           (p.party_code && p.party_code.toLowerCase().includes(q)) ||
           (p.party_name && p.party_name.toLowerCase().includes(q)) ||
           (p.party_type && p.party_type.toLowerCase().includes(q)) ||
+          (p.party_category && p.party_category.toLowerCase().includes(q)) ||
           (p.phone && p.phone.toLowerCase().includes(q)) ||
           (p.email && p.email.toLowerCase().includes(q))
         );
@@ -134,6 +157,8 @@ const PartyMaster = () => {
             onSubmit={handleSaveParty}
             selectedParty={selectedParty}
             onClearSelection={() => setSelectedParty(null)}
+            partyTypes={partyTypes}
+            partyCategories={partyCategories}
           />
         </div>
 
@@ -162,6 +187,7 @@ const PartyMaster = () => {
                     <th>Party Code</th>
                     <th>Party Name</th>
                     <th>Type</th>
+                    <th>Category</th>
                     <th>Phone</th>
                     <th>Email</th>
                     <th>Actions</th>
@@ -173,6 +199,7 @@ const PartyMaster = () => {
                       <td>{party.party_code}</td>
                       <td>{party.party_name}</td>
                       <td>{party.party_type}</td>
+                      <td>{party.party_category || '-'}</td>
                       <td>{party.phone || '-'}</td>
                       <td>{party.email || '-'}</td>
                       <td>
