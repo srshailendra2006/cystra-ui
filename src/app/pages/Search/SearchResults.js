@@ -4,8 +4,34 @@ import { useAuth } from '../../../core/context/AuthContext';
 import searchService from '../../../core/services/searchService';
 import './SearchResults.css';
 
-const getPrimaryLabel = (item) => {
+const getSectionTitle = (key) => {
+  if (!key) return '';
+  if (key === 'users') return 'Users';
+  if (key === 'branches') return 'Branches';
+  if (key === 'companies') return 'Companies';
+  if (key === 'cylinders') return 'Cylinders';
+  return String(key).replace(/_/g, ' ');
+};
+
+const getPrimaryLabel = (item, sectionKey) => {
   if (!item || typeof item !== 'object') return String(item ?? '');
+
+  if (sectionKey === 'users') {
+    const fullName = [item.first_name, item.last_name].filter(Boolean).join(' ');
+    return fullName || item.username || item.email || `User #${item.id}`;
+  }
+
+  if (sectionKey === 'branches') {
+    return item.branch_name || item.branch_code || `Branch #${item.id}`;
+  }
+
+  if (sectionKey === 'companies') {
+    return item.company_name || item.company_code || `Company #${item.id}`;
+  }
+
+  if (sectionKey === 'cylinders') {
+    return item.cylinder_code || item.barcode_number || item.serial_number || `Cylinder #${item.id}`;
+  }
 
   return (
     item.cylinder_code ||
@@ -22,15 +48,37 @@ const getPrimaryLabel = (item) => {
   );
 };
 
-const getSecondaryLabel = (item) => {
+const getSecondaryLabel = (item, sectionKey) => {
   if (!item || typeof item !== 'object') return '';
-  return [
-    item.email ? `Email: ${item.email}` : null,
-    item.branch_name ? `Branch: ${item.branch_name}` : null,
-    item.company_name ? `Company: ${item.company_name}` : null
-  ]
-    .filter(Boolean)
-    .join(' • ');
+
+  if (sectionKey === 'users') {
+    return [item.username ? `@${item.username}` : null, item.email ? item.email : null]
+      .filter(Boolean)
+      .join(' • ');
+  }
+
+  if (sectionKey === 'branches') {
+    return [item.branch_code ? `Code: ${item.branch_code}` : null, item.id ? `ID: ${item.id}` : null]
+      .filter(Boolean)
+      .join(' • ');
+  }
+
+  if (sectionKey === 'companies') {
+    return [item.company_code ? `Code: ${item.company_code}` : null, item.id ? `ID: ${item.id}` : null]
+      .filter(Boolean)
+      .join(' • ');
+  }
+
+  if (sectionKey === 'cylinders') {
+    return [
+      item.barcode_number ? `Barcode: ${item.barcode_number}` : null,
+      item.serial_number ? `Serial: ${item.serial_number}` : null
+    ]
+      .filter(Boolean)
+      .join(' • ');
+  }
+
+  return item.id ? `ID: ${item.id}` : '';
 };
 
 const SearchResults = () => {
@@ -43,6 +91,7 @@ const SearchResults = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [results, setResults] = useState(null);
+  const [selected, setSelected] = useState(null); // { sectionKey, item }
 
   useEffect(() => {
     const run = async () => {
@@ -80,17 +129,21 @@ const SearchResults = () => {
     }));
   }, [results]);
 
-  const handleOpenResult = (item) => {
-    // Best-effort navigation without needing new detail pages.
-    // Cylinders → open public cylinder info screen if barcode exists.
-    if (item?.barcode_number) {
-      navigate(`/cyl?info=${encodeURIComponent(item.barcode_number)}`);
+  const handleOpenResult = (sectionKey, item) => {
+    if (sectionKey === 'cylinders') {
+      // Prefer public cylinder info by barcode
+      if (item?.barcode_number) {
+        navigate(`/cyl?info=${encodeURIComponent(item.barcode_number)}`);
+        return;
+      }
+      // Otherwise jump to cylinder master with a prefilled search
+      const prefill = item?.cylinder_code || item?.serial_number || String(item?.id || '');
+      navigate(`/masters/cylinders?search=${encodeURIComponent(prefill)}`);
       return;
     }
 
-    // Otherwise, navigate to the most relevant list page for now.
-    // (Can be expanded later when you add user/branch/company detail pages.)
-    navigate('/dashboard');
+    // No dedicated pages yet for users/branches/companies → show a small details modal
+    setSelected({ sectionKey, item });
   };
 
   return (
@@ -114,7 +167,7 @@ const SearchResults = () => {
           .filter((s) => s.items.length > 0)
           .map((section) => (
             <div key={section.key} className="global-search-section">
-              <div className="global-search-section-title">{section.key}</div>
+              <div className="global-search-section-title">{getSectionTitle(section.key)}</div>
 
               <div className="global-search-list">
                 {section.items.map((item, idx) => (
@@ -123,18 +176,70 @@ const SearchResults = () => {
                     className="global-search-item"
                     role="button"
                     tabIndex={0}
-                    onClick={() => handleOpenResult(item)}
+                    onClick={() => handleOpenResult(section.key, item)}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleOpenResult(item);
+                      if (e.key === 'Enter') handleOpenResult(section.key, item);
                     }}
                   >
-                    <div className="global-search-item-title">{getPrimaryLabel(item)}</div>
-                    <div className="global-search-item-meta">{getSecondaryLabel(item)}</div>
+                    <div className="global-search-item-title">{getPrimaryLabel(item, section.key)}</div>
+                    <div className="global-search-item-meta">{getSecondaryLabel(item, section.key)}</div>
                   </div>
                 ))}
               </div>
             </div>
           ))}
+
+      {selected && (
+        <div className="global-search-modal-overlay" onClick={() => setSelected(null)}>
+          <div className="global-search-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="global-search-modal-header">
+              <div className="global-search-modal-title">
+                {getSectionTitle(selected.sectionKey)} Details
+              </div>
+              <button className="global-search-modal-close" onClick={() => setSelected(null)}>
+                ×
+              </button>
+            </div>
+            <div className="global-search-modal-body">
+              {selected.sectionKey === 'users' && (
+                <div className="global-search-kv">
+                  <div><strong>ID:</strong> {selected.item.id}</div>
+                  <div><strong>Name:</strong> {[selected.item.first_name, selected.item.last_name].filter(Boolean).join(' ')}</div>
+                  <div><strong>Username:</strong> {selected.item.username || '-'}</div>
+                  <div><strong>Email:</strong> {selected.item.email || '-'}</div>
+                </div>
+              )}
+
+              {selected.sectionKey === 'branches' && (
+                <div className="global-search-kv">
+                  <div><strong>ID:</strong> {selected.item.id}</div>
+                  <div><strong>Branch:</strong> {selected.item.branch_name}</div>
+                  <div><strong>Code:</strong> {selected.item.branch_code || '-'}</div>
+                </div>
+              )}
+
+              {selected.sectionKey === 'companies' && (
+                <div className="global-search-kv">
+                  <div><strong>ID:</strong> {selected.item.id}</div>
+                  <div><strong>Company:</strong> {selected.item.company_name}</div>
+                  <div><strong>Code:</strong> {selected.item.company_code || '-'}</div>
+                </div>
+              )}
+
+              {selected.sectionKey !== 'users' &&
+                selected.sectionKey !== 'branches' &&
+                selected.sectionKey !== 'companies' && (
+                  <pre className="global-search-json">{JSON.stringify(selected.item, null, 2)}</pre>
+                )}
+            </div>
+            <div className="global-search-modal-footer">
+              <button className="global-search-modal-btn" onClick={() => setSelected(null)}>
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

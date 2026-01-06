@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../../../../core/context/AuthContext';
 import cylinderService from '../../../../../core/services/cylinderService';
 import CylinderForm from './CylinderForm';
@@ -9,6 +10,7 @@ import './CylinderMaster.css';
 
 const CylinderMaster = () => {
   const { user } = useAuth();
+  const location = useLocation();
   const [cylinders, setCylinders] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -47,9 +49,20 @@ const CylinderMaster = () => {
     }
   };
 
+  // Prefill search from URL: /masters/cylinders?search=...
+  useEffect(() => {
+    const sp = new URLSearchParams(location.search);
+    const prefill = (sp.get('search') || '').trim();
+    if (prefill && prefill !== searchTerm) {
+      setSearchTerm(prefill);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.search]);
+
   useEffect(() => {
     fetchCylinders();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
 
   const handleAddCylinder = async (cylinderData) => {
     try {
@@ -195,7 +208,7 @@ const CylinderMaster = () => {
                 <thead>
                   <tr>
                     <th>Cylinder Code</th>
-                    <th>Serial Number</th>
+                    <th>PESO Number</th>
                     <th>Barcode Number</th>
                     <th>Type</th>
                     <th>Capacity</th>
