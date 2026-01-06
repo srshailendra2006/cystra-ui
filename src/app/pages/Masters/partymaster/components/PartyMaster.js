@@ -1,0 +1,210 @@
+import React, { useEffect, useState } from 'react';
+import { useAuth } from '../../../../../core/context/AuthContext';
+import partyService from '../../../../../core/services/partyService';
+import PartyForm from './PartyForm';
+import './PartyMaster.css';
+
+const PartyMaster = () => {
+  const { user } = useAuth();
+
+  const companyId = user?.company_id || 1;
+  const branchId = user?.branch_id || 1;
+
+  const [parties, setParties] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedParty, setSelectedParty] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [error, setError] = useState('');
+
+  const fetchParties = async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const res = await partyService.getParties({
+        company_id: companyId,
+        branch_id: branchId,
+        page: 1,
+        limit: 100,
+        search: searchTerm || undefined
+      });
+      if (res.success) {
+        setParties(res.data || []);
+      }
+    } catch (e) {
+      console.error('Error fetching parties:', e);
+      setError(e.message || 'Failed to load parties');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchParties();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
+
+  const handleSaveParty = async (partyData) => {
+    try {
+      const payload = {
+        ...partyData,
+        company_id: companyId,
+        branch_id: branchId,
+        created_by: user?.user_id || user?.id || 1
+      };
+
+      if (selectedParty?.id) {
+        const res = await partyService.updateParty(selectedParty.id, payload);
+        if (res.success) {
+          alert('Party updated successfully!');
+          setSelectedParty(null);
+          fetchParties();
+        }
+      } else {
+        const res = await partyService.createParty(payload);
+        if (res.success) {
+          alert('Party added successfully!');
+          fetchParties();
+        }
+      }
+    } catch (e) {
+      console.error('Error saving party:', e);
+      alert(e.message || 'Failed to save party');
+    }
+  };
+
+  const handleEditParty = (party) => {
+    setSelectedParty(party);
+  };
+
+  const handleDeleteParty = async (partyId) => {
+    if (!window.confirm('Are you sure you want to delete this party?')) return;
+    try {
+      const res = await partyService.deleteParty(partyId, {
+        company_id: companyId,
+        branch_id: branchId
+      });
+      if (res.success) {
+        alert('Party deleted successfully!');
+        fetchParties();
+      }
+    } catch (e) {
+      console.error('Error deleting party:', e);
+      alert(e.message || 'Failed to delete party');
+    }
+  };
+
+  const filteredParties = searchTerm
+    ? parties.filter((p) => {
+        const q = searchTerm.toLowerCase();
+        return (
+          (p.party_code && p.party_code.toLowerCase().includes(q)) ||
+          (p.party_name && p.party_name.toLowerCase().includes(q)) ||
+          (p.party_type && p.party_type.toLowerCase().includes(q)) ||
+          (p.phone && p.phone.toLowerCase().includes(q)) ||
+          (p.email && p.email.toLowerCase().includes(q))
+        );
+      })
+    : parties;
+
+  return (
+    <div className="party-master">
+      <div className="party-header">
+        <h1>Party Information</h1>
+        <p className="party-subtitle">Manage party master data and contacts</p>
+      </div>
+
+      <div className="party-actions">
+        <div className="search-section">
+          <input
+            type="text"
+            placeholder="Search parties..."
+            className="search-input"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <span className="search-icon">🔍</span>
+        </div>
+      </div>
+
+      {error && <div className="party-error">{error}</div>}
+
+      <div className="party-content">
+        <div className="party-form-section">
+          <PartyForm
+            onSubmit={handleSaveParty}
+            selectedParty={selectedParty}
+            onClearSelection={() => setSelectedParty(null)}
+          />
+        </div>
+
+        <div className="party-list-section">
+          <div className="list-header">
+            <h3>Party List</h3>
+            <span className="count-badge">{filteredParties.length} Parties</span>
+          </div>
+
+          {isLoading ? (
+            <div className="loading-state">
+              <div className="spinner"></div>
+              <p>Loading parties...</p>
+            </div>
+          ) : filteredParties.length === 0 ? (
+            <div className="empty-state">
+              <span className="empty-icon">👥</span>
+              <p>No parties found</p>
+              <span className="empty-hint">Add a party using the form</span>
+            </div>
+          ) : (
+            <div className="party-table-wrapper">
+              <table className="party-table">
+                <thead>
+                  <tr>
+                    <th>Party Code</th>
+                    <th>Party Name</th>
+                    <th>Type</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredParties.map((party) => (
+                    <tr key={party.id}>
+                      <td>{party.party_code}</td>
+                      <td>{party.party_name}</td>
+                      <td>{party.party_type}</td>
+                      <td>{party.phone || '-'}</td>
+                      <td>{party.email || '-'}</td>
+                      <td>
+                        <div className="action-buttons-cell">
+                          <button
+                            className="btn-icon btn-edit"
+                            onClick={() => handleEditParty(party)}
+                            title="Edit"
+                          >
+                            ✏️
+                          </button>
+                          <button
+                            className="btn-icon btn-delete"
+                            onClick={() => handleDeleteParty(party.id)}
+                            title="Delete"
+                          >
+                            🗑️
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PartyMaster;
+
+

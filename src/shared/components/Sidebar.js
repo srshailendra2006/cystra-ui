@@ -29,6 +29,7 @@ const Sidebar = ({ isOpen }) => {
       icon: '📋',
       submenu: [
         { title: 'Cylinders', path: '/masters/cylinders' },
+        { title: 'Parties', path: '/masters/parties' },
         // { title: 'Categories', path: '/masters/categories' },
         // { title: 'Suppliers', path: '/masters/suppliers' }
       ]
@@ -116,7 +117,17 @@ const Sidebar = ({ isOpen }) => {
       
       <div className="sidebar-footer">
         <div className="version-info">
-          <span>v1.0.0</span>
+        <span style={{ color: 'red', fontWeight: 700 }}>
+  Powered by{' '}
+  <a
+    href="https://vyoma-tech.com/"
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{ color: 'inherit', fontWeight: 'inherit', textDecoration: 'underline' }}
+  >
+    Vyoma Tech
+  </a>
+</span>
         </div>
       </div>
     </aside>
