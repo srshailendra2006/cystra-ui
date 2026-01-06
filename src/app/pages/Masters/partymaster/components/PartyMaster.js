@@ -18,6 +18,18 @@ const PartyMaster = () => {
   const [partyTypes, setPartyTypes] = useState([]);
   const [partyCategories, setPartyCategories] = useState([]);
 
+  const partyTypeNameById = React.useMemo(() => {
+    const map = new Map();
+    (partyTypes || []).forEach((t) => map.set(String(t.id), t.name));
+    return map;
+  }, [partyTypes]);
+
+  const partyCategoryNameById = React.useMemo(() => {
+    const map = new Map();
+    (partyCategories || []).forEach((c) => map.set(String(c.id), c.name));
+    return map;
+  }, [partyCategories]);
+
   const fetchParties = async () => {
     setIsLoading(true);
     setError('');
@@ -74,6 +86,10 @@ const PartyMaster = () => {
         created_by: user?.user_id || user?.id || 1
       };
 
+      // Ensure IDs are numbers or null (API expects IDs, optional)
+      payload.party_type_id = payload.party_type_id ? Number(payload.party_type_id) : null;
+      payload.party_category_id = payload.party_category_id ? Number(payload.party_category_id) : null;
+
       if (selectedParty?.id) {
         const res = await partyService.updateParty(selectedParty.id, payload);
         if (res.success) {
@@ -118,11 +134,16 @@ const PartyMaster = () => {
   const filteredParties = searchTerm
     ? parties.filter((p) => {
         const q = searchTerm.toLowerCase();
+        const typeName = p.party_type_id ? partyTypeNameById.get(String(p.party_type_id)) : '';
+        const categoryName = p.party_category_id
+          ? partyCategoryNameById.get(String(p.party_category_id))
+          : '';
+
         return (
           (p.party_code && p.party_code.toLowerCase().includes(q)) ||
           (p.party_name && p.party_name.toLowerCase().includes(q)) ||
-          (p.party_type && p.party_type.toLowerCase().includes(q)) ||
-          (p.party_category && p.party_category.toLowerCase().includes(q)) ||
+          (typeName && typeName.toLowerCase().includes(q)) ||
+          (categoryName && categoryName.toLowerCase().includes(q)) ||
           (p.phone && p.phone.toLowerCase().includes(q)) ||
           (p.email && p.email.toLowerCase().includes(q))
         );
@@ -198,8 +219,17 @@ const PartyMaster = () => {
                     <tr key={party.id}>
                       <td>{party.party_code}</td>
                       <td>{party.party_name}</td>
-                      <td>{party.party_type}</td>
-                      <td>{party.party_category || '-'}</td>
+                      <td>
+                        {party.party_type_id
+                          ? partyTypeNameById.get(String(party.party_type_id)) || party.party_type_id
+                          : '-'}
+                      </td>
+                      <td>
+                        {party.party_category_id
+                          ? partyCategoryNameById.get(String(party.party_category_id)) ||
+                            party.party_category_id
+                          : '-'}
+                      </td>
                       <td>{party.phone || '-'}</td>
                       <td>{party.email || '-'}</td>
                       <td>

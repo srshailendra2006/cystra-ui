@@ -11,8 +11,8 @@ const PartyForm = ({
   const [formData, setFormData] = useState({
     party_code: '',
     party_name: '',
-    party_type: '',
-    party_category: '',
+    party_type_id: '',
+    party_category_id: '',
     contact_person: '',
     phone: '',
     email: '',
@@ -28,8 +28,8 @@ const PartyForm = ({
       setFormData({
         party_code: selectedParty.party_code || '',
         party_name: selectedParty.party_name || '',
-        party_type: selectedParty.party_type || '',
-        party_category: selectedParty.party_category || '',
+        party_type_id: selectedParty.party_type_id ?? '',
+        party_category_id: selectedParty.party_category_id ?? '',
         contact_person: selectedParty.contact_person || '',
         phone: selectedParty.phone || '',
         email: selectedParty.email || '',
@@ -44,8 +44,9 @@ const PartyForm = ({
   useEffect(() => {
     setFormData((prev) => ({
       ...prev,
-      party_type: prev.party_type || partyTypes?.[0]?.name || '',
-      party_category: prev.party_category || partyCategories?.[0]?.name || ''
+      // IDs are optional; keep empty unless you want to default-select first.
+      party_type_id: prev.party_type_id ?? '',
+      party_category_id: prev.party_category_id ?? ''
     }));
   }, [partyTypes, partyCategories]);
 
@@ -80,8 +81,8 @@ const PartyForm = ({
     setFormData({
       party_code: '',
       party_name: '',
-      party_type: partyTypes?.[0]?.name || '',
-      party_category: partyCategories?.[0]?.name || '',
+      party_type_id: '',
+      party_category_id: '',
       contact_person: '',
       phone: '',
       email: '',
@@ -121,20 +122,17 @@ const PartyForm = ({
             <label htmlFor="party_type">Party Type</label>
             <select
               id="party_type"
-              name="party_type"
+              name="party_type_id"
               className="form-control"
-              value={formData.party_type}
+              value={formData.party_type_id}
               onChange={handleChange}
             >
-              {partyTypes.length === 0 ? (
-                <option value="">Loading...</option>
-              ) : (
-                partyTypes.map((t) => (
-                  <option key={t.id} value={t.name}>
-                    {t.name}
-                  </option>
-                ))
-              )}
+              <option value="">Select Type</option>
+              {partyTypes.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -143,20 +141,17 @@ const PartyForm = ({
           <label htmlFor="party_category">Party Category</label>
           <select
             id="party_category"
-            name="party_category"
+            name="party_category_id"
             className="form-control"
-            value={formData.party_category}
+            value={formData.party_category_id}
             onChange={handleChange}
           >
-            {partyCategories.length === 0 ? (
-              <option value="">Loading...</option>
-            ) : (
-              partyCategories.map((c) => (
-                <option key={c.id} value={c.name}>
-                  {c.name}
-                </option>
-              ))
-            )}
+            <option value="">Select Category</option>
+            {partyCategories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
           </select>
         </div>
 

@@ -117,7 +117,7 @@ class PartyService {
         const types = raw
           .filter((x) => x.is_active !== 0 && x.is_active !== false)
           .map((x) => ({
-            id: x.id ?? x.party_type_id ?? x.type_id,
+            id: x.PartyTypeID ?? x.partyTypeID ?? x.id ?? x.party_type_id ?? x.type_id,
             name: x.type_name ?? x.party_type ?? x.name
           }))
           .filter((x) => x.id != null && x.name);
@@ -148,7 +148,8 @@ class PartyService {
         const categories = raw
           .filter((x) => x.is_active !== 0 && x.is_active !== false)
           .map((x) => ({
-            id: x.id ?? x.party_category_id ?? x.category_id,
+            id:
+              x.PartyCategoryID ?? x.partyCategoryID ?? x.id ?? x.party_category_id ?? x.category_id,
             name: x.category_name ?? x.party_category ?? x.name
           }))
           .filter((x) => x.id != null && x.name);
