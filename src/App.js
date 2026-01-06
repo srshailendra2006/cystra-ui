@@ -8,6 +8,7 @@ import Login from './app/pages/users/components/login';
 import Register from './app/pages/users/components/register';
 import CylinderMaster from './app/pages/Masters/cylindermaster/components/CylinderMaster';
 import CylinderInfo from './app/pages/Public/CylinderInfo/CylinderInfo';
+import SearchResults from './app/pages/Search/SearchResults';
 import './App.css';
 
 function App() {
@@ -34,6 +35,7 @@ function App() {
           >
             <Route index element={<Navigate to="/dashboard" replace />} />
             <Route path="dashboard" element={<Dashboard />} />
+            <Route path="search" element={<SearchResults />} />
             
             {/* Masters Routes */}
             <Route path="masters/cylinders" element={<CylinderMaster />} />

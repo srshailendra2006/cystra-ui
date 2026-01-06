@@ -8,6 +8,7 @@ const Header = ({ toggleSidebar }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [globalQuery, setGlobalQuery] = useState('');
   const menuRef = useRef(null);
 
   // Close dropdown when clicking outside
@@ -64,8 +65,33 @@ const Header = ({ toggleSidebar }) => {
             type="text" 
             placeholder="Search..." 
             className="search-input"
+            value={globalQuery}
+            onChange={(e) => setGlobalQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                const q = globalQuery.trim();
+                if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+              }
+            }}
           />
-          <span className="search-icon">🔍</span>
+          <span
+            className="search-icon"
+            role="button"
+            tabIndex={0}
+            onClick={() => {
+              const q = globalQuery.trim();
+              if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                const q = globalQuery.trim();
+                if (q) navigate(`/search?q=${encodeURIComponent(q)}`);
+              }
+            }}
+            title="Search"
+          >
+            🔍
+          </span>
         </div>
       </div>
       

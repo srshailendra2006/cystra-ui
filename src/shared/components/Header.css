@@ -90,6 +90,8 @@
   top: 50%;
   transform: translateY(-50%);
   font-size: 16px;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 /* Header Right */
