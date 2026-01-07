@@ -36,6 +36,18 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
 
   const selectedCountryId = useMemo(() => (form.country_id ? Number(form.country_id) : null), [form.country_id]);
   const selectedStateId = useMemo(() => (form.state_id ? Number(form.state_id) : null), [form.state_id]);
+  const selectedCountry = useMemo(
+    () => countries.find((c) => String(c.value) === String(form.country_id)),
+    [countries, form.country_id]
+  );
+  const selectedState = useMemo(
+    () => states.find((s) => String(s.value) === String(form.state_id)),
+    [states, form.state_id]
+  );
+  const selectedCity = useMemo(
+    () => cities.find((c) => String(c.value) === String(form.city_id)),
+    [cities, form.city_id]
+  );
 
   const debounce = (fn, ms) => {
     let t;
@@ -304,6 +316,27 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                   onBlur={() => setTimeout(() => setCountryOpen(false), 150)}
                   placeholder="Type to search country..."
                 />
+                {!!form.country_id && (
+                  <button
+                    type="button"
+                    className="combo-clear"
+                    title="Clear country"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setForm((p) => ({ ...p, country_id: '', state_id: '', city_id: '' }));
+                      setCountryQuery('');
+                      setStateQuery('');
+                      setCityQuery('');
+                      setCountryOpen(false);
+                      setStateOpen(false);
+                      setCityOpen(false);
+                      setStates([]);
+                      setCities([]);
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
                 <span className="combo-chevron">▾</span>
                 {countryOpen && (
                   <div className="combo-list">
@@ -325,12 +358,16 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                             setCountryOpen(false);
                           }}
                         >
-                          {c.label}
+                          <span>{c.label}</span>
+                          {c.country_code ? <span className="combo-code">{c.country_code}</span> : null}
                         </div>
                       ))
                     )}
                   </div>
                 )}
+                {selectedCountry?.country_code ? (
+                  <div className="combo-selected-code">Code: {selectedCountry.country_code}</div>
+                ) : null}
               </div>
             </div>
 
@@ -353,6 +390,24 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                   placeholder={selectedCountryId ? 'Type to search state...' : 'Select country first'}
                   disabled={!selectedCountryId}
                 />
+                {!!form.state_id && (
+                  <button
+                    type="button"
+                    className="combo-clear"
+                    title="Clear state"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setForm((p) => ({ ...p, state_id: '', city_id: '' }));
+                      setStateQuery('');
+                      setCityQuery('');
+                      setStateOpen(false);
+                      setCityOpen(false);
+                      setCities([]);
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
                 <span className="combo-chevron">▾</span>
                 {stateOpen && selectedCountryId && (
                   <div className="combo-list">
@@ -373,12 +428,16 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                             setStateOpen(false);
                           }}
                         >
-                          {s.label}
+                          <span>{s.label}</span>
+                          {s.state_code ? <span className="combo-code">{s.state_code}</span> : null}
                         </div>
                       ))
                     )}
                   </div>
                 )}
+                {selectedState?.state_code ? (
+                  <div className="combo-selected-code">Code: {selectedState.state_code}</div>
+                ) : null}
               </div>
             </div>
 
@@ -401,6 +460,21 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                   placeholder={selectedStateId ? 'Type to search city...' : 'Select state first'}
                   disabled={!selectedStateId}
                 />
+                {!!form.city_id && (
+                  <button
+                    type="button"
+                    className="combo-clear"
+                    title="Clear city"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setForm((p) => ({ ...p, city_id: '' }));
+                      setCityQuery('');
+                      setCityOpen(false);
+                    }}
+                  >
+                    ×
+                  </button>
+                )}
                 <span className="combo-chevron">▾</span>
                 {cityOpen && selectedStateId && (
                   <div className="combo-list">
@@ -420,12 +494,16 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                             setCityOpen(false);
                           }}
                         >
-                          {c.label}
+                          <span>{c.label}</span>
+                          {c.city_code ? <span className="combo-code">{c.city_code}</span> : null}
                         </div>
                       ))
                     )}
                   </div>
                 )}
+                {selectedCity?.city_code ? (
+                  <div className="combo-selected-code">Code: {selectedCity.city_code}</div>
+                ) : null}
               </div>
             </div>
 
