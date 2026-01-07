@@ -287,6 +287,7 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
   const onCountryKeyDown = (e) => {
     if (!countryOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       setCountryOpen(true);
+      setCountryActiveIndex(0);
       return;
     }
     if (!countryOpen) return;
@@ -316,6 +317,7 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     if (!selectedCountryId) return;
     if (!stateOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       setStateOpen(true);
+      setStateActiveIndex(0);
       return;
     }
     if (!stateOpen) return;
@@ -345,6 +347,7 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     if (!selectedStateId) return;
     if (!cityOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       setCityOpen(true);
+      setCityActiveIndex(0);
       return;
     }
     if (!cityOpen) return;
@@ -439,10 +442,12 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                   onChange={(e) => {
                     setCountryQuery(e.target.value);
                     setCountryOpen(true);
+                    setCountryActiveIndex(0);
                     debouncedCountrySearch(e.target.value);
                   }}
                   onFocus={async () => {
                     setCountryOpen(true);
+                    setCountryActiveIndex(0);
                     if (!countries.length) await fetchCountries('ind');
                   }}
                   onBlur={() => setTimeout(() => setCountryOpen(false), 150)}
@@ -508,11 +513,13 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                   onChange={(e) => {
                     setStateQuery(e.target.value);
                     setStateOpen(true);
+                    setStateActiveIndex(0);
                     debouncedStateSearch(e.target.value);
                   }}
                   onFocus={async () => {
                     if (!selectedCountryId) return;
                     setStateOpen(true);
+                    setStateActiveIndex(0);
                     if (!states.length) await fetchStates(selectedCountryId, '');
                   }}
                   onBlur={() => setTimeout(() => setStateOpen(false), 150)}
@@ -576,11 +583,13 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                   onChange={(e) => {
                     setCityQuery(e.target.value);
                     setCityOpen(true);
+                    setCityActiveIndex(0);
                     debouncedCitySearch(e.target.value);
                   }}
                   onFocus={async () => {
                     if (!selectedStateId) return;
                     setCityOpen(true);
+                    setCityActiveIndex(0);
                     if (!cities.length) await fetchCities(selectedStateId, '');
                   }}
                   onBlur={() => setTimeout(() => setCityOpen(false), 150)}

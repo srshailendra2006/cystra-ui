@@ -158,6 +158,12 @@
   background: #eef2ff;
 }
 
+.party-address-grid .combo .combo-item.active {
+  background: #e0e7ff;
+  outline: 2px solid rgba(102, 126, 234, 0.35);
+  outline-offset: -2px;
+}
+
 .party-address-grid .combo .combo-empty {
   padding: 10px 12px;
   color: #6b7280;
