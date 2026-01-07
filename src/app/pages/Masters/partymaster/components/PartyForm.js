@@ -553,7 +553,7 @@ const PartyForm = ({
               <tr>
                 <th>Type</th>
                 <th>Address</th>
-                <th>Pin</th>
+                <th>Pincode</th>
                 <th>Default</th>
                 <th className="addresses-actions">Actions</th>
               </tr>
@@ -572,7 +572,7 @@ const PartyForm = ({
                     <tr key={a.address_id ?? a._tempId ?? idx}>
                       <td>{a.address_type}</td>
                       <td>{[a.address1, a.address2, a.address3].filter(Boolean).join(', ')}</td>
-                      <td>{a.pin_code || '-'}</td>
+                      <td>{a.pincode || a.pin_code || '-'}</td>
                       <td>{a.is_default ? 'Yes' : 'No'}</td>
                       <td className="addresses-actions">
                         <button

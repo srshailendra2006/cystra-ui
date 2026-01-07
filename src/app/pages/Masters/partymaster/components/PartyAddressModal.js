@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './PartyAddressModal.css';
 
-const ADDRESS_TYPES = ['Billing', 'Shipping', 'Office', 'Plant', 'Other'];
+const ADDRESS_TYPES = ['Billing', 'Shipping', 'Registered', 'Office', 'Plant', 'Other'];
 
 const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
   const [error, setError] = useState('');
@@ -11,9 +11,11 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     address1: '',
     address2: '',
     address3: '',
-    pin_code: '',
-    is_default: false,
-    is_active: true
+    city_id: '',
+    state_id: '',
+    country_id: '',
+    pincode: '',
+    is_default: false
   });
 
   useEffect(() => {
@@ -24,12 +26,11 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
         address1: initialValue.address1 ?? initialValue.Address1 ?? '',
         address2: initialValue.address2 ?? initialValue.Address2 ?? '',
         address3: initialValue.address3 ?? initialValue.Address3 ?? '',
-        pin_code: initialValue.pin_code ?? initialValue.PinCode ?? '',
+        city_id: initialValue.city_id ?? initialValue.CityID ?? '',
+        state_id: initialValue.state_id ?? initialValue.StateID ?? '',
+        country_id: initialValue.country_id ?? initialValue.CountryID ?? '',
+        pincode: initialValue.pincode ?? initialValue.pin_code ?? initialValue.PinCode ?? '',
         is_default: !!(initialValue.is_default ?? initialValue.IsDefault),
-        is_active:
-          initialValue.is_active === undefined
-            ? true
-            : !!(initialValue.is_active ?? initialValue.IsActive)
       });
     }
   }, [initialValue]);
@@ -58,9 +59,11 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
       address1: form.address1.trim(),
       address2: form.address2.trim() || null,
       address3: form.address3.trim() || null,
-      pin_code: form.pin_code.trim() || null,
-      is_default: !!form.is_default,
-      is_active: !!form.is_active
+      city_id: form.city_id ? Number(form.city_id) : null,
+      state_id: form.state_id ? Number(form.state_id) : null,
+      country_id: form.country_id ? Number(form.country_id) : null,
+      pincode: form.pincode.trim() || null,
+      is_default: !!form.is_default
     });
   };
 
@@ -90,12 +93,37 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
             </div>
 
             <div className="form-group">
-              <label>Pin Code</label>
+              <label>Pincode</label>
               <input
-                name="pin_code"
-                value={form.pin_code}
+                name="pincode"
+                value={form.pincode}
                 onChange={handleChange}
                 placeholder="e.g., 560001"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>City ID</label>
+              <input name="city_id" value={form.city_id} onChange={handleChange} placeholder="e.g., 12" />
+            </div>
+
+            <div className="form-group">
+              <label>State ID</label>
+              <input
+                name="state_id"
+                value={form.state_id}
+                onChange={handleChange}
+                placeholder="e.g., 5"
+              />
+            </div>
+
+            <div className="form-group">
+              <label>Country ID</label>
+              <input
+                name="country_id"
+                value={form.country_id}
+                onChange={handleChange}
+                placeholder="e.g., 1"
               />
             </div>
 
@@ -138,18 +166,6 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                   onChange={handleChange}
                 />
                 Default
-              </label>
-            </div>
-
-            <div className="form-group">
-              <label className="party-address-checkbox">
-                <input
-                  type="checkbox"
-                  name="is_active"
-                  checked={!!form.is_active}
-                  onChange={handleChange}
-                />
-                Active
               </label>
             </div>
           </div>

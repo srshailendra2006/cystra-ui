@@ -108,9 +108,11 @@ const PartyMaster = () => {
     address1: a.address1 ?? a.Address1 ?? '',
     address2: a.address2 ?? a.Address2 ?? null,
     address3: a.address3 ?? a.Address3 ?? null,
-    pin_code: a.pin_code ?? a.PinCode ?? null,
-    is_default: !!(a.is_default ?? a.IsDefault),
-    is_active: a.is_active === undefined ? true : !!(a.is_active ?? a.IsActive)
+    city_id: a.city_id ?? a.CityID ?? null,
+    state_id: a.state_id ?? a.StateID ?? null,
+    country_id: a.country_id ?? a.CountryID ?? null,
+    pincode: a.pincode ?? a.pin_code ?? a.PinCode ?? null,
+    is_default: a.is_default ?? a.IsDefault ?? false
   });
 
   const syncPartyAddresses = async (partyId) => {
@@ -130,13 +132,15 @@ const PartyMaster = () => {
         company_id: companyId,
         branch_id: branchId,
         address: {
-          AddressType: addr.address_type,
-          Address1: addr.address1,
-          Address2: addr.address2,
-          Address3: addr.address3,
-          PinCode: addr.pin_code,
-          IsDefault: !!addr.is_default,
-          IsActive: addr.is_active === undefined ? true : !!addr.is_active
+          address_type: addr.address_type,
+          address1: addr.address1,
+          address2: addr.address2 ?? null,
+          address3: addr.address3 ?? null,
+          city_id: addr.city_id ?? null,
+          state_id: addr.state_id ?? null,
+          country_id: addr.country_id ?? null,
+          pincode: addr.pincode ?? null,
+          is_default: addr.is_default ?? null
         }
       };
 
