@@ -273,6 +273,110 @@ class PartyService {
   }
 
   /**
+   * Countries dropdown
+   * GET /api/v1/countries?dropdown=true&search=...
+   * Response when dropdown=true: { label, value, country_code? }
+   */
+  async getCountries(params = {}) {
+    try {
+      const response = await api.get('/api/v1/countries', {
+        params: { dropdown: true, ...params }
+      });
+
+      if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const items = raw
+          .map((x) => ({
+            value: x.value ?? x.id,
+            label: x.label ?? x.country_name ?? x.name,
+            country_code: x.country_code ?? x.countryCode ?? x.code
+          }))
+          .filter((x) => x.value != null && x.label);
+
+        return { success: true, data: items };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch countries');
+    } catch (error) {
+      console.error('Get countries error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch countries'
+      };
+    }
+  }
+
+  /**
+   * States dropdown by country
+   * GET /api/v1/states?country_id=...&dropdown=true&search=...
+   * Response when dropdown=true: { label, value, state_code?, country_id? }
+   */
+  async getStates(params = {}) {
+    try {
+      const response = await api.get('/api/v1/states', {
+        params: { dropdown: true, ...params }
+      });
+
+      if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const items = raw
+          .map((x) => ({
+            value: x.value ?? x.id,
+            label: x.label ?? x.state_name ?? x.name,
+            state_code: x.state_code ?? x.stateCode ?? x.code,
+            country_id: x.country_id ?? x.countryId
+          }))
+          .filter((x) => x.value != null && x.label);
+
+        return { success: true, data: items };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch states');
+    } catch (error) {
+      console.error('Get states error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch states'
+      };
+    }
+  }
+
+  /**
+   * Cities dropdown by state
+   * GET /api/v1/cities?state_id=...&dropdown=true&search=...
+   * Response when dropdown=true: { label, value, city_code?, state_id? }
+   */
+  async getCities(params = {}) {
+    try {
+      const response = await api.get('/api/v1/cities', {
+        params: { dropdown: true, ...params }
+      });
+
+      if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const items = raw
+          .map((x) => ({
+            value: x.value ?? x.id,
+            label: x.label ?? x.city_name ?? x.name,
+            city_code: x.city_code ?? x.cityCode ?? x.code,
+            state_id: x.state_id ?? x.stateId
+          }))
+          .filter((x) => x.value != null && x.label);
+
+        return { success: true, data: items };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch cities');
+    } catch (error) {
+      console.error('Get cities error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch cities'
+      };
+    }
+  }
+
+  /**
    * Get addresses for a party
    * GET /api/v1/parties/:partyId/addresses?company_id=...&branch_id=...
    */

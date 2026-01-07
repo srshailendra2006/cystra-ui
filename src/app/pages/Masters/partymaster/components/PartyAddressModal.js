@@ -1,10 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './PartyAddressModal.css';
+import partyService from '../../../../../core/services/partyService';
 
 const ADDRESS_TYPES = ['Billing', 'Shipping', 'Registered', 'Office', 'Plant', 'Other'];
 
 const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
   const [error, setError] = useState('');
+  const [countries, setCountries] = useState([]);
+  const [states, setStates] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [loadingCountries, setLoadingCountries] = useState(false);
+  const [loadingStates, setLoadingStates] = useState(false);
+  const [loadingCities, setLoadingCities] = useState(false);
+
   const [form, setForm] = useState({
     address_id: null,
     address_type: 'Billing',
@@ -17,6 +25,9 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     pincode: '',
     is_default: false
   });
+
+  const selectedCountryId = useMemo(() => (form.country_id ? Number(form.country_id) : null), [form.country_id]);
+  const selectedStateId = useMemo(() => (form.state_id ? Number(form.state_id) : null), [form.state_id]);
 
   useEffect(() => {
     if (initialValue) {
@@ -35,9 +46,88 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     }
   }, [initialValue]);
 
+  // Load countries once
+  useEffect(() => {
+    const loadCountries = async () => {
+      setLoadingCountries(true);
+      try {
+        const res = await partyService.getCountries();
+        const list = res?.data || [];
+        setCountries(list);
+
+        // Default to India (for new address only)
+        if (!initialValue && !form.country_id) {
+          const india =
+            list.find((c) => String(c.country_code || '').toUpperCase() === 'IN') ||
+            list.find((c) => String(c.label || '').toLowerCase() === 'india');
+          if (india?.value != null) {
+            setForm((p) => ({ ...p, country_id: String(india.value) }));
+          }
+        }
+      } catch (e) {
+        setError(e.message || 'Failed to load countries');
+      } finally {
+        setLoadingCountries(false);
+      }
+    };
+
+    loadCountries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Load states when country changes
+  useEffect(() => {
+    const loadStates = async () => {
+      if (!selectedCountryId) {
+        setStates([]);
+        return;
+      }
+      setLoadingStates(true);
+      try {
+        const res = await partyService.getStates({ country_id: selectedCountryId });
+        setStates(res?.data || []);
+      } catch (e) {
+        setError(e.message || 'Failed to load states');
+      } finally {
+        setLoadingStates(false);
+      }
+    };
+
+    loadStates();
+  }, [selectedCountryId]);
+
+  // Load cities when state changes
+  useEffect(() => {
+    const loadCities = async () => {
+      if (!selectedStateId) {
+        setCities([]);
+        return;
+      }
+      setLoadingCities(true);
+      try {
+        const res = await partyService.getCities({ state_id: selectedStateId });
+        setCities(res?.data || []);
+      } catch (e) {
+        setError(e.message || 'Failed to load cities');
+      } finally {
+        setLoadingCities(false);
+      }
+    };
+
+    loadCities();
+  }, [selectedStateId]);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+    setForm((prev) => {
+      if (name === 'country_id') {
+        return { ...prev, country_id: value, state_id: '', city_id: '' };
+      }
+      if (name === 'state_id') {
+        return { ...prev, state_id: value, city_id: '' };
+      }
+      return { ...prev, [name]: type === 'checkbox' ? checked : value };
+    });
     setError('');
   };
 
@@ -103,28 +193,54 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
             </div>
 
             <div className="form-group">
-              <label>City ID</label>
-              <input name="city_id" value={form.city_id} onChange={handleChange} placeholder="e.g., 12" />
-            </div>
-
-            <div className="form-group">
-              <label>State ID</label>
-              <input
-                name="state_id"
-                value={form.state_id}
-                onChange={handleChange}
-                placeholder="e.g., 5"
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Country ID</label>
-              <input
+              <label>Country</label>
+              <select
                 name="country_id"
                 value={form.country_id}
                 onChange={handleChange}
-                placeholder="e.g., 1"
-              />
+                disabled={loadingCountries}
+              >
+                <option value="">{loadingCountries ? 'Loading...' : 'Select Country'}</option>
+                {countries.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>State</label>
+              <select
+                name="state_id"
+                value={form.state_id}
+                onChange={handleChange}
+                disabled={!form.country_id || loadingStates}
+              >
+                <option value="">{loadingStates ? 'Loading...' : 'Select State'}</option>
+                {states.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>City</label>
+              <select
+                name="city_id"
+                value={form.city_id}
+                onChange={handleChange}
+                disabled={!form.state_id || loadingCities}
+              >
+                <option value="">{loadingCities ? 'Loading...' : 'Select City'}</option>
+                {cities.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="form-group full">
