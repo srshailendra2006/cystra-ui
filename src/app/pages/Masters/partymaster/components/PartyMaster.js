@@ -4,6 +4,30 @@ import partyService from '../../../../../core/services/partyService';
 import PartyForm from './PartyForm';
 import './PartyMaster.css';
 
+// Enum options (UI-driven)
+const COMPANY_CATEGORY_OPTIONS = [
+  { id: '', name: 'None' },
+  { id: 1, name: 'Public' },
+  { id: 2, name: 'Private' },
+  { id: 3, name: 'Limited' },
+  { id: 4, name: 'Partner' }
+];
+
+const GST_TYPE_OPTIONS = [
+  { id: '', name: 'None' },
+  { id: 1, name: 'Business GST' },
+  { id: 2, name: 'Tax Deductor' },
+  { id: 3, name: 'Business SEZ' },
+  { id: 4, name: 'SEZ Developer' }
+];
+
+const MSME_TYPE_OPTIONS = [
+  { id: '', name: 'None' },
+  { id: 1, name: 'Micro' },
+  { id: 2, name: 'Small' },
+  { id: 3, name: 'Medium' }
+];
+
 const PartyMaster = () => {
   const { user } = useAuth();
 
@@ -17,9 +41,6 @@ const PartyMaster = () => {
   const [error, setError] = useState('');
   const [partyTypes, setPartyTypes] = useState([]);
   const [partyCategories, setPartyCategories] = useState([]);
-  const [companyCategories, setCompanyCategories] = useState([]);
-  const [gstTypes, setGstTypes] = useState([]);
-  const [msmeTypes, setMsmeTypes] = useState([]);
 
   const partyTypeNameById = React.useMemo(() => {
     const map = new Map();
@@ -32,12 +53,6 @@ const PartyMaster = () => {
     (partyCategories || []).forEach((c) => map.set(String(c.id), c.name));
     return map;
   }, [partyCategories]);
-
-  const companyCategoryNameById = React.useMemo(() => {
-    const map = new Map();
-    (companyCategories || []).forEach((c) => map.set(String(c.id), c.name));
-    return map;
-  }, [companyCategories]);
 
   const fetchParties = async () => {
     setIsLoading(true);
@@ -70,19 +85,13 @@ const PartyMaster = () => {
   useEffect(() => {
     const fetchMeta = async () => {
       try {
-        const [typesRes, categoriesRes, companyCatRes, gstTypesRes, msmeTypesRes] = await Promise.all([
+        const [typesRes, categoriesRes] = await Promise.all([
           partyService.getPartyTypes(),
-          partyService.getPartyCategories(),
-          partyService.getCompanyCategories(),
-          partyService.getGstTypes(),
-          partyService.getMsmeTypes()
+          partyService.getPartyCategories()
         ]);
 
         if (typesRes?.success) setPartyTypes(typesRes.data || []);
         if (categoriesRes?.success) setPartyCategories(categoriesRes.data || []);
-        if (companyCatRes?.success) setCompanyCategories(companyCatRes.data || []);
-        if (gstTypesRes?.success) setGstTypes(gstTypesRes.data || []);
-        if (msmeTypesRes?.success) setMsmeTypes(msmeTypesRes.data || []);
       } catch (e) {
         console.error('Error fetching party type/category:', e);
         // Keep parties page functional even if meta fails
@@ -198,9 +207,9 @@ const PartyMaster = () => {
             onClearSelection={() => setSelectedParty(null)}
             partyTypes={partyTypes}
             partyCategories={partyCategories}
-            companyCategories={companyCategories}
-            gstTypes={gstTypes}
-            msmeTypes={msmeTypes}
+            companyCategories={COMPANY_CATEGORY_OPTIONS}
+            gstTypes={GST_TYPE_OPTIONS}
+            msmeTypes={MSME_TYPE_OPTIONS}
           />
         </div>
 
