@@ -6,7 +6,10 @@ const PartyForm = ({
   selectedParty,
   onClearSelection,
   partyTypes = [],
-  partyCategories = []
+  partyCategories = [],
+  companyCategories = [],
+  gstTypes = [],
+  msmeTypes = []
 }) => {
   const [formData, setFormData] = useState({
     party_code: '',
@@ -16,7 +19,17 @@ const PartyForm = ({
     contact_person: '',
     phone: '',
     email: '',
-    gst_no: '',
+    // Individual fields
+    pan_no: '',
+    aadhar_no: '',
+    // Company fields
+    company_category_id: '',
+    gst_type_id: '',
+    gstn: '',
+    cin_no: '',
+    msme_no: '',
+    msme_type_id: '',
+    udyam_no: '',
     address: '',
     is_active: true
   });
@@ -33,12 +46,54 @@ const PartyForm = ({
         contact_person: selectedParty.contact_person || '',
         phone: selectedParty.phone || '',
         email: selectedParty.email || '',
-        gst_no: selectedParty.gst_no || '',
+        pan_no: selectedParty.pan_no || '',
+        aadhar_no: selectedParty.aadhar_no || '',
+        company_category_id: selectedParty.company_category_id ?? '',
+        gst_type_id: selectedParty.gst_type_id ?? '',
+        gstn: selectedParty.gstn || '',
+        cin_no: selectedParty.cin_no || '',
+        msme_no: selectedParty.msme_no || '',
+        msme_type_id: selectedParty.msme_type_id ?? '',
+        udyam_no: selectedParty.udyam_no || '',
         address: selectedParty.address || '',
         is_active: selectedParty.is_active ?? true
       });
     }
   }, [selectedParty]);
+
+  const selectedCategoryName = (
+    partyCategories.find((c) => String(c.id) === String(formData.party_category_id))?.name || ''
+  )
+    .trim()
+    .toLowerCase();
+
+  const isIndividual = selectedCategoryName === 'individual';
+  const isCompany = selectedCategoryName === 'company';
+
+  // When category changes, clear irrelevant fields to avoid submitting wrong data.
+  useEffect(() => {
+    setFormData((prev) => {
+      if (isIndividual) {
+        return {
+          ...prev,
+          company_category_id: '',
+          gst_type_id: '',
+          gstn: '',
+          cin_no: '',
+          msme_no: '',
+          msme_type_id: '',
+          udyam_no: ''
+        };
+      }
+      if (isCompany) {
+        return {
+          ...prev,
+          aadhar_no: ''
+        };
+      }
+      return prev;
+    });
+  }, [isIndividual, isCompany]);
 
   // Default values when master data arrives (only when empty)
   useEffect(() => {
@@ -86,7 +141,15 @@ const PartyForm = ({
       contact_person: '',
       phone: '',
       email: '',
-      gst_no: '',
+      pan_no: '',
+      aadhar_no: '',
+      company_category_id: '',
+      gst_type_id: '',
+      gstn: '',
+      cin_no: '',
+      msme_no: '',
+      msme_type_id: '',
+      udyam_no: '',
       address: '',
       is_active: true
     });
@@ -155,6 +218,165 @@ const PartyForm = ({
           </select>
         </div>
 
+        {/* Individual dynamic fields */}
+        {isIndividual && (
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="pan_no">PAN No</label>
+              <input
+                type="text"
+                id="pan_no"
+                name="pan_no"
+                className="form-control"
+                value={formData.pan_no}
+                onChange={handleChange}
+                placeholder="Enter PAN number"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="aadhar_no">Aadhar No</label>
+              <input
+                type="text"
+                id="aadhar_no"
+                name="aadhar_no"
+                className="form-control"
+                value={formData.aadhar_no}
+                onChange={handleChange}
+                placeholder="Enter Aadhar number"
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Company dynamic fields */}
+        {isCompany && (
+          <>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="company_category_id">Company Category</label>
+                <select
+                  id="company_category_id"
+                  name="company_category_id"
+                  className="form-control"
+                  value={formData.company_category_id}
+                  onChange={handleChange}
+                >
+                  <option value="">Select Company Category</option>
+                  {companyCategories.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="gst_type_id">GST Type</label>
+                <select
+                  id="gst_type_id"
+                  name="gst_type_id"
+                  className="form-control"
+                  value={formData.gst_type_id}
+                  onChange={handleChange}
+                >
+                  <option value="">Select GST Type</option>
+                  {gstTypes.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="gstn">GSTN</label>
+                <input
+                  type="text"
+                  id="gstn"
+                  name="gstn"
+                  className="form-control"
+                  value={formData.gstn}
+                  onChange={handleChange}
+                  placeholder="Enter GSTN"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="pan_no_company">PAN No</label>
+                <input
+                  type="text"
+                  id="pan_no_company"
+                  name="pan_no"
+                  className="form-control"
+                  value={formData.pan_no}
+                  onChange={handleChange}
+                  placeholder="Enter PAN number"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="cin_no">CIN No</label>
+                <input
+                  type="text"
+                  id="cin_no"
+                  name="cin_no"
+                  className="form-control"
+                  value={formData.cin_no}
+                  onChange={handleChange}
+                  placeholder="Enter CIN number"
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="msme_no">MSME No</label>
+                <input
+                  type="text"
+                  id="msme_no"
+                  name="msme_no"
+                  className="form-control"
+                  value={formData.msme_no}
+                  onChange={handleChange}
+                  placeholder="Enter MSME number"
+                />
+              </div>
+            </div>
+
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="msme_type_id">MSME Type</label>
+                <select
+                  id="msme_type_id"
+                  name="msme_type_id"
+                  className="form-control"
+                  value={formData.msme_type_id}
+                  onChange={handleChange}
+                >
+                  <option value="">Select MSME Type</option>
+                  {msmeTypes.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="udyam_no">UDYAM No</label>
+                <input
+                  type="text"
+                  id="udyam_no"
+                  name="udyam_no"
+                  className="form-control"
+                  value={formData.udyam_no}
+                  onChange={handleChange}
+                  placeholder="Enter UDYAM number"
+                />
+              </div>
+            </div>
+          </>
+        )}
+
         <div className="form-group">
           <label htmlFor="party_name">
             Party Name <span className="required">*</span>
@@ -213,19 +435,6 @@ const PartyForm = ({
         </div>
 
         <div className="form-row">
-          <div className="form-group">
-            <label htmlFor="gst_no">GST No</label>
-            <input
-              type="text"
-              id="gst_no"
-              name="gst_no"
-              className="form-control"
-              value={formData.gst_no}
-              onChange={handleChange}
-              placeholder="Enter GST number"
-            />
-          </div>
-
           <div className="form-group checkbox-group">
             <label className="checkbox-label">
               <input

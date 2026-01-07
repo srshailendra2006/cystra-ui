@@ -17,6 +17,9 @@ const PartyMaster = () => {
   const [error, setError] = useState('');
   const [partyTypes, setPartyTypes] = useState([]);
   const [partyCategories, setPartyCategories] = useState([]);
+  const [companyCategories, setCompanyCategories] = useState([]);
+  const [gstTypes, setGstTypes] = useState([]);
+  const [msmeTypes, setMsmeTypes] = useState([]);
 
   const partyTypeNameById = React.useMemo(() => {
     const map = new Map();
@@ -29,6 +32,12 @@ const PartyMaster = () => {
     (partyCategories || []).forEach((c) => map.set(String(c.id), c.name));
     return map;
   }, [partyCategories]);
+
+  const companyCategoryNameById = React.useMemo(() => {
+    const map = new Map();
+    (companyCategories || []).forEach((c) => map.set(String(c.id), c.name));
+    return map;
+  }, [companyCategories]);
 
   const fetchParties = async () => {
     setIsLoading(true);
@@ -57,17 +66,23 @@ const PartyMaster = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchTerm]);
 
-  // Fetch Party Type & Category master data (for dropdowns)
+  // Fetch Party Type/Category + other master data (for dropdowns)
   useEffect(() => {
     const fetchMeta = async () => {
       try {
-        const [typesRes, categoriesRes] = await Promise.all([
+        const [typesRes, categoriesRes, companyCatRes, gstTypesRes, msmeTypesRes] = await Promise.all([
           partyService.getPartyTypes(),
-          partyService.getPartyCategories()
+          partyService.getPartyCategories(),
+          partyService.getCompanyCategories(),
+          partyService.getGstTypes(),
+          partyService.getMsmeTypes()
         ]);
 
         if (typesRes?.success) setPartyTypes(typesRes.data || []);
         if (categoriesRes?.success) setPartyCategories(categoriesRes.data || []);
+        if (companyCatRes?.success) setCompanyCategories(companyCatRes.data || []);
+        if (gstTypesRes?.success) setGstTypes(gstTypesRes.data || []);
+        if (msmeTypesRes?.success) setMsmeTypes(msmeTypesRes.data || []);
       } catch (e) {
         console.error('Error fetching party type/category:', e);
         // Keep parties page functional even if meta fails
@@ -89,6 +104,9 @@ const PartyMaster = () => {
       // Ensure IDs are numbers or null (API expects IDs, optional)
       payload.party_type_id = payload.party_type_id ? Number(payload.party_type_id) : null;
       payload.party_category_id = payload.party_category_id ? Number(payload.party_category_id) : null;
+      payload.company_category_id = payload.company_category_id ? Number(payload.company_category_id) : null;
+      payload.gst_type_id = payload.gst_type_id ? Number(payload.gst_type_id) : null;
+      payload.msme_type_id = payload.msme_type_id ? Number(payload.msme_type_id) : null;
 
       if (selectedParty?.id) {
         const res = await partyService.updateParty(selectedParty.id, payload);
@@ -180,6 +198,9 @@ const PartyMaster = () => {
             onClearSelection={() => setSelectedParty(null)}
             partyTypes={partyTypes}
             partyCategories={partyCategories}
+            companyCategories={companyCategories}
+            gstTypes={gstTypes}
+            msmeTypes={msmeTypes}
           />
         </div>
 

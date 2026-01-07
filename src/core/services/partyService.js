@@ -178,6 +178,99 @@ class PartyService {
       };
     }
   }
+
+  /**
+   * Get company categories (for Party Category = Company form)
+   * GET /api/v1/company-categories
+   */
+  async getCompanyCategories() {
+    try {
+      const response = await api.get('/api/v1/company-categories');
+
+      if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const items = raw
+          .filter((x) => x.is_active !== 0 && x.is_active !== false)
+          .map((x) => ({
+            id: x.CompanyCategoryID ?? x.companyCategoryID ?? x.id ?? x.value,
+            name: x.category_name ?? x.company_category ?? x.name ?? x.label
+          }))
+          .filter((x) => x.id != null && x.name);
+
+        return { success: true, data: items };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch company categories');
+    } catch (error) {
+      console.error('Get company categories error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch company categories'
+      };
+    }
+  }
+
+  /**
+   * Get GST types
+   * GET /api/v1/gst-types
+   */
+  async getGstTypes() {
+    try {
+      const response = await api.get('/api/v1/gst-types');
+
+      if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const items = raw
+          .filter((x) => x.is_active !== 0 && x.is_active !== false)
+          .map((x) => ({
+            id: x.GstTypeID ?? x.gstTypeID ?? x.id ?? x.value,
+            name: x.gst_type ?? x.type_name ?? x.name ?? x.label
+          }))
+          .filter((x) => x.id != null && x.name);
+
+        return { success: true, data: items };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch GST types');
+    } catch (error) {
+      console.error('Get GST types error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch GST types'
+      };
+    }
+  }
+
+  /**
+   * Get MSME types
+   * GET /api/v1/msme-types
+   */
+  async getMsmeTypes() {
+    try {
+      const response = await api.get('/api/v1/msme-types');
+
+      if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const items = raw
+          .filter((x) => x.is_active !== 0 && x.is_active !== false)
+          .map((x) => ({
+            id: x.MsmeTypeID ?? x.msmeTypeID ?? x.id ?? x.value,
+            name: x.msme_type ?? x.type_name ?? x.name ?? x.label
+          }))
+          .filter((x) => x.id != null && x.name);
+
+        return { success: true, data: items };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch MSME types');
+    } catch (error) {
+      console.error('Get MSME types error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch MSME types'
+      };
+    }
+  }
 }
 
 export default new PartyService();
