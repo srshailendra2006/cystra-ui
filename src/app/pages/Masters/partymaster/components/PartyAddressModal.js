@@ -26,8 +26,74 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     is_default: false
   });
 
+  // Searchable dropdown UI state
+  const [countryQuery, setCountryQuery] = useState('');
+  const [stateQuery, setStateQuery] = useState('');
+  const [cityQuery, setCityQuery] = useState('');
+  const [countryOpen, setCountryOpen] = useState(false);
+  const [stateOpen, setStateOpen] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
+
   const selectedCountryId = useMemo(() => (form.country_id ? Number(form.country_id) : null), [form.country_id]);
   const selectedStateId = useMemo(() => (form.state_id ? Number(form.state_id) : null), [form.state_id]);
+
+  const debounce = (fn, ms) => {
+    let t;
+    return (...args) => {
+      clearTimeout(t);
+      t = setTimeout(() => fn(...args), ms);
+    };
+  };
+
+  const fetchCountries = async (search) => {
+    setLoadingCountries(true);
+    try {
+      const res = await partyService.getCountries(search ? { search } : {});
+      setCountries(res?.data || []);
+      return res?.data || [];
+    } catch (e) {
+      setError(e.message || 'Failed to load countries');
+      return [];
+    } finally {
+      setLoadingCountries(false);
+    }
+  };
+
+  const fetchStates = async (countryId, search) => {
+    if (!countryId) return [];
+    setLoadingStates(true);
+    try {
+      const res = await partyService.getStates({
+        country_id: countryId,
+        ...(search ? { search } : {})
+      });
+      setStates(res?.data || []);
+      return res?.data || [];
+    } catch (e) {
+      setError(e.message || 'Failed to load states');
+      return [];
+    } finally {
+      setLoadingStates(false);
+    }
+  };
+
+  const fetchCities = async (stateId, search) => {
+    if (!stateId) return [];
+    setLoadingCities(true);
+    try {
+      const res = await partyService.getCities({
+        state_id: stateId,
+        ...(search ? { search } : {})
+      });
+      setCities(res?.data || []);
+      return res?.data || [];
+    } catch (e) {
+      setError(e.message || 'Failed to load cities');
+      return [];
+    } finally {
+      setLoadingCities(false);
+    }
+  };
 
   useEffect(() => {
     if (initialValue) {
@@ -49,25 +115,24 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
   // Load countries once
   useEffect(() => {
     const loadCountries = async () => {
-      setLoadingCountries(true);
-      try {
-        const res = await partyService.getCountries();
-        const list = res?.data || [];
-        setCountries(list);
+      // Fetch minimal for default India quickly, then user can search for others
+      const list = await fetchCountries('ind');
 
-        // Default to India (for new address only)
-        if (!initialValue && !form.country_id) {
-          const india =
-            list.find((c) => String(c.country_code || '').toUpperCase() === 'IN') ||
-            list.find((c) => String(c.label || '').toLowerCase() === 'india');
-          if (india?.value != null) {
-            setForm((p) => ({ ...p, country_id: String(india.value) }));
-          }
+      // Default to India (for new address only)
+      if (!initialValue && !form.country_id) {
+        const india =
+          list.find((c) => String(c.country_code || '').toUpperCase() === 'IN') ||
+          list.find((c) => String(c.label || '').toLowerCase() === 'india');
+        if (india?.value != null) {
+          setForm((p) => ({ ...p, country_id: String(india.value) }));
+          setCountryQuery(india.label || 'India');
         }
-      } catch (e) {
-        setError(e.message || 'Failed to load countries');
-      } finally {
-        setLoadingCountries(false);
+      }
+
+      // If editing and country already set, ensure we have a label in input
+      if (initialValue?.country_id && !countryQuery) {
+        const found = list.find((c) => String(c.value) === String(initialValue.country_id));
+        if (found) setCountryQuery(found.label);
       }
     };
 
@@ -80,20 +145,21 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     const loadStates = async () => {
       if (!selectedCountryId) {
         setStates([]);
+        setStateQuery('');
+        setCityQuery('');
         return;
       }
-      setLoadingStates(true);
-      try {
-        const res = await partyService.getStates({ country_id: selectedCountryId });
-        setStates(res?.data || []);
-      } catch (e) {
-        setError(e.message || 'Failed to load states');
-      } finally {
-        setLoadingStates(false);
+      const list = await fetchStates(selectedCountryId, '');
+
+      // If editing, set label from fetched list
+      if (initialValue?.state_id && String(initialValue.state_id) === String(selectedStateId)) {
+        const found = list.find((s) => String(s.value) === String(initialValue.state_id));
+        if (found) setStateQuery(found.label);
       }
     };
 
     loadStates();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCountryId]);
 
   // Load cities when state changes
@@ -101,20 +167,20 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     const loadCities = async () => {
       if (!selectedStateId) {
         setCities([]);
+        setCityQuery('');
         return;
       }
-      setLoadingCities(true);
-      try {
-        const res = await partyService.getCities({ state_id: selectedStateId });
-        setCities(res?.data || []);
-      } catch (e) {
-        setError(e.message || 'Failed to load cities');
-      } finally {
-        setLoadingCities(false);
+      const list = await fetchCities(selectedStateId, '');
+
+      // If editing, set label from fetched list
+      if (initialValue?.city_id && String(initialValue.city_id) === String(form.city_id)) {
+        const found = list.find((c) => String(c.value) === String(initialValue.city_id));
+        if (found) setCityQuery(found.label);
       }
     };
 
     loadCities();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedStateId]);
 
   const handleChange = (e) => {
@@ -130,6 +196,35 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     });
     setError('');
   };
+
+  const debouncedCountrySearch = useMemo(
+    () =>
+      debounce(async (q) => {
+        await fetchCountries(q);
+      }, 250),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  );
+
+  const debouncedStateSearch = useMemo(
+    () =>
+      debounce(async (q) => {
+        if (!selectedCountryId) return;
+        await fetchStates(selectedCountryId, q);
+      }, 250),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedCountryId]
+  );
+
+  const debouncedCitySearch = useMemo(
+    () =>
+      debounce(async (q) => {
+        if (!selectedStateId) return;
+        await fetchCities(selectedStateId, q);
+      }, 250),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedStateId]
+  );
 
   const validate = () => {
     if (!form.address_type) return 'Address Type is required';
@@ -194,53 +289,144 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
 
             <div className="form-group">
               <label>Country</label>
-              <select
-                name="country_id"
-                value={form.country_id}
-                onChange={handleChange}
-                disabled={loadingCountries}
-              >
-                <option value="">{loadingCountries ? 'Loading...' : 'Select Country'}</option>
-                {countries.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <div className="combo">
+                <input
+                  value={countryQuery}
+                  onChange={(e) => {
+                    setCountryQuery(e.target.value);
+                    setCountryOpen(true);
+                    debouncedCountrySearch(e.target.value);
+                  }}
+                  onFocus={async () => {
+                    setCountryOpen(true);
+                    if (!countries.length) await fetchCountries('ind');
+                  }}
+                  onBlur={() => setTimeout(() => setCountryOpen(false), 150)}
+                  placeholder="Type to search country..."
+                />
+                <span className="combo-chevron">▾</span>
+                {countryOpen && (
+                  <div className="combo-list">
+                    {loadingCountries ? (
+                      <div className="combo-empty">Loading...</div>
+                    ) : countries.length === 0 ? (
+                      <div className="combo-empty">No results</div>
+                    ) : (
+                      countries.map((c) => (
+                        <div
+                          key={c.value}
+                          className="combo-item"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setForm((p) => ({ ...p, country_id: String(c.value), state_id: '', city_id: '' }));
+                            setCountryQuery(c.label);
+                            setStateQuery('');
+                            setCityQuery('');
+                            setCountryOpen(false);
+                          }}
+                        >
+                          {c.label}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="form-group">
               <label>State</label>
-              <select
-                name="state_id"
-                value={form.state_id}
-                onChange={handleChange}
-                disabled={!form.country_id || loadingStates}
-              >
-                <option value="">{loadingStates ? 'Loading...' : 'Select State'}</option>
-                {states.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
+              <div className="combo">
+                <input
+                  value={stateQuery}
+                  onChange={(e) => {
+                    setStateQuery(e.target.value);
+                    setStateOpen(true);
+                    debouncedStateSearch(e.target.value);
+                  }}
+                  onFocus={async () => {
+                    if (!selectedCountryId) return;
+                    setStateOpen(true);
+                    if (!states.length) await fetchStates(selectedCountryId, '');
+                  }}
+                  onBlur={() => setTimeout(() => setStateOpen(false), 150)}
+                  placeholder={selectedCountryId ? 'Type to search state...' : 'Select country first'}
+                  disabled={!selectedCountryId}
+                />
+                <span className="combo-chevron">▾</span>
+                {stateOpen && selectedCountryId && (
+                  <div className="combo-list">
+                    {loadingStates ? (
+                      <div className="combo-empty">Loading...</div>
+                    ) : states.length === 0 ? (
+                      <div className="combo-empty">No results</div>
+                    ) : (
+                      states.map((s) => (
+                        <div
+                          key={s.value}
+                          className="combo-item"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setForm((p) => ({ ...p, state_id: String(s.value), city_id: '' }));
+                            setStateQuery(s.label);
+                            setCityQuery('');
+                            setStateOpen(false);
+                          }}
+                        >
+                          {s.label}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="form-group">
               <label>City</label>
-              <select
-                name="city_id"
-                value={form.city_id}
-                onChange={handleChange}
-                disabled={!form.state_id || loadingCities}
-              >
-                <option value="">{loadingCities ? 'Loading...' : 'Select City'}</option>
-                {cities.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
+              <div className="combo">
+                <input
+                  value={cityQuery}
+                  onChange={(e) => {
+                    setCityQuery(e.target.value);
+                    setCityOpen(true);
+                    debouncedCitySearch(e.target.value);
+                  }}
+                  onFocus={async () => {
+                    if (!selectedStateId) return;
+                    setCityOpen(true);
+                    if (!cities.length) await fetchCities(selectedStateId, '');
+                  }}
+                  onBlur={() => setTimeout(() => setCityOpen(false), 150)}
+                  placeholder={selectedStateId ? 'Type to search city...' : 'Select state first'}
+                  disabled={!selectedStateId}
+                />
+                <span className="combo-chevron">▾</span>
+                {cityOpen && selectedStateId && (
+                  <div className="combo-list">
+                    {loadingCities ? (
+                      <div className="combo-empty">Loading...</div>
+                    ) : cities.length === 0 ? (
+                      <div className="combo-empty">No results</div>
+                    ) : (
+                      cities.map((c) => (
+                        <div
+                          key={c.value}
+                          className="combo-item"
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                            setForm((p) => ({ ...p, city_id: String(c.value) }));
+                            setCityQuery(c.label);
+                            setCityOpen(false);
+                          }}
+                        >
+                          {c.label}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="form-group full">
