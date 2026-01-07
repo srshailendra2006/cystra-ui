@@ -271,6 +271,110 @@ class PartyService {
       };
     }
   }
+
+  /**
+   * Get addresses for a party
+   * GET /api/v1/parties/:partyId/addresses?company_id=...&branch_id=...
+   */
+  async getPartyAddresses(partyId, params) {
+    try {
+      const response = await api.get(`/api/v1/parties/${partyId}/addresses`, { params });
+
+      if (response.data.status === 'success') {
+        return {
+          success: true,
+          data: response.data.data || []
+        };
+      } else {
+        throw new Error(response.data.message || 'Failed to fetch party addresses');
+      }
+    } catch (error) {
+      console.error('Get party addresses error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch party addresses'
+      };
+    }
+  }
+
+  /**
+   * Create party address
+   * POST /api/v1/parties/:partyId/addresses
+   * Body includes: company_id, branch_id, ...address
+   */
+  async createPartyAddress(partyId, payload) {
+    try {
+      const response = await api.post(`/api/v1/parties/${partyId}/addresses`, payload);
+
+      if (response.data.status === 'success') {
+        return {
+          success: true,
+          data: response.data.data,
+          message: response.data.message
+        };
+      } else {
+        throw new Error(response.data.message || 'Failed to create party address');
+      }
+    } catch (error) {
+      console.error('Create party address error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to create party address'
+      };
+    }
+  }
+
+  /**
+   * Update party address
+   * PUT /api/v1/party-addresses/:addressId
+   * Body includes: company_id, branch_id, ...address
+   */
+  async updatePartyAddress(addressId, payload) {
+    try {
+      const response = await api.put(`/api/v1/party-addresses/${addressId}`, payload);
+
+      if (response.data.status === 'success') {
+        return {
+          success: true,
+          data: response.data.data,
+          message: response.data.message
+        };
+      } else {
+        throw new Error(response.data.message || 'Failed to update party address');
+      }
+    } catch (error) {
+      console.error('Update party address error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to update party address'
+      };
+    }
+  }
+
+  /**
+   * Delete (soft delete) party address
+   * DELETE /api/v1/party-addresses/:addressId?company_id=...&branch_id=...
+   */
+  async deletePartyAddress(addressId, params) {
+    try {
+      const response = await api.delete(`/api/v1/party-addresses/${addressId}`, { params });
+
+      if (response.data.status === 'success') {
+        return {
+          success: true,
+          message: response.data.message
+        };
+      } else {
+        throw new Error(response.data.message || 'Failed to delete party address');
+      }
+    } catch (error) {
+      console.error('Delete party address error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to delete party address'
+      };
+    }
+  }
 }
 
 export default new PartyService();

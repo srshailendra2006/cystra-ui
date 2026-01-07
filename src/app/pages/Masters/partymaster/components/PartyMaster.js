@@ -41,6 +41,7 @@ const PartyMaster = () => {
   const [error, setError] = useState('');
   const [partyTypes, setPartyTypes] = useState([]);
   const [partyCategories, setPartyCategories] = useState([]);
+  const [partyAddresses, setPartyAddresses] = useState([]); // existing + drafts, may include _deleted/_tempId
 
   const partyTypeNameById = React.useMemo(() => {
     const map = new Map();
@@ -101,7 +102,53 @@ const PartyMaster = () => {
     fetchMeta();
   }, []);
 
-  const handleSaveParty = async (partyData) => {
+  const normalizeAddressRow = (a) => ({
+    address_id: a.address_id ?? a.AddressID ?? a.id ?? null,
+    address_type: a.address_type ?? a.AddressType ?? a.addressType ?? 'Billing',
+    address1: a.address1 ?? a.Address1 ?? '',
+    address2: a.address2 ?? a.Address2 ?? null,
+    address3: a.address3 ?? a.Address3 ?? null,
+    pin_code: a.pin_code ?? a.PinCode ?? null,
+    is_default: !!(a.is_default ?? a.IsDefault),
+    is_active: a.is_active === undefined ? true : !!(a.is_active ?? a.IsActive)
+  });
+
+  const syncPartyAddresses = async (partyId) => {
+    const current = partyAddresses || [];
+    const toDelete = current.filter((a) => a._deleted && a.address_id);
+    const toUpsert = current.filter((a) => !a._deleted);
+
+    for (const addr of toDelete) {
+      await partyService.deletePartyAddress(addr.address_id, {
+        company_id: companyId,
+        branch_id: branchId
+      });
+    }
+
+    for (const addr of toUpsert) {
+      const payload = {
+        company_id: companyId,
+        branch_id: branchId,
+        address: {
+          AddressType: addr.address_type,
+          Address1: addr.address1,
+          Address2: addr.address2,
+          Address3: addr.address3,
+          PinCode: addr.pin_code,
+          IsDefault: !!addr.is_default,
+          IsActive: addr.is_active === undefined ? true : !!addr.is_active
+        }
+      };
+
+      if (addr.address_id) {
+        await partyService.updatePartyAddress(addr.address_id, payload);
+      } else {
+        await partyService.createPartyAddress(partyId, payload);
+      }
+    }
+  };
+
+  const handleSaveParty = async (partyData, meta) => {
     try {
       const payload = {
         ...partyData,
@@ -120,14 +167,22 @@ const PartyMaster = () => {
       if (selectedParty?.id) {
         const res = await partyService.updateParty(selectedParty.id, payload);
         if (res.success) {
+          // Sync addresses (use local state; meta is included for future extensions)
+          await syncPartyAddresses(selectedParty.id);
           alert('Party updated successfully!');
           setSelectedParty(null);
+          setPartyAddresses([]);
           fetchParties();
         }
       } else {
         const res = await partyService.createParty(payload);
         if (res.success) {
+          const newPartyId = res.data?.id ?? res.data?.party_id ?? res.data?.PartyID;
+          if (newPartyId) {
+            await syncPartyAddresses(newPartyId);
+          }
           alert('Party added successfully!');
+          setPartyAddresses([]);
           fetchParties();
         }
       }
@@ -157,6 +212,27 @@ const PartyMaster = () => {
       alert(e.message || 'Failed to delete party');
     }
   };
+
+  // Load addresses when editing a party
+  useEffect(() => {
+    const loadAddresses = async () => {
+      if (!selectedParty?.id) return;
+      try {
+        const res = await partyService.getPartyAddresses(selectedParty.id, {
+          company_id: companyId,
+          branch_id: branchId
+        });
+        if (res?.success) {
+          setPartyAddresses((res.data || []).map(normalizeAddressRow));
+        }
+      } catch (e) {
+        console.error('Error fetching party addresses:', e);
+      }
+    };
+
+    loadAddresses();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedParty?.id]);
 
   const filteredParties = searchTerm
     ? parties.filter((p) => {
@@ -204,12 +280,17 @@ const PartyMaster = () => {
           <PartyForm
             onSubmit={handleSaveParty}
             selectedParty={selectedParty}
-            onClearSelection={() => setSelectedParty(null)}
+            onClearSelection={() => {
+              setSelectedParty(null);
+              setPartyAddresses([]);
+            }}
             partyTypes={partyTypes}
             partyCategories={partyCategories}
             companyCategories={COMPANY_CATEGORY_OPTIONS}
             gstTypes={GST_TYPE_OPTIONS}
             msmeTypes={MSME_TYPE_OPTIONS}
+            addresses={partyAddresses}
+            onAddressesChange={setPartyAddresses}
           />
         </div>
 

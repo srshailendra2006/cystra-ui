@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import './PartyForm.css';
+import PartyAddressModal from './PartyAddressModal';
 
 const PartyForm = ({
   onSubmit,
@@ -9,7 +10,9 @@ const PartyForm = ({
   partyCategories = [],
   companyCategories = [],
   gstTypes = [],
-  msmeTypes = []
+  msmeTypes = [],
+  addresses = [],
+  onAddressesChange
 }) => {
   const [formData, setFormData] = useState({
     party_code: '',
@@ -33,6 +36,9 @@ const PartyForm = ({
     address: '',
     is_active: true
   });
+  const [showAddressModal, setShowAddressModal] = useState(false);
+  const [editingAddress, setEditingAddress] = useState(null);
+
 
   const [errors, setErrors] = useState({});
 
@@ -129,7 +135,7 @@ const PartyForm = ({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!validate()) return;
-    onSubmit(formData);
+    onSubmit(formData, { addresses });
   };
 
   const handleReset = () => {
@@ -155,6 +161,70 @@ const PartyForm = ({
     });
     setErrors({});
     onClearSelection && onClearSelection();
+  };
+
+  const handleAddAddress = () => {
+    setEditingAddress(null);
+    setShowAddressModal(true);
+  };
+
+  const handleEditAddress = (addr) => {
+    setEditingAddress(addr);
+    setShowAddressModal(true);
+  };
+
+  const handleDeleteAddress = (addr) => {
+    if (!onAddressesChange) return;
+    onAddressesChange((prev) => {
+      const list = prev || [];
+      // Draft (no id) => remove, Existing => mark deleted (soft delete on save)
+      if (!addr.address_id) return list.filter((a) => a !== addr);
+      return list.map((a) => (a === addr ? { ...a, _deleted: true } : a));
+    });
+  };
+
+  const handleSaveAddress = (addr) => {
+    if (!onAddressesChange) return;
+
+    onAddressesChange((prev) => {
+      // ensure single default
+      const next = prev.map((a) => ({ ...a }));
+      if (addr.is_default) {
+        next.forEach((a) => {
+          a.is_default = false;
+        });
+      }
+
+      if (addr.address_id) {
+        // update existing in list
+        const idx = next.findIndex((a) => String(a.address_id) === String(addr.address_id));
+        if (idx >= 0) {
+          next[idx] = { ...next[idx], ...addr, _deleted: false };
+          return next;
+        }
+      }
+
+      // update draft being edited (by temp key) or add new
+      if (editingAddress && !editingAddress.address_id) {
+        const idx = next.findIndex((a) => a._tempId && a._tempId === editingAddress._tempId);
+        if (idx >= 0) {
+          next[idx] = { ...next[idx], ...addr, _deleted: false };
+          return next;
+        }
+      }
+
+      return [
+        ...next,
+        {
+          ...addr,
+          address_id: addr.address_id ?? null,
+          _tempId: `tmp_${Date.now()}_${Math.random().toString(16).slice(2)}`
+        }
+      ];
+    });
+
+    setShowAddressModal(false);
+    setEditingAddress(null);
   };
 
   return (
@@ -469,7 +539,77 @@ const PartyForm = ({
             {selectedParty ? 'Update Party' : 'Add Party'}
           </button>
         </div>
+
+        <div className="addresses-section">
+          <div className="addresses-header">
+            <div className="addresses-title">Addresses</div>
+            <button type="button" className="btn-small" onClick={handleAddAddress}>
+              + Add Address
+            </button>
+          </div>
+
+          <table className="addresses-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Address</th>
+                <th>Pin</th>
+                <th>Default</th>
+                <th className="addresses-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(!addresses || addresses.filter((a) => !a._deleted).length === 0) ? (
+                <tr>
+                  <td colSpan={5} style={{ color: '#7f8c8d' }}>
+                    No addresses added.
+                  </td>
+                </tr>
+              ) : (
+                addresses
+                  .filter((a) => !a._deleted)
+                  .map((a, idx) => (
+                    <tr key={a.address_id ?? a._tempId ?? idx}>
+                      <td>{a.address_type}</td>
+                      <td>{[a.address1, a.address2, a.address3].filter(Boolean).join(', ')}</td>
+                      <td>{a.pin_code || '-'}</td>
+                      <td>{a.is_default ? 'Yes' : 'No'}</td>
+                      <td className="addresses-actions">
+                        <button
+                          type="button"
+                          className="btn-action-icon"
+                          title="Edit"
+                          onClick={() => handleEditAddress(a)}
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-action-icon danger"
+                          title="Delete"
+                          onClick={() => handleDeleteAddress(a)}
+                        >
+                          🗑️
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </form>
+
+      {showAddressModal && (
+        <PartyAddressModal
+          initialValue={editingAddress}
+          onClose={() => {
+            setShowAddressModal(false);
+            setEditingAddress(null);
+          }}
+          onSave={handleSaveAddress}
+        />
+      )}
     </div>
   );
 };

@@ -108,6 +108,92 @@
   border-top: 1px solid #e0e0e0;
 }
 
+/* Addresses section */
+.addresses-section {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.addresses-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.addresses-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #2c3e50;
+}
+
+.btn-small {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.btn-small:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.addresses-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #eef0f2;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.addresses-table th,
+.addresses-table td {
+  padding: 10px 12px;
+  font-size: 12px;
+  border-bottom: 1px solid #eef0f2;
+}
+
+.addresses-table thead {
+  background: #f8f9fa;
+}
+
+.addresses-table th {
+  text-align: left;
+  font-weight: 800;
+  color: #2c3e50;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.addresses-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.btn-action-icon {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.btn-action-icon:hover {
+  background: #eef2ff;
+}
+
+.btn-action-icon.danger:hover {
+  background: #fee2e2;
+}
+
 .btn-primary, .btn-secondary {
   flex: 1;
   padding: 12px 20px;

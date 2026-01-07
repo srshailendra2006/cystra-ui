@@ -1,0 +1,115 @@
+.party-address-modal {
+  width: 92%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.party-address-modal .modal-header {
+  padding: 18px 22px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.party-address-modal .modal-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.party-address-modal .modal-body {
+  padding: 18px 22px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  background: #fafbfc;
+}
+
+.party-address-modal .modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid #eef0f2;
+  background: white;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.party-address-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.party-address-grid .form-group {
+  margin-bottom: 0;
+}
+
+.party-address-grid .full {
+  grid-column: 1 / -1;
+}
+
+.party-address-grid label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.party-address-grid input,
+.party-address-grid select,
+.party-address-grid textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  outline: none;
+  font-size: 14px;
+  background: white;
+  box-sizing: border-box;
+}
+
+.party-address-grid input:focus,
+.party-address-grid select:focus,
+.party-address-grid textarea:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.party-address-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.party-address-error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 768px) {
+  .party-address-grid {
+    grid-template-columns: 1fr;
+  }
+  .party-address-modal .modal-footer {
+    flex-direction: column-reverse;
+  }
+  .party-address-modal .modal-footer button {
+    width: 100%;
+  }
+}
+
+
