@@ -33,6 +33,9 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
   const [countryOpen, setCountryOpen] = useState(false);
   const [stateOpen, setStateOpen] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
+  const [countryActiveIndex, setCountryActiveIndex] = useState(-1);
+  const [stateActiveIndex, setStateActiveIndex] = useState(-1);
+  const [cityActiveIndex, setCityActiveIndex] = useState(-1);
 
   const selectedCountryId = useMemo(() => (form.country_id ? Number(form.country_id) : null), [form.country_id]);
   const selectedStateId = useMemo(() => (form.state_id ? Number(form.state_id) : null), [form.state_id]);
@@ -123,6 +126,22 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
       });
     }
   }, [initialValue]);
+
+  // Reset active highlight when list contents change/open state changes
+  useEffect(() => {
+    if (!countryOpen) setCountryActiveIndex(-1);
+    else setCountryActiveIndex((i) => (countries.length ? Math.min(Math.max(i, 0), countries.length - 1) : -1));
+  }, [countryOpen, countries.length]);
+
+  useEffect(() => {
+    if (!stateOpen) setStateActiveIndex(-1);
+    else setStateActiveIndex((i) => (states.length ? Math.min(Math.max(i, 0), states.length - 1) : -1));
+  }, [stateOpen, states.length]);
+
+  useEffect(() => {
+    if (!cityOpen) setCityActiveIndex(-1);
+    else setCityActiveIndex((i) => (cities.length ? Math.min(Math.max(i, 0), cities.length - 1) : -1));
+  }, [cityOpen, cities.length]);
 
   // Load countries once
   useEffect(() => {
@@ -238,6 +257,119 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     [selectedStateId]
   );
 
+  const pickCountry = (c) => {
+    setForm((p) => ({ ...p, country_id: String(c.value), state_id: '', city_id: '' }));
+    setCountryQuery(c.label);
+    setStateQuery('');
+    setCityQuery('');
+    setCountryOpen(false);
+    setStateOpen(false);
+    setCityOpen(false);
+    setStates([]);
+    setCities([]);
+  };
+
+  const pickState = (s) => {
+    setForm((p) => ({ ...p, state_id: String(s.value), city_id: '' }));
+    setStateQuery(s.label);
+    setCityQuery('');
+    setStateOpen(false);
+    setCityOpen(false);
+    setCities([]);
+  };
+
+  const pickCity = (c) => {
+    setForm((p) => ({ ...p, city_id: String(c.value) }));
+    setCityQuery(c.label);
+    setCityOpen(false);
+  };
+
+  const onCountryKeyDown = (e) => {
+    if (!countryOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      setCountryOpen(true);
+      return;
+    }
+    if (!countryOpen) return;
+
+    if (e.key === 'Escape') {
+      setCountryOpen(false);
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setCountryActiveIndex((i) => Math.min(i + 1, Math.max(countries.length - 1, 0)));
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setCountryActiveIndex((i) => Math.max(i - 1, 0));
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const item = countries[countryActiveIndex] || countries[0];
+      if (item) pickCountry(item);
+    }
+  };
+
+  const onStateKeyDown = (e) => {
+    if (!selectedCountryId) return;
+    if (!stateOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      setStateOpen(true);
+      return;
+    }
+    if (!stateOpen) return;
+
+    if (e.key === 'Escape') {
+      setStateOpen(false);
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setStateActiveIndex((i) => Math.min(i + 1, Math.max(states.length - 1, 0)));
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setStateActiveIndex((i) => Math.max(i - 1, 0));
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const item = states[stateActiveIndex] || states[0];
+      if (item) pickState(item);
+    }
+  };
+
+  const onCityKeyDown = (e) => {
+    if (!selectedStateId) return;
+    if (!cityOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      setCityOpen(true);
+      return;
+    }
+    if (!cityOpen) return;
+
+    if (e.key === 'Escape') {
+      setCityOpen(false);
+      return;
+    }
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setCityActiveIndex((i) => Math.min(i + 1, Math.max(cities.length - 1, 0)));
+      return;
+    }
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setCityActiveIndex((i) => Math.max(i - 1, 0));
+      return;
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const item = cities[cityActiveIndex] || cities[0];
+      if (item) pickCity(item);
+    }
+  };
+
   const validate = () => {
     if (!form.address_type) return 'Address Type is required';
     if (!form.address1.trim()) return 'Address Line 1 is required';
@@ -314,6 +446,7 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                     if (!countries.length) await fetchCountries('ind');
                   }}
                   onBlur={() => setTimeout(() => setCountryOpen(false), 150)}
+                  onKeyDown={onCountryKeyDown}
                   placeholder="Type to search country..."
                 />
                 {!!form.country_id && (
@@ -348,14 +481,10 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                       countries.map((c) => (
                         <div
                           key={c.value}
-                          className="combo-item"
+                          className={`combo-item ${countries[countryActiveIndex]?.value === c.value ? 'active' : ''}`}
                           onMouseDown={(e) => {
                             e.preventDefault();
-                            setForm((p) => ({ ...p, country_id: String(c.value), state_id: '', city_id: '' }));
-                            setCountryQuery(c.label);
-                            setStateQuery('');
-                            setCityQuery('');
-                            setCountryOpen(false);
+                            pickCountry(c);
                           }}
                         >
                           <span>{c.label}</span>
@@ -387,6 +516,7 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                     if (!states.length) await fetchStates(selectedCountryId, '');
                   }}
                   onBlur={() => setTimeout(() => setStateOpen(false), 150)}
+                  onKeyDown={onStateKeyDown}
                   placeholder={selectedCountryId ? 'Type to search state...' : 'Select country first'}
                   disabled={!selectedCountryId}
                 />
@@ -419,13 +549,10 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                       states.map((s) => (
                         <div
                           key={s.value}
-                          className="combo-item"
+                          className={`combo-item ${states[stateActiveIndex]?.value === s.value ? 'active' : ''}`}
                           onMouseDown={(e) => {
                             e.preventDefault();
-                            setForm((p) => ({ ...p, state_id: String(s.value), city_id: '' }));
-                            setStateQuery(s.label);
-                            setCityQuery('');
-                            setStateOpen(false);
+                            pickState(s);
                           }}
                         >
                           <span>{s.label}</span>
@@ -457,6 +584,7 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                     if (!cities.length) await fetchCities(selectedStateId, '');
                   }}
                   onBlur={() => setTimeout(() => setCityOpen(false), 150)}
+                  onKeyDown={onCityKeyDown}
                   placeholder={selectedStateId ? 'Type to search city...' : 'Select state first'}
                   disabled={!selectedStateId}
                 />
@@ -486,12 +614,10 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
                       cities.map((c) => (
                         <div
                           key={c.value}
-                          className="combo-item"
+                          className={`combo-item ${cities[cityActiveIndex]?.value === c.value ? 'active' : ''}`}
                           onMouseDown={(e) => {
                             e.preventDefault();
-                            setForm((p) => ({ ...p, city_id: String(c.value) }));
-                            setCityQuery(c.label);
-                            setCityOpen(false);
+                            pickCity(c);
                           }}
                         >
                           <span>{c.label}</span>

@@ -137,6 +137,10 @@
   gap: 12px;
 }
 
+.party-address-grid .combo .combo-item.active {
+  background: #e0e7ff;
+}
+
 .party-address-grid .combo .combo-code {
   font-weight: 800;
   color: #6b7280;
