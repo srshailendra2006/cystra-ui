@@ -166,21 +166,39 @@
 
 /* Table */
 .party-table-wrapper {
-  overflow-x: auto;
+  width: 100%;
+  max-width: 100%;
+  display: block;
+
+  overflow-x: scroll;
   overflow-y: hidden;
+
   scrollbar-gutter: stable;
   -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px;
 }
 
 .party-table {
   width: max-content;
-  min-width: 100%;
+  min-width: max-content;
   border-collapse: collapse;
 }
 
 .party-table th,
 .party-table td {
   white-space: nowrap;
+}
+
+.party-table-wrapper::-webkit-scrollbar {
+  height: 10px;
+}
+.party-table-wrapper::-webkit-scrollbar-thumb {
+  background: #c7c7c7;
+  border-radius: 10px;
+}
+.party-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
 }
 
 .party-table thead {

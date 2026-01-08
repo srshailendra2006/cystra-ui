@@ -191,21 +191,40 @@
 
 /* Table */
 .cylinder-table-wrapper {
-  overflow-x: auto;
+  width: 100%;
+  max-width: 100%;
+  display: block;
+
+  overflow-x: scroll; /* force scroll container */
   overflow-y: hidden;
+
   scrollbar-gutter: stable; /* keeps scrollbar space consistent */
   -webkit-overflow-scrolling: touch;
+  padding-bottom: 8px; /* keep scrollbar area visible/clickable */
 }
 
 .cylinder-table {
-  width: max-content;  /* allow table to grow wider than container */
-  min-width: 100%;     /* but never smaller than container */
+  width: max-content;
+  min-width: max-content; /* ensure overflow when columns are enabled */
   border-collapse: collapse;
 }
 
 .cylinder-table th,
 .cylinder-table td {
   white-space: nowrap;
+}
+
+/* Visible scrollbar styling (Chrome/Safari) */
+.cylinder-table-wrapper::-webkit-scrollbar {
+  height: 10px;
+}
+.cylinder-table-wrapper::-webkit-scrollbar-thumb {
+  background: #c7c7c7;
+  border-radius: 10px;
+}
+.cylinder-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
 }
 
 .cylinder-table thead {
