@@ -192,11 +192,20 @@
 /* Table */
 .cylinder-table-wrapper {
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-gutter: stable; /* keeps scrollbar space consistent */
+  -webkit-overflow-scrolling: touch;
 }
 
 .cylinder-table {
-  width: 100%;
+  width: max-content;  /* allow table to grow wider than container */
+  min-width: 100%;     /* but never smaller than container */
   border-collapse: collapse;
+}
+
+.cylinder-table th,
+.cylinder-table td {
+  white-space: nowrap;
 }
 
 .cylinder-table thead {
@@ -226,6 +235,7 @@
   padding: 16px;
   font-size: 14px;
   color: #2c3e50;
+  white-space: nowrap;
 }
 
 .status-badge {
