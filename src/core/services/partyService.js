@@ -26,8 +26,29 @@ class PartyService {
             x.contact_phone ??
             null,
           email: x.email ?? x.party_email ?? x.PartyEmail ?? x.primary_email ?? x.contact_email ?? null,
-          party_type_id: x.party_type_id ?? x.PartyTypeID ?? null,
-          party_category_id: x.party_category_id ?? x.PartyCategoryID ?? null,
+          // IDs may come in many casings depending on backend / DB mapping
+          party_type_id:
+            x.party_type_id ??
+            x.partyTypeID ??
+            x.partyTypeId ??
+            x.PartyTypeID ??
+            x.PartyTypeId ??
+            x.party_typeid ??
+            x.party_typeID ??
+            null,
+          party_category_id:
+            x.party_category_id ??
+            x.partyCategoryID ??
+            x.partyCategoryId ??
+            x.PartyCategoryID ??
+            x.PartyCategoryId ??
+            x.party_categoryid ??
+            x.party_categoryID ??
+            null,
+          // Optional string fallbacks (if API returns names instead of IDs)
+          party_type: x.party_type ?? x.partyType ?? x.type_name ?? x.typeName ?? x.PartyType ?? null,
+          party_category:
+            x.party_category ?? x.partyCategory ?? x.category_name ?? x.categoryName ?? x.PartyCategory ?? null,
           is_active: x.is_active ?? x.IsActive ?? true
         }));
 
