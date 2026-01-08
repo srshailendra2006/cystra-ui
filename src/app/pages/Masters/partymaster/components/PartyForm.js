@@ -2,10 +2,34 @@ import React, { useEffect, useState } from 'react';
 import './PartyForm.css';
 import PartyAddressModal from './PartyAddressModal';
 
+const INITIAL_FORM_DATA = {
+  party_code: '',
+  party_name: '',
+  party_type_id: '',
+  party_category_id: '',
+  contact_person: '',
+  phone: '',
+  email: '',
+  // Individual fields
+  pan_no: '',
+  aadhar_no: '',
+  // Company fields
+  company_category_id: '',
+  gst_type_id: '',
+  gstn: '',
+  cin_no: '',
+  msme_no: '',
+  msme_type_id: '',
+  udyam_no: '',
+  address: '',
+  is_active: true
+};
+
 const PartyForm = ({
   onSubmit,
   selectedParty,
   onClearSelection,
+  resetSeq,
   partyTypes = [],
   partyCategories = [],
   companyCategories = [],
@@ -14,28 +38,7 @@ const PartyForm = ({
   addresses = [],
   onAddressesChange
 }) => {
-  const [formData, setFormData] = useState({
-    party_code: '',
-    party_name: '',
-    party_type_id: '',
-    party_category_id: '',
-    contact_person: '',
-    phone: '',
-    email: '',
-    // Individual fields
-    pan_no: '',
-    aadhar_no: '',
-    // Company fields
-    company_category_id: '',
-    gst_type_id: '',
-    gstn: '',
-    cin_no: '',
-    msme_no: '',
-    msme_type_id: '',
-    udyam_no: '',
-    address: '',
-    is_active: true
-  });
+  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [showAddressModal, setShowAddressModal] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
 
@@ -66,6 +69,15 @@ const PartyForm = ({
       });
     }
   }, [selectedParty]);
+
+  // After successful save, parent bumps resetSeq to force form to default state.
+  useEffect(() => {
+    if (resetSeq === undefined || resetSeq === null) return;
+    setFormData(INITIAL_FORM_DATA);
+    setErrors({});
+    setShowAddressModal(false);
+    setEditingAddress(null);
+  }, [resetSeq]);
 
   const selectedCategoryName = (
     partyCategories.find((c) => String(c.id) === String(formData.party_category_id))?.name || ''
@@ -139,26 +151,7 @@ const PartyForm = ({
   };
 
   const handleReset = () => {
-    setFormData({
-      party_code: '',
-      party_name: '',
-      party_type_id: '',
-      party_category_id: '',
-      contact_person: '',
-      phone: '',
-      email: '',
-      pan_no: '',
-      aadhar_no: '',
-      company_category_id: '',
-      gst_type_id: '',
-      gstn: '',
-      cin_no: '',
-      msme_no: '',
-      msme_type_id: '',
-      udyam_no: '',
-      address: '',
-      is_active: true
-    });
+    setFormData(INITIAL_FORM_DATA);
     setErrors({});
     onClearSelection && onClearSelection();
   };

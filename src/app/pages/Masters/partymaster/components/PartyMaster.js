@@ -43,6 +43,7 @@ const PartyMaster = () => {
   const [partyTypes, setPartyTypes] = useState([]);
   const [partyCategories, setPartyCategories] = useState([]);
   const [partyAddresses, setPartyAddresses] = useState([]); // existing + drafts, may include _deleted/_tempId
+  const [formResetSeq, setFormResetSeq] = useState(0);
 
   const partyTypeNameById = React.useMemo(() => {
     const map = new Map();
@@ -194,6 +195,7 @@ const PartyMaster = () => {
           alert('Party updated successfully!');
           setSelectedParty(null);
           setPartyAddresses([]);
+          setFormResetSeq((s) => s + 1);
           fetchParties();
         }
       } else {
@@ -204,7 +206,9 @@ const PartyMaster = () => {
             await syncPartyAddresses(newPartyId);
           }
           alert('Party added successfully!');
+          setSelectedParty(null);
           setPartyAddresses([]);
+          setFormResetSeq((s) => s + 1);
           fetchParties();
         }
       }
@@ -423,6 +427,7 @@ const PartyMaster = () => {
               setSelectedParty(null);
               setPartyAddresses([]);
             }}
+            resetSeq={formResetSeq}
             partyTypes={partyTypes}
             partyCategories={partyCategories}
             companyCategories={COMPANY_CATEGORY_OPTIONS}
