@@ -6,6 +6,7 @@ import CylinderForm from './CylinderForm';
 import CylinderUploadModal from './CylinderUploadModal';
 import CylinderDuplicatePreviewModal from './CylinderDuplicatePreviewModal';
 import CylinderTestingModal from './CylinderTestingModal';
+import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
 import './CylinderMaster.css';
 
 const CylinderMaster = () => {
@@ -141,6 +142,49 @@ const CylinderMaster = () => {
       )
     : cylinders;
 
+  const cylinderColumns = React.useMemo(
+    () => [
+      { id: 'cylinder_code', header: 'Cylinder Code', accessor: (c) => c.cylinder_code, mandatory: true },
+      { id: 'serial_number', header: 'PESO Number', accessor: (c) => c.serial_number },
+      { id: 'barcode_number', header: 'Barcode Number', accessor: (c) => c.barcode_number },
+      { id: 'cylinder_type', header: 'Type', accessor: (c) => c.cylinder_type },
+      {
+        id: 'capacity',
+        header: 'Capacity',
+        accessor: (c) => `${c.capacity ?? ''} ${c.capacity_unit ?? ''}`.trim()
+      },
+      {
+        id: 'status',
+        header: 'Status',
+        accessor: (c) => c.status
+      },
+      { id: 'actions', header: 'Actions', accessor: () => '', mandatory: true, exportable: false }
+    ],
+    []
+  );
+
+  const [visibleCylinderColumnIds, setVisibleCylinderColumnIds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('table:columns:cylinders') || 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch {
+      // ignore
+    }
+    return cylinderColumns.filter((c) => c.mandatory || c.defaultVisible !== false).map((c) => c.id);
+  });
+
+  useEffect(() => {
+    localStorage.setItem('table:columns:cylinders', JSON.stringify(visibleCylinderColumnIds));
+  }, [visibleCylinderColumnIds]);
+
+  const visibleCylinderColumns = React.useMemo(() => {
+    const set = new Set(visibleCylinderColumnIds || []);
+    cylinderColumns.forEach((c) => {
+      if (c.mandatory) set.add(c.id);
+    });
+    return cylinderColumns.filter((c) => set.has(c.id));
+  }, [cylinderColumns, visibleCylinderColumnIds]);
+
   return (
     <div className="cylinder-master">
       <div className="cylinder-header">
@@ -162,12 +206,6 @@ const CylinderMaster = () => {
         
         <div className="action-buttons">
           <button 
-            className="btn-upload"
-            onClick={() => setShowUploadModal(true)}
-          >
-            📤 Upload Cylinders
-          </button>
-          <button 
             className="btn-duplicate"
             onClick={() => setShowDuplicateModal(true)}
           >
@@ -188,7 +226,18 @@ const CylinderMaster = () => {
         <div className="cylinder-list-section">
           <div className="list-header">
             <h3>Cylinder List</h3>
-            <span className="count-badge">{filteredCylinders.length} Cylinders</span>
+            <div className="list-header-right">
+              <span className="count-badge">{filteredCylinders.length} Cylinders</span>
+              <TableToolbar
+                storageKey="cylinders"
+                columns={cylinderColumns}
+                rows={filteredCylinders}
+                visibleColumnIds={visibleCylinderColumnIds}
+                onVisibleColumnIdsChange={setVisibleCylinderColumnIds}
+                exportConfig={{ fileName: 'cylinders', scope: 'visible' }}
+                upload={{ label: 'Upload', onClick: () => setShowUploadModal(true) }}
+              />
+            </div>
           </div>
 
           {isLoading ? (
@@ -207,55 +256,58 @@ const CylinderMaster = () => {
               <table className="cylinder-table">
                 <thead>
                   <tr>
-                    <th>Cylinder Code</th>
-                    <th>PESO Number</th>
-                    <th>Barcode Number</th>
-                    <th>Type</th>
-                    <th>Capacity</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    {visibleCylinderColumns.map((c) => (
+                      <th key={c.id}>{c.header}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {filteredCylinders.map((cylinder) => (
                     <tr key={cylinder.id}>
-                      <td>{cylinder.cylinder_code}</td>
-                      <td>{cylinder.serial_number}</td>
-                      <td>{cylinder.barcode_number}</td>
-                      <td>{cylinder.cylinder_type}</td>
-                      <td>
-                        {cylinder.capacity} {cylinder.capacity_unit}
-                      </td>
-                      <td>
-                        <span className={`status-badge status-${cylinder.status}`}>
-                          {cylinder.status.replace('_', ' ').toUpperCase()}
-                        </span>
-                      </td>
-                      <td>
-                        <div className="action-buttons-cell">
-                          <button
-                            className="btn-icon btn-testing"
-                            onClick={() => handleOpenTestingDetails(cylinder)}
-                            title="Testing Details"
-                          >
-                            🧪
-                          </button>
-                          <button 
-                            className="btn-icon btn-edit"
-                            onClick={() => handleEditCylinder(cylinder)}
-                            title="Edit"
-                          >
-                            ✏️
-                          </button>
-                          <button 
-                            className="btn-icon btn-delete"
-                            onClick={() => handleDeleteCylinder(cylinder.id)}
-                            title="Delete"
-                          >
-                            🗑️
-                          </button>
-                        </div>
-                      </td>
+                      {visibleCylinderColumns.map((col) => {
+                        if (col.id === 'actions') {
+                          return (
+                            <td key={col.id}>
+                              <div className="action-buttons-cell">
+                                <button
+                                  className="btn-icon btn-testing"
+                                  onClick={() => handleOpenTestingDetails(cylinder)}
+                                  title="Testing Details"
+                                >
+                                  🧪
+                                </button>
+                                <button
+                                  className="btn-icon btn-edit"
+                                  onClick={() => handleEditCylinder(cylinder)}
+                                  title="Edit"
+                                >
+                                  ✏️
+                                </button>
+                                <button
+                                  className="btn-icon btn-delete"
+                                  onClick={() => handleDeleteCylinder(cylinder.id)}
+                                  title="Delete"
+                                >
+                                  🗑️
+                                </button>
+                              </div>
+                            </td>
+                          );
+                        }
+                        if (col.id === 'status') {
+                          const status = cylinder.status || '';
+                          return (
+                            <td key={col.id}>
+                              <span className={`status-badge status-${status}`}>
+                                {String(status).replace('_', ' ').toUpperCase()}
+                              </span>
+                            </td>
+                          );
+                        }
+                        const getter = col.accessor;
+                        const value = typeof getter === 'function' ? getter(cylinder) : cylinder[col.id];
+                        return <td key={col.id}>{value}</td>;
+                      })}
                     </tr>
                   ))}
                 </tbody>

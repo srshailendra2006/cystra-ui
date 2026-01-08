@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../../../../core/context/AuthContext';
 import partyService from '../../../../../core/services/partyService';
 import PartyForm from './PartyForm';
+import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
 import './PartyMaster.css';
 
 // Enum options (UI-driven)
@@ -278,6 +279,66 @@ const PartyMaster = () => {
       })
     : parties;
 
+  const partyColumns = React.useMemo(
+    () => [
+      {
+        id: 'party_code',
+        header: 'Party Code',
+        accessor: (p) => p.party_code,
+        mandatory: true
+      },
+      {
+        id: 'party_name',
+        header: 'Party Name',
+        accessor: (p) => p.party_name,
+        mandatory: true
+      },
+      {
+        id: 'type',
+        header: 'Type',
+        accessor: (p) =>
+          p.party_type_id
+            ? partyTypeNameById.get(String(p.party_type_id)) || p.party_type_id
+            : p.party_type || p.partyType || '-'
+      },
+      {
+        id: 'category',
+        header: 'Category',
+        accessor: (p) =>
+          p.party_category_id
+            ? partyCategoryNameById.get(String(p.party_category_id)) || p.party_category_id
+            : p.party_category || p.partyCategory || '-'
+      },
+      { id: 'phone', header: 'Phone', accessor: (p) => p.phone || '-' },
+      { id: 'email', header: 'Email', accessor: (p) => p.email || '-' },
+      { id: 'actions', header: 'Actions', accessor: () => '', mandatory: true, exportable: false }
+    ],
+    [partyTypeNameById, partyCategoryNameById]
+  );
+
+  const [visiblePartyColumnIds, setVisiblePartyColumnIds] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('table:columns:parties') || 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch {
+      // ignore
+    }
+    return partyColumns.filter((c) => c.mandatory || c.defaultVisible !== false).map((c) => c.id);
+  });
+
+  useEffect(() => {
+    // keep persisted
+    localStorage.setItem('table:columns:parties', JSON.stringify(visiblePartyColumnIds));
+  }, [visiblePartyColumnIds]);
+
+  const visiblePartyColumns = React.useMemo(() => {
+    const set = new Set(visiblePartyColumnIds || []);
+    partyColumns.forEach((c) => {
+      if (c.mandatory) set.add(c.id);
+    });
+    return partyColumns.filter((c) => set.has(c.id));
+  }, [partyColumns, visiblePartyColumnIds]);
+
   return (
     <div className="party-master">
       <div className="party-header">
@@ -322,7 +383,17 @@ const PartyMaster = () => {
         <div className="party-list-section">
           <div className="list-header">
             <h3>Party List</h3>
-            <span className="count-badge">{filteredParties.length} Parties</span>
+            <div className="list-header-right">
+              <span className="count-badge">{filteredParties.length} Parties</span>
+              <TableToolbar
+                storageKey="parties"
+                columns={partyColumns}
+                rows={filteredParties}
+                visibleColumnIds={visiblePartyColumnIds}
+                onVisibleColumnIdsChange={setVisiblePartyColumnIds}
+                exportConfig={{ fileName: 'parties', scope: 'visible' }}
+              />
+            </div>
           </div>
 
           {isLoading ? (
@@ -341,51 +412,41 @@ const PartyMaster = () => {
               <table className="party-table">
                 <thead>
                   <tr>
-                    <th>Party Code</th>
-                    <th>Party Name</th>
-                    <th>Type</th>
-                    <th>Category</th>
-                    <th>Phone</th>
-                    <th>Email</th>
-                    <th>Actions</th>
+                    {visiblePartyColumns.map((c) => (
+                      <th key={c.id}>{c.header}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {filteredParties.map((party) => (
                     <tr key={party.id}>
-                      <td>{party.party_code}</td>
-                      <td>{party.party_name}</td>
-                      <td>
-                        {party.party_type_id
-                          ? partyTypeNameById.get(String(party.party_type_id)) || party.party_type_id
-                          : party.party_type || party.partyType || '-'}
-                      </td>
-                      <td>
-                        {party.party_category_id
-                          ? partyCategoryNameById.get(String(party.party_category_id)) ||
-                            party.party_category_id
-                          : party.party_category || party.partyCategory || '-'}
-                      </td>
-                      <td>{party.phone || '-'}</td>
-                      <td>{party.email || '-'}</td>
-                      <td>
-                        <div className="action-buttons-cell">
-                          <button
-                            className="btn-icon btn-edit"
-                            onClick={() => handleEditParty(party)}
-                            title="Edit"
-                          >
-                            ✏️
-                          </button>
-                          <button
-                            className="btn-icon btn-delete"
-                            onClick={() => handleDeleteParty(party.id)}
-                            title="Delete"
-                          >
-                            🗑️
-                          </button>
-                        </div>
-                      </td>
+                      {visiblePartyColumns.map((col) => {
+                        if (col.id === 'actions') {
+                          return (
+                            <td key={col.id}>
+                              <div className="action-buttons-cell">
+                                <button
+                                  className="btn-icon btn-edit"
+                                  onClick={() => handleEditParty(party)}
+                                  title="Edit"
+                                >
+                                  ✏️
+                                </button>
+                                <button
+                                  className="btn-icon btn-delete"
+                                  onClick={() => handleDeleteParty(party.id)}
+                                  title="Delete"
+                                >
+                                  🗑️
+                                </button>
+                              </div>
+                            </td>
+                          );
+                        }
+                        const getter = col.accessor;
+                        const value = typeof getter === 'function' ? getter(party) : party[col.id];
+                        return <td key={col.id}>{value}</td>;
+                      })}
                     </tr>
                   ))}
                 </tbody>
