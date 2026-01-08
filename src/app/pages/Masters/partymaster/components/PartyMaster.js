@@ -163,8 +163,21 @@ const PartyMaster = () => {
       };
 
       // API expects these (new DB columns PartyPhone/PartyEmail)
-      payload.party_phone = payload.party_phone ?? payload.phone ?? null;
-      payload.party_email = payload.party_email ?? payload.email ?? null;
+      const normalizeOptionalText = (v) => {
+        if (v === null || v === undefined) return null;
+        const s = String(v).trim();
+        return s.length ? s : null;
+      };
+
+      payload.party_phone = normalizeOptionalText(payload.party_phone ?? payload.phone);
+      payload.party_email = normalizeOptionalText(payload.party_email ?? payload.email);
+
+      // Avoid DB CHECK constraint failures (EmailFormat) when UI sends "".
+      // If user entered something non-empty but invalid, stop early with a clear message.
+      if (payload.party_email && !/\S+@\S+\.\S+/.test(payload.party_email)) {
+        alert('Please enter a valid email address (or leave Email blank).');
+        return;
+      }
 
       // Ensure IDs are numbers or null (API expects IDs, optional)
       payload.party_type_id = payload.party_type_id ? Number(payload.party_type_id) : null;
