@@ -368,19 +368,8 @@ const PartyMaster = () => {
   }, [parties, partyTypeNameById, partyCategoryNameById, toHeader]);
 
   const [visiblePartyColumnIds, setVisiblePartyColumnIds] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('table:columns:parties') || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch {
-      // ignore
-    }
     return partyColumns.filter((c) => c.mandatory || c.defaultVisible === true).map((c) => c.id);
   });
-
-  useEffect(() => {
-    // keep persisted
-    localStorage.setItem('table:columns:parties', JSON.stringify(visiblePartyColumnIds));
-  }, [visiblePartyColumnIds]);
 
   const visiblePartyColumns = React.useMemo(() => {
     const set = new Set(visiblePartyColumnIds || []);
@@ -438,6 +427,9 @@ const PartyMaster = () => {
               <span className="count-badge">{filteredParties.length} Parties</span>
               <TableToolbar
                 storageKey="parties"
+                prefKey="table.columns.parties"
+                companyId={companyId}
+                branchId={branchId}
                 columns={partyColumns}
                 rows={filteredParties}
                 visibleColumnIds={visiblePartyColumnIds}

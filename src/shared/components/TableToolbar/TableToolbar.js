@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import './TableToolbar.css';
+import preferenceService, { extractPrefValue } from '../../../core/services/preferenceService';
 
 function safeJsonParse(value, fallback) {
   try {
@@ -63,7 +64,11 @@ export default function TableToolbar({
   visibleColumnIds,
   onVisibleColumnIdsChange,
   exportConfig,
-  upload
+  upload,
+  // Backend preferences (optional)
+  prefKey,
+  companyId,
+  branchId
 }) {
   const popoverRef = useRef(null);
   const exportRef = useRef(null);
@@ -71,6 +76,12 @@ export default function TableToolbar({
   const [open, setOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const hasLoadedPrefRef = useRef(false);
+  const loadedPrefIdsRef = useRef(null);
+  const lastSavedStringRef = useRef(null);
+  const saveTimerRef = useRef(null);
+
+  const backendEnabled = !!(prefKey && companyId && branchId);
 
   const allColumnIds = useMemo(() => (columns || []).map((c) => c.id), [columns]);
   const mandatoryIds = useMemo(
@@ -92,12 +103,119 @@ export default function TableToolbar({
   const effectiveVisible = visibleColumnIds || internalVisible;
   const setVisible = onVisibleColumnIdsChange || setInternalVisible;
 
-  // Persist
+  const computeDefaults = React.useCallback(() => {
+    return (columns || [])
+      .filter((c) => c.mandatory || c.defaultVisible !== false)
+      .map((c) => c.id);
+  }, [columns]);
+
+  const applyPrefToColumns = React.useCallback(
+    (prefIds) => {
+      const valid = new Set(allColumnIds);
+      const next = new Set();
+
+      (Array.isArray(prefIds) ? prefIds : []).forEach((id) => {
+        if (valid.has(id)) next.add(id);
+      });
+
+      // Always keep mandatory
+      mandatoryIds.forEach((m) => next.add(m));
+
+      // Fallback if nothing
+      if (next.size === 0) {
+        computeDefaults().forEach((id) => next.add(id));
+        mandatoryIds.forEach((m) => next.add(m));
+      }
+
+      return Array.from(next);
+    },
+    [allColumnIds, mandatoryIds, computeDefaults]
+  );
+
+  // Load effective preference (user -> role -> default)
   useEffect(() => {
+    if (!backendEnabled) return;
+    if (!columns || columns.length === 0) return;
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const res = await preferenceService.getEffectivePreference({
+          company_id: companyId,
+          branch_id: branchId,
+          pref_key: prefKey
+        });
+
+        const prefIds = extractPrefValue(res.data) || [];
+        loadedPrefIdsRef.current = prefIds;
+        lastSavedStringRef.current = JSON.stringify(applyPrefToColumns(prefIds));
+
+        if (!cancelled) {
+          hasLoadedPrefRef.current = true;
+          setVisible(applyPrefToColumns(prefIds));
+        }
+      } catch (e) {
+        console.warn('Failed to load effective preference, falling back to defaults:', e);
+        if (!cancelled) {
+          hasLoadedPrefRef.current = true;
+          setVisible(applyPrefToColumns(null));
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [backendEnabled, prefKey, companyId, branchId, columns, applyPrefToColumns, setVisible]);
+
+  // If columns list changes (dynamic columns), re-apply loaded preference
+  useEffect(() => {
+    if (!backendEnabled) return;
+    if (!hasLoadedPrefRef.current) return;
+    if (!loadedPrefIdsRef.current) return;
+    setVisible(applyPrefToColumns(loadedPrefIdsRef.current));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [backendEnabled, allColumnIds.join('|')]);
+
+  // Save user preference (debounced)
+  useEffect(() => {
+    if (!backendEnabled) return;
+    if (!hasLoadedPrefRef.current) return;
+
+    const normalized = applyPrefToColumns(effectiveVisible);
+    const nextString = JSON.stringify(normalized);
+
+    if (nextString === lastSavedStringRef.current) return;
+
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(async () => {
+      try {
+        lastSavedStringRef.current = nextString;
+        loadedPrefIdsRef.current = normalized;
+        await preferenceService.upsertUserPreference({
+          company_id: companyId,
+          branch_id: branchId,
+          pref_key: prefKey,
+          pref_value: nextString
+        });
+      } catch (e) {
+        console.warn('Failed to save user preference:', e);
+      }
+    }, 500);
+
+    return () => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    };
+  }, [backendEnabled, prefKey, companyId, branchId, applyPrefToColumns, effectiveVisible]);
+
+  // Persist to localStorage only when backend prefs are not enabled
+  useEffect(() => {
+    if (backendEnabled) return;
     if (!storageKey) return;
     if (!effectiveVisible || !effectiveVisible.length) return;
     localStorage.setItem(`table:columns:${storageKey}`, JSON.stringify(effectiveVisible));
-  }, [storageKey, effectiveVisible]);
+  }, [backendEnabled, storageKey, effectiveVisible]);
 
   // Close popover on outside click
   useEffect(() => {
@@ -154,6 +272,38 @@ export default function TableToolbar({
       .filter((c) => c.mandatory || c.defaultVisible !== false)
       .map((c) => c.id);
     setVisible(Array.from(new Set(defaults)));
+  };
+
+  const resetToEffective = async () => {
+    if (!backendEnabled) {
+      resetDefault();
+      return;
+    }
+
+    try {
+      await preferenceService.deleteUserPreference({
+        company_id: companyId,
+        branch_id: branchId,
+        pref_key: prefKey
+      });
+
+      const res = await preferenceService.getEffectivePreference({
+        company_id: companyId,
+        branch_id: branchId,
+        pref_key: prefKey
+      });
+
+      const prefIds = extractPrefValue(res.data) || [];
+      loadedPrefIdsRef.current = prefIds;
+      const normalized = applyPrefToColumns(prefIds);
+      lastSavedStringRef.current = JSON.stringify(normalized);
+      setVisible(normalized);
+    } catch (e) {
+      console.warn('Failed to reset preference, falling back to defaults:', e);
+      const normalized = applyPrefToColumns(null);
+      lastSavedStringRef.current = JSON.stringify(normalized);
+      setVisible(normalized);
+    }
   };
 
   const getExportColumns = (scope) => {
@@ -398,7 +548,7 @@ export default function TableToolbar({
               <button type="button" className="tb-link" onClick={clearAll}>
                 None
               </button>
-              <button type="button" className="tb-link" onClick={resetDefault}>
+              <button type="button" className="tb-link" onClick={resetToEffective}>
                 Reset
               </button>
             </div>

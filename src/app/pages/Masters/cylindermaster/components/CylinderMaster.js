@@ -218,18 +218,8 @@ const CylinderMaster = () => {
   }, [cylinders, isIdLike, toHeader]);
 
   const [visibleCylinderColumnIds, setVisibleCylinderColumnIds] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('table:columns:cylinders') || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch {
-      // ignore
-    }
     return cylinderColumns.filter((c) => c.mandatory || c.defaultVisible === true).map((c) => c.id);
   });
-
-  useEffect(() => {
-    localStorage.setItem('table:columns:cylinders', JSON.stringify(visibleCylinderColumnIds));
-  }, [visibleCylinderColumnIds]);
 
   const visibleCylinderColumns = React.useMemo(() => {
     const set = new Set(visibleCylinderColumnIds || []);
@@ -284,6 +274,9 @@ const CylinderMaster = () => {
               <span className="count-badge">{filteredCylinders.length} Cylinders</span>
               <TableToolbar
                 storageKey="cylinders"
+                prefKey="table.columns.cylinders"
+                companyId={companyId}
+                branchId={branchId}
                 columns={cylinderColumns}
                 rows={filteredCylinders}
                 visibleColumnIds={visibleCylinderColumnIds}
