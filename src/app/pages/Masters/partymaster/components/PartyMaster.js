@@ -161,6 +161,10 @@ const PartyMaster = () => {
         created_by: user?.user_id || user?.id || 1
       };
 
+      // API expects these (new DB columns PartyPhone/PartyEmail)
+      payload.party_phone = payload.party_phone ?? payload.phone ?? null;
+      payload.party_email = payload.party_email ?? payload.email ?? null;
+
       // Ensure IDs are numbers or null (API expects IDs, optional)
       payload.party_type_id = payload.party_type_id ? Number(payload.party_type_id) : null;
       payload.party_category_id = payload.party_category_id ? Number(payload.party_category_id) : null;
