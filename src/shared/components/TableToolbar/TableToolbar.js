@@ -30,6 +30,28 @@ function downloadTextFile({ content, fileName, mimeType }) {
   window.URL.revokeObjectURL(url);
 }
 
+function downloadBlob({ blob, fileName }) {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', fileName);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  window.URL.revokeObjectURL(url);
+}
+
+function prettyValue(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return v;
+  if (v instanceof Date) return v.toISOString();
+  try {
+    return JSON.stringify(v);
+  } catch {
+    return String(v);
+  }
+}
+
 /**
  * columns: [{ id, header, accessor?, exportAccessor?, defaultVisible?, mandatory?, exportable? }]
  * rows: array of row objects (already filtered/sorted)
@@ -44,8 +66,10 @@ export default function TableToolbar({
   upload
 }) {
   const popoverRef = useRef(null);
+  const exportRef = useRef(null);
   const fileInputRef = useRef(null);
   const [open, setOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [search, setSearch] = useState('');
 
   const allColumnIds = useMemo(() => (columns || []).map((c) => c.id), [columns]);
@@ -87,6 +111,18 @@ export default function TableToolbar({
     return () => document.removeEventListener('mousedown', onDocClick);
   }, [open]);
 
+  // Close export menu on outside click
+  useEffect(() => {
+    if (!exportOpen) return;
+    const onDocClick = (e) => {
+      if (exportRef.current && !exportRef.current.contains(e.target)) {
+        setExportOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [exportOpen]);
+
   const filteredColumns = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return columns || [];
@@ -120,27 +156,98 @@ export default function TableToolbar({
     setVisible(Array.from(new Set(defaults)));
   };
 
-  const doExportCsv = (scope) => {
-    const cols =
-      scope === 'all'
-        ? (columns || []).filter((c) => c.exportable !== false)
-        : (columns || []).filter((c) => (effectiveVisible || []).includes(c.id) && c.exportable !== false);
+  const getExportColumns = (scope) => {
+    const all = (columns || []).filter((c) => c.exportable !== false);
+    if (scope === 'all') return all;
+    const visibleSet = new Set(effectiveVisible || []);
+    return all.filter((c) => visibleSet.has(c.id));
+  };
 
-    const headers = cols.map((c) => escapeCsvCell(c.header || c.id));
-    const lines = [headers.join(',')];
-
-    (rows || []).forEach((row) => {
-      const values = cols.map((c) => {
+  const buildAoa = (cols) => {
+    const headers = cols.map((c) => c.header || c.id);
+    const body = (rows || []).map((row) =>
+      cols.map((c) => {
         const getter = c.exportAccessor || c.accessor;
         const v = typeof getter === 'function' ? getter(row) : row?.[c.id];
-        return escapeCsvCell(v);
-      });
-      lines.push(values.join(','));
-    });
+        return prettyValue(v);
+      })
+    );
+    return [headers, ...body];
+  };
+
+  const doExportCsv = (scope) => {
+    const cols = getExportColumns(scope);
+    const aoa = buildAoa(cols);
+    const lines = aoa.map((r) => r.map(escapeCsvCell).join(',')).join('\n');
 
     const baseName = exportConfig?.fileName || storageKey || 'export';
-    const fileName = `${baseName}.csv`;
-    downloadTextFile({ content: lines.join('\n'), fileName, mimeType: 'text/csv;charset=utf-8;' });
+    const fileName = `${baseName}-${scope}.csv`;
+    downloadTextFile({ content: lines, fileName, mimeType: 'text/csv;charset=utf-8;' });
+  };
+
+  const doExportExcel = async (scope) => {
+    const cols = getExportColumns(scope);
+    const aoa = buildAoa(cols);
+    const baseName = exportConfig?.fileName || storageKey || 'export';
+    const fileName = `${baseName}-${scope}.xlsx`;
+
+    // Lazy import to keep initial bundle light
+    const XLSX = await import('xlsx');
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    XLSX.utils.book_append_sheet(wb, ws, 'Data');
+    const arrayBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([arrayBuffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    downloadBlob({ blob, fileName });
+  };
+
+  const doExportPdf = (scope) => {
+    const cols = getExportColumns(scope);
+    const aoa = buildAoa(cols);
+    const baseName = exportConfig?.fileName || storageKey || 'export';
+    const title = `${baseName} (${scope})`;
+
+    const win = window.open('', '_blank');
+    if (!win) return;
+
+    const head = `
+      <html>
+        <head>
+          <title>${title}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 18px; }
+            h2 { margin: 0 0 12px 0; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th, td { border: 1px solid #ddd; padding: 6px 8px; vertical-align: top; }
+            th { background: #f3f4f6; text-align: left; }
+          </style>
+        </head>
+        <body>
+          <h2>${title}</h2>
+    `;
+    const rowsHtml = aoa
+      .map((row, i) => {
+        const cells = row
+          .map((cell) => `<${i === 0 ? 'th' : 'td'}>${String(cell ?? '')}</${i === 0 ? 'th' : 'td'}>`)
+          .join('');
+        return `<tr>${cells}</tr>`;
+      })
+      .join('');
+    const tail = `
+          <table>${rowsHtml}</table>
+          <script>
+            window.onload = function() { window.print(); };
+          </script>
+        </body>
+      </html>
+    `;
+
+    win.document.open();
+    win.document.write(head + tail);
+    win.document.close();
+    win.focus();
   };
 
   const handleUploadClick = () => {
@@ -172,16 +279,90 @@ export default function TableToolbar({
         <span className="tb-icon">🔷</span>
       </button>
 
-      {/* Export */}
-      <button
-        type="button"
-        className="tb-btn"
-        title="Export CSV"
-        onClick={() => doExportCsv(exportConfig?.scope || 'visible')}
-        disabled={!rows || rows.length === 0}
-      >
-        <span className="tb-icon">⬇️</span>
-      </button>
+      {/* Export menu */}
+      <div style={{ position: 'relative' }} ref={exportRef}>
+        <button
+          type="button"
+          className="tb-btn"
+          title="Export"
+          onClick={() => setExportOpen((v) => !v)}
+          disabled={!rows || rows.length === 0}
+        >
+          <span className="tb-icon">⬇️</span>
+        </button>
+
+        {exportOpen && (
+          <div className="tb-menu">
+            <div className="tb-menu-section">Export</div>
+            <button
+              type="button"
+              className="tb-menu-item"
+              onClick={() => {
+                setExportOpen(false);
+                doExportCsv('visible');
+              }}
+            >
+              <span>CSV (Visible Columns)</span>
+              <span className="tb-menu-hint">.csv</span>
+            </button>
+            <button
+              type="button"
+              className="tb-menu-item"
+              onClick={() => {
+                setExportOpen(false);
+                doExportCsv('all');
+              }}
+            >
+              <span>CSV (All Columns)</span>
+              <span className="tb-menu-hint">.csv</span>
+            </button>
+            <button
+              type="button"
+              className="tb-menu-item"
+              onClick={async () => {
+                setExportOpen(false);
+                await doExportExcel('visible');
+              }}
+            >
+              <span>Excel (Visible Columns)</span>
+              <span className="tb-menu-hint">.xlsx</span>
+            </button>
+            <button
+              type="button"
+              className="tb-menu-item"
+              onClick={async () => {
+                setExportOpen(false);
+                await doExportExcel('all');
+              }}
+            >
+              <span>Excel (All Columns)</span>
+              <span className="tb-menu-hint">.xlsx</span>
+            </button>
+            <button
+              type="button"
+              className="tb-menu-item"
+              onClick={() => {
+                setExportOpen(false);
+                doExportPdf('visible');
+              }}
+            >
+              <span>PDF (Visible Columns)</span>
+              <span className="tb-menu-hint">print</span>
+            </button>
+            <button
+              type="button"
+              className="tb-menu-item"
+              onClick={() => {
+                setExportOpen(false);
+                doExportPdf('all');
+              }}
+            >
+              <span>PDF (All Columns)</span>
+              <span className="tb-menu-hint">print</span>
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Upload (optional) */}
       {upload && (

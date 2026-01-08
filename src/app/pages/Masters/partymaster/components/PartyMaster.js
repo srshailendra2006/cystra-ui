@@ -279,27 +279,50 @@ const PartyMaster = () => {
       })
     : parties;
 
-  const partyColumns = React.useMemo(
-    () => [
-      {
-        id: 'party_code',
-        header: 'Party Code',
-        accessor: (p) => p.party_code,
-        mandatory: true
-      },
-      {
-        id: 'party_name',
-        header: 'Party Name',
-        accessor: (p) => p.party_name,
-        mandatory: true
-      },
+  const toHeader = React.useCallback((key) => {
+    const map = {
+      id: 'ID',
+      party_id: 'Party ID',
+      PartyID: 'Party ID',
+      cust_code: 'Cust Code',
+      cust_name: 'Cust Name',
+      party_code: 'Party Code',
+      party_name: 'Party Name',
+      party_type_id: 'Party Type ID',
+      party_category_id: 'Party Category ID',
+      party_type: 'Party Type',
+      party_category: 'Party Category',
+      party_phone: 'Party Phone',
+      party_email: 'Party Email',
+      contact_person: 'Contact Person',
+      company_id: 'Company ID',
+      branch_id: 'Branch ID',
+      gst_num: 'GST No',
+      pan_no: 'PAN No',
+      cin_no: 'CIN No',
+      msme_no: 'MSME No',
+      udyam_no: 'UDYAM No',
+      is_active: 'Active'
+    };
+    if (map[key]) return map[key];
+    // snake_case -> Title Case
+    return String(key)
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (m) => m.toUpperCase());
+  }, []);
+
+  const partyColumns = React.useMemo(() => {
+    const base = [
+      { id: 'party_code', header: 'Party Code', accessor: (p) => p.party_code, mandatory: true },
+      { id: 'party_name', header: 'Party Name', accessor: (p) => p.party_name, mandatory: true },
       {
         id: 'type',
         header: 'Type',
         accessor: (p) =>
           p.party_type_id
             ? partyTypeNameById.get(String(p.party_type_id)) || p.party_type_id
-            : p.party_type || p.partyType || '-'
+            : p.party_type || p.partyType || '-',
+        defaultVisible: true
       },
       {
         id: 'category',
@@ -307,14 +330,42 @@ const PartyMaster = () => {
         accessor: (p) =>
           p.party_category_id
             ? partyCategoryNameById.get(String(p.party_category_id)) || p.party_category_id
-            : p.party_category || p.partyCategory || '-'
+            : p.party_category || p.partyCategory || '-',
+        defaultVisible: true
       },
-      { id: 'phone', header: 'Phone', accessor: (p) => p.phone || '-' },
-      { id: 'email', header: 'Email', accessor: (p) => p.email || '-' },
+      { id: 'contact_person', header: 'Contact Person', accessor: (p) => p.contact_person || '-', defaultVisible: true },
+      { id: 'phone', header: 'Phone', accessor: (p) => p.phone || '-', defaultVisible: true },
+      { id: 'email', header: 'Email', accessor: (p) => p.email || '-', defaultVisible: true }
+    ];
+
+    const seen = new Set(base.map((c) => c.id));
+    const keys = new Set();
+    (parties || []).forEach((p) => {
+      Object.keys(p || {}).forEach((k) => {
+        if (seen.has(k)) return;
+        if (k.startsWith('_')) return;
+        if (k === 'actions') return;
+        const v = p[k];
+        if (v && (Array.isArray(v) || typeof v === 'object')) return; // skip non-scalar in table chooser
+        keys.add(k);
+      });
+    });
+
+    const extras = Array.from(keys)
+      .sort((a, b) => String(a).localeCompare(String(b)))
+      .map((k) => ({
+        id: k,
+        header: toHeader(k),
+        accessor: (p) => (p[k] === null || p[k] === undefined || p[k] === '' ? '-' : String(p[k])),
+        defaultVisible: false
+      }));
+
+    return [
+      ...base,
+      ...extras,
       { id: 'actions', header: 'Actions', accessor: () => '', mandatory: true, exportable: false }
-    ],
-    [partyTypeNameById, partyCategoryNameById]
-  );
+    ];
+  }, [parties, partyTypeNameById, partyCategoryNameById, toHeader]);
 
   const [visiblePartyColumnIds, setVisiblePartyColumnIds] = useState(() => {
     try {
@@ -323,7 +374,7 @@ const PartyMaster = () => {
     } catch {
       // ignore
     }
-    return partyColumns.filter((c) => c.mandatory || c.defaultVisible !== false).map((c) => c.id);
+    return partyColumns.filter((c) => c.mandatory || c.defaultVisible === true).map((c) => c.id);
   });
 
   useEffect(() => {
