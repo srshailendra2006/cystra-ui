@@ -10,9 +10,23 @@ class PartyService {
       const response = await api.get('/api/v1/parties', { params });
 
       if (response.data.status === 'success') {
+        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const normalized = raw.map((x) => ({
+          ...x,
+          // Normalize common API shapes to what UI expects
+          id: x.id ?? x.party_id ?? x.PartyID ?? x.PartyId,
+          party_code: x.party_code ?? x.cust_code ?? x.customer_code ?? x.PartyCode,
+          party_name: x.party_name ?? x.cust_name ?? x.customer_name ?? x.PartyName,
+          phone: x.phone ?? x.primary_phone ?? x.mobile ?? x.contact_phone ?? null,
+          email: x.email ?? x.primary_email ?? x.contact_email ?? null,
+          party_type_id: x.party_type_id ?? x.PartyTypeID ?? null,
+          party_category_id: x.party_category_id ?? x.PartyCategoryID ?? null,
+          is_active: x.is_active ?? x.IsActive ?? true
+        }));
+
         return {
           success: true,
-          data: response.data.data,
+          data: normalized,
           pagination: response.data.pagination
         };
       } else {

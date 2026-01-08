@@ -337,13 +337,13 @@ const PartyMaster = () => {
                       <td>
                         {party.party_type_id
                           ? partyTypeNameById.get(String(party.party_type_id)) || party.party_type_id
-                          : '-'}
+                          : party.party_type || party.partyType || '-'}
                       </td>
                       <td>
                         {party.party_category_id
                           ? partyCategoryNameById.get(String(party.party_category_id)) ||
                             party.party_category_id
-                          : '-'}
+                          : party.party_category || party.partyCategory || '-'}
                       </td>
                       <td>{party.phone || '-'}</td>
                       <td>{party.email || '-'}</td>
