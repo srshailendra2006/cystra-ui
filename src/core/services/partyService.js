@@ -17,6 +17,13 @@ class PartyService {
           id: x.id ?? x.party_id ?? x.PartyID ?? x.PartyId,
           party_code: x.party_code ?? x.cust_code ?? x.customer_code ?? x.PartyCode,
           party_name: x.party_name ?? x.cust_name ?? x.customer_name ?? x.PartyName,
+          contact_person:
+            x.contact_person ??
+            x.contactPerson ??
+            x.ContactPerson ??
+            x.primary_contact_person ??
+            x.primaryContactPerson ??
+            null,
           phone:
             x.phone ??
             x.party_phone ??
@@ -65,6 +72,79 @@ class PartyService {
       throw {
         success: false,
         message: error.message || 'Failed to fetch parties'
+      };
+    }
+  }
+
+  /**
+   * Get single party by id (for edit prefill)
+   * GET /api/v1/parties/:id?company_id=...&branch_id=...
+   */
+  async getPartyById(id, params) {
+    try {
+      const response = await api.get(`/api/v1/parties/${id}`, { params });
+
+      if (response.data.status === 'success') {
+        const x = response.data.data || {};
+        const normalized = {
+          ...x,
+          id: x.id ?? x.party_id ?? x.PartyID ?? x.PartyId ?? id,
+          party_code: x.party_code ?? x.cust_code ?? x.customer_code ?? x.PartyCode,
+          party_name: x.party_name ?? x.cust_name ?? x.customer_name ?? x.PartyName,
+          contact_person:
+            x.contact_person ??
+            x.contactPerson ??
+            x.ContactPerson ??
+            x.primary_contact_person ??
+            x.primaryContactPerson ??
+            null,
+          phone:
+            x.phone ??
+            x.party_phone ??
+            x.PartyPhone ??
+            x.primary_phone ??
+            x.mobile ??
+            x.contact_phone ??
+            null,
+          email: x.email ?? x.party_email ?? x.PartyEmail ?? x.primary_email ?? x.contact_email ?? null,
+          party_type_id:
+            x.party_type_id ??
+            x.partyTypeID ??
+            x.partyTypeId ??
+            x.PartyTypeID ??
+            x.PartyTypeId ??
+            x.party_typeid ??
+            x.party_typeID ??
+            null,
+          party_category_id:
+            x.party_category_id ??
+            x.partyCategoryID ??
+            x.partyCategoryId ??
+            x.PartyCategoryID ??
+            x.PartyCategoryId ??
+            x.party_categoryid ??
+            x.party_categoryID ??
+            null,
+          party_type: x.party_type ?? x.partyType ?? x.type_name ?? x.typeName ?? x.PartyType ?? null,
+          party_category:
+            x.party_category ??
+            x.partyCategory ??
+            x.category_name ??
+            x.categoryName ??
+            x.PartyCategory ??
+            null,
+          is_active: x.is_active ?? x.IsActive ?? true
+        };
+
+        return { success: true, data: normalized };
+      }
+
+      throw new Error(response.data.message || 'Failed to fetch party');
+    } catch (error) {
+      console.error('Get party by id error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch party'
       };
     }
   }

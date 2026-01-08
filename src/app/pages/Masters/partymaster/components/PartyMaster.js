@@ -200,7 +200,24 @@ const PartyMaster = () => {
     }
   };
 
-  const handleEditParty = (party) => {
+  const handleEditParty = async (party) => {
+    // Try to fetch full details so edit form dropdowns + contact_person prefill correctly
+    try {
+      if (party?.id) {
+        const res = await partyService.getPartyById(party.id, {
+          company_id: companyId,
+          branch_id: branchId
+        });
+        if (res?.success && res.data) {
+          setSelectedParty(res.data);
+          return;
+        }
+      }
+    } catch (e) {
+      // Fallback to row data if endpoint isn't available or returns error
+      console.warn('Falling back to list row for edit party:', e);
+    }
+
     setSelectedParty(party);
   };
 
