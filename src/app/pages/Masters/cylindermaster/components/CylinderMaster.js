@@ -142,26 +142,80 @@ const CylinderMaster = () => {
       )
     : cylinders;
 
-  const cylinderColumns = React.useMemo(
-    () => [
+  const toHeader = React.useCallback((key) => {
+    const map = {
+      cylinder_code: 'Cylinder Code',
+      serial_number: 'PESO Number',
+      barcode_number: 'Barcode Number',
+      cylinder_type: 'Type',
+      capacity: 'Capacity',
+      capacity_unit: 'Capacity Unit',
+      manufacture_date: 'Manufacture Date',
+      last_test_date: 'Last Test Date',
+      next_test_date: 'Next Test Date',
+      created_by_username: 'Created By',
+      created_at: 'Created At',
+      updated_at: 'Updated At',
+      is_active: 'Active'
+    };
+    if (map[key]) return map[key];
+    return String(key)
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (m) => m.toUpperCase());
+  }, []);
+
+  const isIdLike = React.useCallback((key) => {
+    const k = String(key || '').toLowerCase();
+    if (k === 'id') return true;
+    if (k.endsWith('_id')) return true;
+    if (k === 'company_id' || k === 'branch_id' || k === 'created_by') return true;
+    return false;
+  }, []);
+
+  const cylinderColumns = React.useMemo(() => {
+    const base = [
       { id: 'cylinder_code', header: 'Cylinder Code', accessor: (c) => c.cylinder_code, mandatory: true },
-      { id: 'serial_number', header: 'PESO Number', accessor: (c) => c.serial_number },
-      { id: 'barcode_number', header: 'Barcode Number', accessor: (c) => c.barcode_number },
-      { id: 'cylinder_type', header: 'Type', accessor: (c) => c.cylinder_type },
+      { id: 'serial_number', header: 'PESO Number', accessor: (c) => c.serial_number, defaultVisible: true },
+      { id: 'barcode_number', header: 'Barcode Number', accessor: (c) => c.barcode_number, defaultVisible: true },
+      { id: 'cylinder_type', header: 'Type', accessor: (c) => c.cylinder_type, defaultVisible: true },
       {
-        id: 'capacity',
+        id: 'capacity_display',
         header: 'Capacity',
-        accessor: (c) => `${c.capacity ?? ''} ${c.capacity_unit ?? ''}`.trim()
+        accessor: (c) => `${c.capacity ?? ''} ${c.capacity_unit ?? ''}`.trim(),
+        defaultVisible: true
       },
-      {
-        id: 'status',
-        header: 'Status',
-        accessor: (c) => c.status
-      },
+      { id: 'status', header: 'Status', accessor: (c) => c.status, defaultVisible: true }
+    ];
+
+    const seen = new Set(base.map((c) => c.id));
+    const keys = new Set();
+    (cylinders || []).forEach((row) => {
+      Object.keys(row || {}).forEach((k) => {
+        if (seen.has(k)) return;
+        if (k.startsWith('_')) return;
+        if (k === 'actions') return;
+        if (isIdLike(k)) return; // exclude id-ish fields
+        const v = row[k];
+        if (v && (Array.isArray(v) || typeof v === 'object')) return; // skip non-scalar
+        keys.add(k);
+      });
+    });
+
+    const extras = Array.from(keys)
+      .sort((a, b) => String(a).localeCompare(String(b)))
+      .map((k) => ({
+        id: k,
+        header: toHeader(k),
+        accessor: (c) => (c[k] === null || c[k] === undefined || c[k] === '' ? '-' : String(c[k])),
+        defaultVisible: false
+      }));
+
+    return [
+      ...base,
+      ...extras,
       { id: 'actions', header: 'Actions', accessor: () => '', mandatory: true, exportable: false }
-    ],
-    []
-  );
+    ];
+  }, [cylinders, isIdLike, toHeader]);
 
   const [visibleCylinderColumnIds, setVisibleCylinderColumnIds] = useState(() => {
     try {
@@ -170,7 +224,7 @@ const CylinderMaster = () => {
     } catch {
       // ignore
     }
-    return cylinderColumns.filter((c) => c.mandatory || c.defaultVisible !== false).map((c) => c.id);
+    return cylinderColumns.filter((c) => c.mandatory || c.defaultVisible === true).map((c) => c.id);
   });
 
   useEffect(() => {
