@@ -85,7 +85,8 @@ class PartyService {
       const response = await api.get(`/api/v1/parties/${id}`, { params });
 
       if (response.data.status === 'success') {
-        const x = response.data.data || {};
+        // API may return nested shape: { data: { party: {...}, addresses: [], contacts: [] } }
+        const x = response.data.data?.party ?? response.data.data ?? {};
         const normalized = {
           ...x,
           id: x.id ?? x.party_id ?? x.PartyID ?? x.PartyId ?? id,
