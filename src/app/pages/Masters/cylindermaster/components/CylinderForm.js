@@ -99,8 +99,8 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
       newErrors.cylinder_code = 'Cylinder code is required';
     }
     
-    if (!formData.serial_number) {
-      newErrors.serial_number = 'Serial number is required';
+    if (!formData.cylinder_family_code) {
+      newErrors.cylinder_family_code = 'Cylinder family code is required';
     }
     
     if (!formData.barcode_number) {
@@ -188,35 +188,37 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
         </div>
 
         <div className="form-group">
-          <label htmlFor="cylinder_family_code">Cylinder Family Code</label>
+          <label htmlFor="cylinder_family_code">
+            Cylinder Family Code <span className="required">*</span>
+          </label>
           <input
             type="text"
             id="cylinder_family_code"
             name="cylinder_family_code"
-            className="form-control"
+            className={`form-control ${errors.cylinder_family_code ? 'error' : ''}`}
             value={formData.cylinder_family_code}
             onChange={handleChange}
             placeholder="e.g., FAM-001"
           />
+          {errors.cylinder_family_code && (
+            <span className="error-message">{errors.cylinder_family_code}</span>
+          )}
         </div>
 
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="serial_number">
-              Serial Number <span className="required">*</span>
+              Serial Number
             </label>
             <input
               type="text"
               id="serial_number"
               name="serial_number"
-              className={`form-control ${errors.serial_number ? 'error' : ''}`}
+              className="form-control"
               value={formData.serial_number}
               onChange={handleChange}
               placeholder="e.g., SN123456789"
             />
-            {errors.serial_number && (
-              <span className="error-message">{errors.serial_number}</span>
-            )}
           </div>
 
           <div className="form-group">
