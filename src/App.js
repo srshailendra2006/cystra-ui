@@ -20,6 +20,8 @@ import GasCategoryMaster from './app/pages/Masters/gascategorymaster/components/
 import GasGradeMaster from './app/pages/Masters/gasgrademaster/components/GasGradeMaster';
 import GasStateMaster from './app/pages/Masters/gasstatemaster/components/GasStateMaster';
 import GasCostMaster from './app/pages/Masters/gascostmaster/components/GasCostMaster';
+import PartyMultipleAddressMaster from './app/pages/Masters/partymultipleaddressmaster/components/PartyMultipleAddressMaster';
+import BusinessTermsMaster from './app/pages/Masters/businesstermsmaster/components/BusinessTermsMaster';
 import './App.css';
 
 function App() {
@@ -54,6 +56,8 @@ function App() {
             <Route path="masters/cylinder-tests" element={<CylinderTestMaster />} />
             <Route path="masters/cylinder-assets" element={<CylinderAssetMaster />} />
             <Route path="masters/parties" element={<PartyMaster />} />
+            <Route path="masters/party-addresses" element={<PartyMultipleAddressMaster />} />
+            <Route path="masters/business-terms-conditions" element={<BusinessTermsMaster />} />
             <Route path="masters/gas-products" element={<GasProductMaster />} />
             <Route path="masters/gas-types" element={<GasTypeMaster />} />
             <Route path="masters/gas-categories" element={<GasCategoryMaster />} />

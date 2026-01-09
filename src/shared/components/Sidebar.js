@@ -43,7 +43,17 @@ const Sidebar = ({ isOpen }) => {
             // { title: 'Cylinder Type', path: '/masters/cylinder-types', icon: '🏷️' }
           ]
         },
-        { title: 'Parties', path: '/masters/parties', icon: '🤝' },
+        {
+          id: 'partyBusiness',
+          title: 'Party and Business Relation',
+          icon: '🤝',
+          path: '/masters/parties',
+          submenu: [
+            { title: 'Party', path: '/masters/parties', icon: '👥' },
+            { title: 'Party Multiple Address', path: '/masters/party-addresses', icon: '📍' },
+            { title: 'Business Terms and Condition', path: '/masters/business-terms-conditions', icon: '📜' }
+          ]
+        },
         {
           id: 'gasProduct',
           title: 'Gas and Product',

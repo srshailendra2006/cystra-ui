@@ -1,0 +1,51 @@
+.pma-master {
+  padding: 20px;
+}
+
+.pma-header {
+  margin-bottom: 14px;
+}
+
+.pma-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.pma-subtitle {
+  margin: 6px 0 0 0;
+  color: #6b7280;
+}
+
+.pma-content {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.pma-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  text-align: center;
+}
+
+.pma-empty-icon {
+  font-size: 44px;
+  margin-bottom: 10px;
+}
+
+.pma-empty p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pma-empty-hint {
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
