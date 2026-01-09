@@ -11,6 +11,7 @@ import CylinderInfo from './app/pages/Public/CylinderInfo/CylinderInfo';
 import SearchResults from './app/pages/Search/SearchResults';
 import PartyMaster from './app/pages/Masters/partymaster/components/PartyMaster';
 import GasProductMaster from './app/pages/Masters/gasproductmaster/components/GasProductMaster';
+import GasMixtureMaster from './app/pages/Masters/gasmixturemaster/components/GasMixtureMaster';
 import './App.css';
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
             <Route path="masters/cylinders" element={<CylinderMaster />} />
             <Route path="masters/parties" element={<PartyMaster />} />
             <Route path="masters/gas-products" element={<GasProductMaster />} />
+            <Route path="masters/gas-mixtures" element={<GasMixtureMaster />} />
             
             {/* Add more protected routes here as needed */}
           </Route>
