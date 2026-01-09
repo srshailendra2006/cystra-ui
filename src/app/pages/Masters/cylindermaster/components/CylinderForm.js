@@ -66,6 +66,14 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
 
   const ownerIsParty = String(formData.owner_type || '').trim().toUpperCase() === 'PARTY';
 
+  // Enforce rule: if owner_type is SELF, owner_party_id must be cleared (null on payload).
+  useEffect(() => {
+    if (!ownerIsParty && formData.owner_party_id) {
+      setFormData((prev) => ({ ...prev, owner_party_id: '' }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerIsParty]);
+
   const partyOptions = useMemo(() => {
     const list = Array.isArray(parties) ? parties : [];
     return list

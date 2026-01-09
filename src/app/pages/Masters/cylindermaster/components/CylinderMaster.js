@@ -128,7 +128,17 @@ const CylinderMaster = () => {
       if (payload.owner_type !== 'SELF' && payload.owner_type !== 'PARTY') {
         payload.owner_type = 'SELF';
       }
-      payload.owner_party_id = payload.owner_party_id ? Number(payload.owner_party_id) : null;
+
+      // Enforce rule:
+      // - SELF => owner_party_id must be null
+      // - PARTY => owner_party_id must be a valid PartyID (number) or API/DB will reject it
+      if (payload.owner_type === 'PARTY') {
+        const n = payload.owner_party_id ? Number(payload.owner_party_id) : NaN;
+        payload.owner_party_id = Number.isFinite(n) ? n : null;
+      } else {
+        payload.owner_party_id = null;
+      }
+
       payload.current_holder_party_id = payload.current_holder_party_id
         ? Number(payload.current_holder_party_id)
         : null;
