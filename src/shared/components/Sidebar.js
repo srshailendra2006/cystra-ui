@@ -67,7 +67,18 @@ const Sidebar = ({ isOpen }) => {
             { title: 'Gas Cost', path: '/masters/gas-costs', icon: '💰' }
           ]
         },
-        { title: 'Gas Mixture', path: '/masters/gas-mixtures', icon: '🧫' },
+        {
+          id: 'gasMixture',
+          title: 'Gas and Mixture',
+          icon: '🧫',
+          path: '/masters/gas-mixtures',
+          submenu: [
+            { title: 'Gas Mixture', path: '/masters/gas-mixtures', icon: '🧫' },
+            { title: 'Gas Mixture Component', path: '/masters/gas-mixture-components', icon: '🧩' },
+            { title: 'Mixture Standard', path: '/masters/mixture-standards', icon: '📏' },
+            { title: 'Mixture Tolerance', path: '/masters/mixture-tolerances', icon: '🎯' }
+          ]
+        },
         // { title: 'Categories', path: '/masters/categories' },
         // { title: 'Suppliers', path: '/masters/suppliers' }
       ]

@@ -1,0 +1,51 @@
+.mtm-master {
+  padding: 20px;
+}
+
+.mtm-header {
+  margin-bottom: 14px;
+}
+
+.mtm-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.mtm-subtitle {
+  margin: 6px 0 0 0;
+  color: #6b7280;
+}
+
+.mtm-content {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.mtm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  text-align: center;
+}
+
+.mtm-empty-icon {
+  font-size: 44px;
+  margin-bottom: 10px;
+}
+
+.mtm-empty p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.mtm-empty-hint {
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+

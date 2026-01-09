@@ -22,6 +22,9 @@ import GasStateMaster from './app/pages/Masters/gasstatemaster/components/GasSta
 import GasCostMaster from './app/pages/Masters/gascostmaster/components/GasCostMaster';
 import PartyMultipleAddressMaster from './app/pages/Masters/partymultipleaddressmaster/components/PartyMultipleAddressMaster';
 import BusinessTermsMaster from './app/pages/Masters/businesstermsmaster/components/BusinessTermsMaster';
+import GasMixtureComponentMaster from './app/pages/Masters/gasmixturecomponentmaster/components/GasMixtureComponentMaster';
+import MixtureStandardMaster from './app/pages/Masters/mixturestandardmaster/components/MixtureStandardMaster';
+import MixtureToleranceMaster from './app/pages/Masters/mixturetolerancemaster/components/MixtureToleranceMaster';
 import './App.css';
 
 function App() {
@@ -65,6 +68,9 @@ function App() {
             <Route path="masters/gas-states" element={<GasStateMaster />} />
             <Route path="masters/gas-costs" element={<GasCostMaster />} />
             <Route path="masters/gas-mixtures" element={<GasMixtureMaster />} />
+            <Route path="masters/gas-mixture-components" element={<GasMixtureComponentMaster />} />
+            <Route path="masters/mixture-standards" element={<MixtureStandardMaster />} />
+            <Route path="masters/mixture-tolerances" element={<MixtureToleranceMaster />} />
             
             {/* Add more protected routes here as needed */}
           </Route>
