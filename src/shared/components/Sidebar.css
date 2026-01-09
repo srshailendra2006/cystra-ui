@@ -176,6 +176,12 @@
   user-select: none;
 }
 
+.submenu-group-link {
+  color: inherit;
+  text-decoration: none;
+  flex: 1;
+}
+
 .submenu-arrow {
   margin-left: auto;
   font-size: 11px;

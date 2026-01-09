@@ -48,8 +48,8 @@ const Sidebar = ({ isOpen }) => {
           id: 'gasProduct',
           title: 'Gas and Product',
           icon: '🧪',
+          path: '/masters/gas-products',
           submenu: [
-            { title: 'Gas and Product', path: '/masters/gas-products', icon: '🧪' },
             { title: 'Gas Type', path: '/masters/gas-types', icon: '🏷️' },
             { title: 'Gas Category', path: '/masters/gas-categories', icon: '🗂️' },
             { title: 'Gas Grade', path: '/masters/gas-grades', icon: '⭐' },
@@ -138,8 +138,26 @@ const Sidebar = ({ isOpen }) => {
                   onClick={() => toggleSubmenu(subItem.id)}
                 >
                   {subItem.icon ? <span className="submenu-icon">{subItem.icon}</span> : null}
-                  {subItem.title}
-                  <span className="submenu-arrow">{expanded ? '▼' : '▶'}</span>
+                  {subItem.path ? (
+                    <Link
+                      to={subItem.path}
+                      className="submenu-group-link"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {subItem.title}
+                    </Link>
+                  ) : (
+                    <span>{subItem.title}</span>
+                  )}
+                  <span
+                    className="submenu-arrow"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleSubmenu(subItem.id);
+                    }}
+                  >
+                    {expanded ? '▼' : '▶'}
+                  </span>
                 </div>
                 {expanded ? renderSubmenuItems(subItem.submenu, level + 1) : null}
               </li>
