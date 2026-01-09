@@ -96,6 +96,22 @@ const Sidebar = ({ isOpen }) => {
         // { title: 'Suppliers', path: '/masters/suppliers' }
       ]
     },
+    {
+      id: 'accounting',
+      title: 'Accounting',
+      icon: '🧾',
+      submenu: [
+        { title: 'Account Dashboard', path: '/accounting/dashboard', icon: '📊' },
+        { title: 'Chart of Accounts', path: '/accounting/chart-of-accounts', icon: '🧮' },
+        { title: 'Journal Entries', path: '/accounting/journal-entries', icon: '📓' },
+        { title: 'Invoices', path: '/accounting/invoices', icon: '🧾' },
+        { title: 'Credit Notes', path: '/accounting/credit-notes', icon: '➕' },
+        { title: 'Debit Notes', path: '/accounting/debit-notes', icon: '➖' },
+        { title: 'Payments In', path: '/accounting/payments-in', icon: '⬅️' },
+        { title: 'Payments Out', path: '/accounting/payments-out', icon: '➡️' },
+        { title: 'Expense Management', path: '/accounting/expense-management', icon: '💸' }
+      ]
+    },
     // {
     //   id: 'orders',
     //   title: 'Orders',

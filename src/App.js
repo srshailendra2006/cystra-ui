@@ -30,6 +30,15 @@ import DriverMaster from './app/pages/Masters/drivermaster/components/DriverMast
 import RouteMaster from './app/pages/Masters/routemaster/components/RouteMaster';
 import TransporterMaster from './app/pages/Masters/transportermaster/components/TransporterMaster';
 import DeliveryModeMaster from './app/pages/Masters/deliverymodemaster/components/DeliveryModeMaster';
+import AccountDashboard from './app/pages/Accounting/AccountDashboard/AccountDashboard';
+import ChartOfAccounts from './app/pages/Accounting/ChartOfAccounts/ChartOfAccounts';
+import JournalEntries from './app/pages/Accounting/JournalEntries/JournalEntries';
+import Invoices from './app/pages/Accounting/Invoices/Invoices';
+import CreditNotes from './app/pages/Accounting/CreditNotes/CreditNotes';
+import DebitNotes from './app/pages/Accounting/DebitNotes/DebitNotes';
+import PaymentsIn from './app/pages/Accounting/PaymentsIn/PaymentsIn';
+import PaymentsOut from './app/pages/Accounting/PaymentsOut/PaymentsOut';
+import ExpenseManagement from './app/pages/Accounting/ExpenseManagement/ExpenseManagement';
 import './App.css';
 
 function App() {
@@ -81,6 +90,17 @@ function App() {
             <Route path="masters/routes" element={<RouteMaster />} />
             <Route path="masters/transporters" element={<TransporterMaster />} />
             <Route path="masters/delivery-modes" element={<DeliveryModeMaster />} />
+
+            {/* Accounting Routes */}
+            <Route path="accounting/dashboard" element={<AccountDashboard />} />
+            <Route path="accounting/chart-of-accounts" element={<ChartOfAccounts />} />
+            <Route path="accounting/journal-entries" element={<JournalEntries />} />
+            <Route path="accounting/invoices" element={<Invoices />} />
+            <Route path="accounting/credit-notes" element={<CreditNotes />} />
+            <Route path="accounting/debit-notes" element={<DebitNotes />} />
+            <Route path="accounting/payments-in" element={<PaymentsIn />} />
+            <Route path="accounting/payments-out" element={<PaymentsOut />} />
+            <Route path="accounting/expense-management" element={<ExpenseManagement />} />
             
             {/* Add more protected routes here as needed */}
           </Route>
