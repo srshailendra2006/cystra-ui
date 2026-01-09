@@ -1,5 +1,5 @@
 import React from 'react';
-import '../analysisparametermaster/components/AnalysisParameterMaster.css';
+import '../../analysisparametermaster/components/AnalysisParameterMaster.css';
 
 export default function LabInstrumentMaster() {
   return (
