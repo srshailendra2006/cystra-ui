@@ -115,6 +115,13 @@ const CylinderMaster = () => {
 
       // Ownership fields (DB columns)
       payload.owner_type = normalizeOptionalText(payload.owner_type) || 'Company';
+      // API allows only SELF/PARTY
+      payload.owner_type = String(payload.owner_type || '')
+        .trim()
+        .toUpperCase();
+      if (payload.owner_type !== 'SELF' && payload.owner_type !== 'PARTY') {
+        payload.owner_type = 'SELF';
+      }
       payload.owner_party_id = payload.owner_party_id ? Number(payload.owner_party_id) : null;
       payload.current_holder_party_id = payload.current_holder_party_id
         ? Number(payload.current_holder_party_id)
@@ -232,7 +239,17 @@ const CylinderMaster = () => {
         defaultVisible: true
       },
       { id: 'status', header: 'Status', accessor: (c) => c.status, defaultVisible: true },
-      { id: 'owner_type', header: 'Owner Type', accessor: (c) => c.owner_type || '-', defaultVisible: false },
+      {
+        id: 'owner_type',
+        header: 'Owner Type',
+        accessor: (c) => {
+          const v = String(c.owner_type || '').toUpperCase();
+          if (v === 'SELF') return 'Self';
+          if (v === 'PARTY') return 'Party';
+          return c.owner_type || '-';
+        },
+        defaultVisible: false
+      },
       {
         id: 'owner',
         header: 'Owner',

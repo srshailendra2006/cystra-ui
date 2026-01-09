@@ -12,7 +12,7 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
     manufacturer: '',
     manufacture_date: '',
     status: 'available',
-    owner_type: 'Company',
+    owner_type: 'SELF',
     owner_party_id: '',
     current_holder_party_id: '',
     ownership_remarks: ''
@@ -41,7 +41,7 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
       setFormData({
         ...selectedCylinder,
         manufacture_date: formatDateForInput(selectedCylinder.manufacture_date),
-        owner_type: selectedCylinder.owner_type ?? 'Company',
+        owner_type: selectedCylinder.owner_type ?? 'SELF',
         owner_party_id:
           selectedCylinder.owner_party_id === null || selectedCylinder.owner_party_id === undefined
             ? ''
@@ -56,8 +56,7 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
     }
   }, [selectedCylinder]);
 
-  const ownerType = String(formData.owner_type || '').trim().toLowerCase();
-  const ownerIsParty = ownerType === 'party' || ownerType === 'customer' || ownerType === 'supplier';
+  const ownerIsParty = String(formData.owner_type || '').trim().toUpperCase() === 'PARTY';
 
   const partyOptions = useMemo(() => {
     const list = Array.isArray(parties) ? parties : [];
@@ -140,7 +139,7 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
       manufacturer: '',
       manufacture_date: '',
       status: 'available',
-      owner_type: 'Company',
+      owner_type: 'SELF',
       owner_party_id: '',
       current_holder_party_id: '',
       ownership_remarks: ''
@@ -330,8 +329,8 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
               value={formData.owner_type}
               onChange={handleChange}
             >
-              <option value="Company">Company</option>
-              <option value="Party">Party</option>
+              <option value="SELF">Self</option>
+              <option value="PARTY">Party</option>
             </select>
             {errors.owner_type && <span className="error-message">{errors.owner_type}</span>}
           </div>
