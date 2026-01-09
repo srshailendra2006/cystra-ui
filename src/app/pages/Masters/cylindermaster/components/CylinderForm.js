@@ -4,9 +4,13 @@ import './CylinderForm.css';
 const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = [] }) => {
   const [formData, setFormData] = useState({
     cylinder_code: '',
+    cylinder_family_code: '',
     serial_number: '',
+    manufacture_no: '',
     barcode_number: '',
+    challan_no: '',
     cylinder_type: '',
+    gas_content: '',
     capacity: '',
     capacity_unit: 'Liters',
     manufacturer: '',
@@ -41,6 +45,10 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
       setFormData({
         ...selectedCylinder,
         manufacture_date: formatDateForInput(selectedCylinder.manufacture_date),
+        cylinder_family_code: selectedCylinder.cylinder_family_code ?? '',
+        gas_content: selectedCylinder.gas_content ?? '',
+        manufacture_no: selectedCylinder.manufacture_no ?? '',
+        challan_no: selectedCylinder.challan_no ?? '',
         owner_type: selectedCylinder.owner_type ?? 'SELF',
         owner_party_id:
           selectedCylinder.owner_party_id === null || selectedCylinder.owner_party_id === undefined
@@ -131,9 +139,13 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
   const handleReset = () => {
     setFormData({
       cylinder_code: '',
+      cylinder_family_code: '',
       serial_number: '',
+      manufacture_no: '',
       barcode_number: '',
+      challan_no: '',
       cylinder_type: '',
+      gas_content: '',
       capacity: '',
       capacity_unit: 'Liters',
       manufacturer: '',
@@ -175,6 +187,19 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
           )}
         </div>
 
+        <div className="form-group">
+          <label htmlFor="cylinder_family_code">Cylinder Family Code</label>
+          <input
+            type="text"
+            id="cylinder_family_code"
+            name="cylinder_family_code"
+            className="form-control"
+            value={formData.cylinder_family_code}
+            onChange={handleChange}
+            placeholder="e.g., FAM-001"
+          />
+        </div>
+
         <div className="form-row">
           <div className="form-group">
             <label htmlFor="serial_number">
@@ -195,6 +220,21 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
           </div>
 
           <div className="form-group">
+            <label htmlFor="manufacture_no">Manufacture No</label>
+            <input
+              type="text"
+              id="manufacture_no"
+              name="manufacture_no"
+              className="form-control"
+              value={formData.manufacture_no}
+              onChange={handleChange}
+              placeholder="Enter manufacture number"
+            />
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
             <label htmlFor="barcode_number">
               Barcode Number <span className="required">*</span>
             </label>
@@ -211,6 +251,32 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
               <span className="error-message">{errors.barcode_number}</span>
             )}
           </div>
+
+          <div className="form-group">
+            <label htmlFor="challan_no">Challan No</label>
+            <input
+              type="text"
+              id="challan_no"
+              name="challan_no"
+              className="form-control"
+              value={formData.challan_no}
+              onChange={handleChange}
+              placeholder="Enter challan number"
+            />
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="gas_content">Gas Content</label>
+          <input
+            type="text"
+            id="gas_content"
+            name="gas_content"
+            className="form-control"
+            value={formData.gas_content}
+            onChange={handleChange}
+            placeholder="e.g., Oxygen"
+          />
         </div>
 
         <div className="form-group">

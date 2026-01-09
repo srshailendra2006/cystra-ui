@@ -113,6 +113,12 @@ const CylinderMaster = () => {
         created_by: user?.user_id || 1  // Note: API returns "user_id" not "id"
       };
 
+      // New cylinder fields (DB columns)
+      payload.cylinder_family_code = normalizeOptionalText(payload.cylinder_family_code);
+      payload.gas_content = normalizeOptionalText(payload.gas_content);
+      payload.manufacture_no = normalizeOptionalText(payload.manufacture_no);
+      payload.challan_no = normalizeOptionalText(payload.challan_no);
+
       // Ownership fields (DB columns)
       payload.owner_type = normalizeOptionalText(payload.owner_type) || 'Company';
       // API allows only SELF/PARTY
@@ -199,9 +205,13 @@ const CylinderMaster = () => {
   const toHeader = React.useCallback((key) => {
     const map = {
       cylinder_code: 'Cylinder Code',
+      cylinder_family_code: 'Cylinder Family Code',
       serial_number: 'PESO Number',
+      manufacture_no: 'Manufacture No',
       barcode_number: 'Barcode Number',
+      challan_no: 'Challan No',
       cylinder_type: 'Type',
+      gas_content: 'Gas Content',
       capacity: 'Capacity',
       capacity_unit: 'Capacity Unit',
       manufacture_date: 'Manufacture Date',
