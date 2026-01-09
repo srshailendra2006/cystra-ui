@@ -44,7 +44,18 @@ const Sidebar = ({ isOpen }) => {
           ]
         },
         { title: 'Parties', path: '/masters/parties', icon: '🤝' },
-        { title: 'Gas and Product', path: '/masters/gas-products', icon: '🧪' },
+        {
+          id: 'gasProduct',
+          title: 'Gas and Product',
+          icon: '🧪',
+          submenu: [
+            { title: 'Gas and Product', path: '/masters/gas-products', icon: '🧪' },
+            { title: 'Gas Type', path: '/masters/gas-types', icon: '🏷️' },
+            { title: 'Gas Category', path: '/masters/gas-categories', icon: '🗂️' },
+            { title: 'Gas Grade', path: '/masters/gas-grades', icon: '⭐' },
+            { title: 'Gas State', path: '/masters/gas-states', icon: '🌡️' }
+          ]
+        },
         { title: 'Gas Mixture', path: '/masters/gas-mixtures', icon: '🧫' },
         // { title: 'Categories', path: '/masters/categories' },
         // { title: 'Suppliers', path: '/masters/suppliers' }

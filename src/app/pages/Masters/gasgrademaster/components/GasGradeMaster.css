@@ -1,0 +1,51 @@
+.gasgr-master {
+  padding: 20px;
+}
+
+.gasgr-header {
+  margin-bottom: 14px;
+}
+
+.gasgr-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.gasgr-subtitle {
+  margin: 6px 0 0 0;
+  color: #6b7280;
+}
+
+.gasgr-content {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.gasgr-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  text-align: center;
+}
+
+.gasgr-empty-icon {
+  font-size: 44px;
+  margin-bottom: 10px;
+}
+
+.gasgr-empty p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.gasgr-empty-hint {
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
