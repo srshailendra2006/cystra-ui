@@ -29,7 +29,7 @@ const Sidebar = ({ isOpen }) => {
       title: 'Masters',
       icon: '📋',
       submenu: [
-        { title: 'Cylinders', path: '/masters/cylinders', icon: '🧯' },
+        { title: 'Cylinder and Asset', path: '/masters/cylinders', icon: '🧯' },
         { title: 'Parties', path: '/masters/parties', icon: '🤝' },
         { title: 'Gas and Product', path: '/masters/gas-products', icon: '🧪' },
         { title: 'Gas Mixture', path: '/masters/gas-mixtures', icon: '🧫' },
