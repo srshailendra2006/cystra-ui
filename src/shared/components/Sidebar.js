@@ -92,6 +92,19 @@ const Sidebar = ({ isOpen }) => {
             { title: 'Delivery Mode Master', path: '/masters/delivery-modes', icon: '📦' }
           ]
         },
+        {
+          id: 'qaLab',
+          title: 'Quality Assurance and Lab',
+          icon: '🧪',
+          path: '/masters/analysis-parameters',
+          submenu: [
+            { title: 'Analysis Parameter Master', path: '/masters/analysis-parameters', icon: '🧾' },
+            { title: 'Gas Purity Parameter Master', path: '/masters/gas-purity-parameters', icon: '💎' },
+            { title: 'Lab Instrument Master', path: '/masters/lab-instruments', icon: '🔬' },
+            { title: 'Calibration Master', path: '/masters/calibrations', icon: '🛠️' },
+            { title: 'Certificate Template Master', path: '/masters/certificate-templates', icon: '📄' }
+          ]
+        },
         // { title: 'Categories', path: '/masters/categories' },
         // { title: 'Suppliers', path: '/masters/suppliers' }
       ]

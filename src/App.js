@@ -40,6 +40,11 @@ import PaymentsIn from './app/pages/Accounting/PaymentsIn/PaymentsIn';
 import PaymentsOut from './app/pages/Accounting/PaymentsOut/PaymentsOut';
 import ExpenseManagement from './app/pages/Accounting/ExpenseManagement/ExpenseManagement';
 import './App.css';
+import AnalysisParameterMaster from './app/pages/Masters/analysisparametermaster/components/AnalysisParameterMaster';
+import GasPurityParameterMaster from './app/pages/Masters/gaspurityparametermaster/components/GasPurityParameterMaster';
+import LabInstrumentMaster from './app/pages/Masters/labinstrumentmaster/components/LabInstrumentMaster';
+import CalibrationMaster from './app/pages/Masters/calibrationmaster/components/CalibrationMaster';
+import CertificateTemplateMaster from './app/pages/Masters/certificatetemplatemaster/components/CertificateTemplateMaster';
 
 function App() {
   return (
@@ -90,6 +95,11 @@ function App() {
             <Route path="masters/routes" element={<RouteMaster />} />
             <Route path="masters/transporters" element={<TransporterMaster />} />
             <Route path="masters/delivery-modes" element={<DeliveryModeMaster />} />
+            <Route path="masters/analysis-parameters" element={<AnalysisParameterMaster />} />
+            <Route path="masters/gas-purity-parameters" element={<GasPurityParameterMaster />} />
+            <Route path="masters/lab-instruments" element={<LabInstrumentMaster />} />
+            <Route path="masters/calibrations" element={<CalibrationMaster />} />
+            <Route path="masters/certificate-templates" element={<CertificateTemplateMaster />} />
 
             {/* Accounting Routes */}
             <Route path="accounting/dashboard" element={<AccountDashboard />} />

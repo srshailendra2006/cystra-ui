@@ -1,0 +1,51 @@
+.qalab-page {
+  padding: 20px;
+}
+
+.qalab-header {
+  margin-bottom: 14px;
+}
+
+.qalab-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.qalab-subtitle {
+  margin: 6px 0 0 0;
+  color: #6b7280;
+}
+
+.qalab-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.qalab-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  text-align: center;
+}
+
+.qalab-empty-icon {
+  font-size: 44px;
+  margin-bottom: 10px;
+}
+
+.qalab-empty p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.qalab-empty-hint {
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
