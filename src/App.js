@@ -19,6 +19,7 @@ import GasTypeMaster from './app/pages/Masters/gastypemaster/components/GasTypeM
 import GasCategoryMaster from './app/pages/Masters/gascategorymaster/components/GasCategoryMaster';
 import GasGradeMaster from './app/pages/Masters/gasgrademaster/components/GasGradeMaster';
 import GasStateMaster from './app/pages/Masters/gasstatemaster/components/GasStateMaster';
+import GasCostMaster from './app/pages/Masters/gascostmaster/components/GasCostMaster';
 import './App.css';
 
 function App() {
@@ -58,6 +59,7 @@ function App() {
             <Route path="masters/gas-categories" element={<GasCategoryMaster />} />
             <Route path="masters/gas-grades" element={<GasGradeMaster />} />
             <Route path="masters/gas-states" element={<GasStateMaster />} />
+            <Route path="masters/gas-costs" element={<GasCostMaster />} />
             <Route path="masters/gas-mixtures" element={<GasMixtureMaster />} />
             
             {/* Add more protected routes here as needed */}

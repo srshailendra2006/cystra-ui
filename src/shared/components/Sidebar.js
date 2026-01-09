@@ -53,7 +53,8 @@ const Sidebar = ({ isOpen }) => {
             { title: 'Gas Type', path: '/masters/gas-types', icon: '🏷️' },
             { title: 'Gas Category', path: '/masters/gas-categories', icon: '🗂️' },
             { title: 'Gas Grade', path: '/masters/gas-grades', icon: '⭐' },
-            { title: 'Gas State', path: '/masters/gas-states', icon: '🌡️' }
+            { title: 'Gas State', path: '/masters/gas-states', icon: '🌡️' },
+            { title: 'Gas Cost', path: '/masters/gas-costs', icon: '💰' }
           ]
         },
         { title: 'Gas Mixture', path: '/masters/gas-mixtures', icon: '🧫' },
