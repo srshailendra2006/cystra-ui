@@ -171,6 +171,30 @@
   opacity: 0.9;
 }
 
+.submenu-group {
+  cursor: pointer;
+  user-select: none;
+}
+
+.submenu-arrow {
+  margin-left: auto;
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.submenu-group.expanded .submenu-arrow {
+  transform: rotate(90deg);
+}
+
+.submenu-nested {
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.submenu-link-nested {
+  margin-left: 56px; /* extra indent for 2nd level */
+}
+
 .submenu-link:hover {
   background: #f3f4f6;
   color: #0f172a;

@@ -29,7 +29,17 @@ const Sidebar = ({ isOpen }) => {
       title: 'Masters',
       icon: '📋',
       submenu: [
-        { title: 'Cylinder and Asset', path: '/masters/cylinders', icon: '🧯' },
+        {
+          id: 'cylinderAsset',
+          title: 'Cylinder and Asset',
+          icon: '🧯',
+          submenu: [
+            { title: 'Cylinder', path: '/masters/cylinders', icon: '🧯' }
+            // Future:
+            // { title: 'Cylinder Family', path: '/masters/cylinder-families', icon: '🧬' },
+            // { title: 'Cylinder Type', path: '/masters/cylinder-types', icon: '🏷️' }
+          ]
+        },
         { title: 'Parties', path: '/masters/parties', icon: '🤝' },
         { title: 'Gas and Product', path: '/masters/gas-products', icon: '🧪' },
         { title: 'Gas Mixture', path: '/masters/gas-mixtures', icon: '🧫' },
@@ -66,9 +76,21 @@ const Sidebar = ({ isOpen }) => {
     const next = {};
     menuItems.forEach((item) => {
       if (!item?.id || !item?.submenu) return;
-      if (item.submenu.some((s) => location.pathname.startsWith(s.path))) {
-        next[item.id] = true;
-      }
+      const anyChildActive = item.submenu.some((s) => {
+        if (s?.path) return location.pathname.startsWith(s.path);
+        if (s?.submenu) {
+          return s.submenu.some((ss) => ss?.path && location.pathname.startsWith(ss.path));
+        }
+        return false;
+      });
+      if (anyChildActive) next[item.id] = true;
+
+      // Expand nested groups too
+      item.submenu.forEach((s) => {
+        if (!s?.id || !s?.submenu) return;
+        const nestedActive = s.submenu.some((ss) => ss?.path && location.pathname.startsWith(ss.path));
+        if (nestedActive) next[s.id] = true;
+      });
     });
     if (Object.keys(next).length) {
       setExpandedMenus((prev) => ({ ...prev, ...next }));
@@ -85,6 +107,47 @@ const Sidebar = ({ isOpen }) => {
 
   const isActiveLink = (path) => {
     return location.pathname === path;
+  };
+
+  const renderSubmenuItems = (items, level = 0) => {
+    return (
+      <ul className={`submenu ${level > 0 ? 'submenu-nested' : ''}`}>
+        {items.map((subItem) => {
+          const key = subItem.path || subItem.id || subItem.title;
+
+          if (subItem.submenu) {
+            const expanded = !!expandedMenus[subItem.id];
+            return (
+              <li key={key} className="submenu-item">
+                <div
+                  className={`submenu-link submenu-group ${expanded ? 'expanded' : ''}`}
+                  onClick={() => toggleSubmenu(subItem.id)}
+                >
+                  {subItem.icon ? <span className="submenu-icon">{subItem.icon}</span> : null}
+                  {subItem.title}
+                  <span className="submenu-arrow">{expanded ? '▼' : '▶'}</span>
+                </div>
+                {expanded ? renderSubmenuItems(subItem.submenu, level + 1) : null}
+              </li>
+            );
+          }
+
+          return (
+            <li key={key} className="submenu-item">
+              <Link
+                to={subItem.path}
+                className={`submenu-link ${isActiveLink(subItem.path) ? 'active' : ''} ${
+                  level > 0 ? 'submenu-link-nested' : ''
+                }`}
+              >
+                {subItem.icon ? <span className="submenu-icon">{subItem.icon}</span> : null}
+                {subItem.title}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    );
   };
 
   return (
@@ -113,19 +176,7 @@ const Sidebar = ({ isOpen }) => {
                       <span className="arrow">{expandedMenus[item.id] ? '▼' : '▶'}</span>
                     </div>
                     {expandedMenus[item.id] && (
-                      <ul className="submenu">
-                        {item.submenu.map((subItem) => (
-                          <li key={subItem.path} className="submenu-item">
-                            <Link
-                              to={subItem.path}
-                              className={`submenu-link ${isActiveLink(subItem.path) ? 'active' : ''}`}
-                            >
-                              {subItem.icon ? <span className="submenu-icon">{subItem.icon}</span> : null}
-                              {subItem.title}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
+                      renderSubmenuItems(item.submenu, 0)
                     )}
                   </>
                 ) : (
