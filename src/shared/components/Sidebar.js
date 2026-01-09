@@ -79,6 +79,19 @@ const Sidebar = ({ isOpen }) => {
             { title: 'Mixture Tolerance', path: '/masters/mixture-tolerances', icon: '🎯' }
           ]
         },
+        {
+          id: 'logisticsTransport',
+          title: 'Logistics and Transport',
+          icon: '🚚',
+          path: '/masters/vehicles',
+          submenu: [
+            { title: 'Vehicle Master', path: '/masters/vehicles', icon: '🚚' },
+            { title: 'Driver Master', path: '/masters/drivers', icon: '👨‍✈️' },
+            { title: 'Route Master', path: '/masters/routes', icon: '🗺️' },
+            { title: 'Transporter Master', path: '/masters/transporters', icon: '🏢' },
+            { title: 'Delivery Mode Master', path: '/masters/delivery-modes', icon: '📦' }
+          ]
+        },
         // { title: 'Categories', path: '/masters/categories' },
         // { title: 'Suppliers', path: '/masters/suppliers' }
       ]

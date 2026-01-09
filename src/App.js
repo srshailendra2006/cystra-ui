@@ -25,6 +25,11 @@ import BusinessTermsMaster from './app/pages/Masters/businesstermsmaster/compone
 import GasMixtureComponentMaster from './app/pages/Masters/gasmixturecomponentmaster/components/GasMixtureComponentMaster';
 import MixtureStandardMaster from './app/pages/Masters/mixturestandardmaster/components/MixtureStandardMaster';
 import MixtureToleranceMaster from './app/pages/Masters/mixturetolerancemaster/components/MixtureToleranceMaster';
+import VehicleMaster from './app/pages/Masters/vehiclemaster/components/VehicleMaster';
+import DriverMaster from './app/pages/Masters/drivermaster/components/DriverMaster';
+import RouteMaster from './app/pages/Masters/routemaster/components/RouteMaster';
+import TransporterMaster from './app/pages/Masters/transportermaster/components/TransporterMaster';
+import DeliveryModeMaster from './app/pages/Masters/deliverymodemaster/components/DeliveryModeMaster';
 import './App.css';
 
 function App() {
@@ -71,6 +76,11 @@ function App() {
             <Route path="masters/gas-mixture-components" element={<GasMixtureComponentMaster />} />
             <Route path="masters/mixture-standards" element={<MixtureStandardMaster />} />
             <Route path="masters/mixture-tolerances" element={<MixtureToleranceMaster />} />
+            <Route path="masters/vehicles" element={<VehicleMaster />} />
+            <Route path="masters/drivers" element={<DriverMaster />} />
+            <Route path="masters/routes" element={<RouteMaster />} />
+            <Route path="masters/transporters" element={<TransporterMaster />} />
+            <Route path="masters/delivery-modes" element={<DeliveryModeMaster />} />
             
             {/* Add more protected routes here as needed */}
           </Route>
