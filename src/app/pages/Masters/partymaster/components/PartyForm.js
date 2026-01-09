@@ -511,19 +511,20 @@ const PartyForm = ({
           </div>
         </div>
 
-        <div className="form-group">
-          <label htmlFor="address">Address</label>
-          <textarea
-            id="address"
-            name="address"
-            className="form-control"
-            value={formData.address}
-            onChange={handleChange}
-            placeholder="Enter address"
-            rows={3}
-          />
-        </div>
-
+       {/* 
+<div className="form-group">
+  <label htmlFor="address">Address</label>
+  <textarea
+    id="address"
+    name="address"
+    className="form-control"
+    value={formData.address}
+    onChange={handleChange}
+    placeholder="Enter address"
+    rows={3}
+  />
+</div>
+*/}
         <div className="form-actions">
           <button type="button" className="btn-secondary" onClick={handleReset}>
             Reset
