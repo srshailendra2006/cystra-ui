@@ -12,6 +12,9 @@ import SearchResults from './app/pages/Search/SearchResults';
 import PartyMaster from './app/pages/Masters/partymaster/components/PartyMaster';
 import GasProductMaster from './app/pages/Masters/gasproductmaster/components/GasProductMaster';
 import GasMixtureMaster from './app/pages/Masters/gasmixturemaster/components/GasMixtureMaster';
+import CylinderFamilyMaster from './app/pages/Masters/cylinderfamilymaster/components/CylinderFamilyMaster';
+import CylinderTestMaster from './app/pages/Masters/cylindertestmaster/components/CylinderTestMaster';
+import CylinderAssetMaster from './app/pages/Masters/cylinderassetmaster/components/CylinderAssetMaster';
 import './App.css';
 
 function App() {
@@ -42,6 +45,9 @@ function App() {
             
             {/* Masters Routes */}
             <Route path="masters/cylinders" element={<CylinderMaster />} />
+            <Route path="masters/cylinder-families" element={<CylinderFamilyMaster />} />
+            <Route path="masters/cylinder-tests" element={<CylinderTestMaster />} />
+            <Route path="masters/cylinder-assets" element={<CylinderAssetMaster />} />
             <Route path="masters/parties" element={<PartyMaster />} />
             <Route path="masters/gas-products" element={<GasProductMaster />} />
             <Route path="masters/gas-mixtures" element={<GasMixtureMaster />} />

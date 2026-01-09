@@ -34,7 +34,10 @@ const Sidebar = ({ isOpen }) => {
           title: 'Cylinder and Asset',
           icon: '🧯',
           submenu: [
-            { title: 'Cylinder', path: '/masters/cylinders', icon: '🧯' }
+            { title: 'Cylinder', path: '/masters/cylinders', icon: '🧯' },
+            { title: 'Cylinder Family', path: '/masters/cylinder-families', icon: '🧬' },
+            { title: 'Cylinder Tests', path: '/masters/cylinder-tests', icon: '🧪' },
+            { title: 'Cylinder Assets', path: '/masters/cylinder-assets', icon: '🏷️' }
             // Future:
             // { title: 'Cylinder Family', path: '/masters/cylinder-families', icon: '🧬' },
             // { title: 'Cylinder Type', path: '/masters/cylinder-types', icon: '🏷️' }
