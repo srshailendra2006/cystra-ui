@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import './CylinderForm.css';
 
-const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
+const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = [] }) => {
   const [formData, setFormData] = useState({
     cylinder_code: '',
     serial_number: '',
@@ -11,7 +11,11 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
     capacity_unit: 'Liters',
     manufacturer: '',
     manufacture_date: '',
-    status: 'available'
+    status: 'available',
+    owner_type: 'Company',
+    owner_party_id: '',
+    current_holder_party_id: '',
+    ownership_remarks: ''
   });
 
   const [errors, setErrors] = useState({});
@@ -37,9 +41,34 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
       setFormData({
         ...selectedCylinder,
         manufacture_date: formatDateForInput(selectedCylinder.manufacture_date),
+        owner_type: selectedCylinder.owner_type ?? 'Company',
+        owner_party_id:
+          selectedCylinder.owner_party_id === null || selectedCylinder.owner_party_id === undefined
+            ? ''
+            : String(selectedCylinder.owner_party_id),
+        current_holder_party_id:
+          selectedCylinder.current_holder_party_id === null ||
+          selectedCylinder.current_holder_party_id === undefined
+            ? ''
+            : String(selectedCylinder.current_holder_party_id),
+        ownership_remarks: selectedCylinder.ownership_remarks ?? ''
       });
     }
   }, [selectedCylinder]);
+
+  const ownerType = String(formData.owner_type || '').trim().toLowerCase();
+  const ownerIsParty = ownerType === 'party' || ownerType === 'customer' || ownerType === 'supplier';
+
+  const partyOptions = useMemo(() => {
+    const list = Array.isArray(parties) ? parties : [];
+    return list
+      .map((p) => ({
+        id: p.id ?? p.party_id ?? p.PartyID ?? p.PartyId,
+        label: `${p.party_code ?? p.cust_code ?? ''} - ${p.party_name ?? p.cust_name ?? ''}`.trim()
+      }))
+      .filter((x) => x.id != null && x.label && x.label !== '-')
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }, [parties]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -78,6 +107,14 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
     if (!formData.capacity) {
       newErrors.capacity = 'Capacity is required';
     }
+
+    if (!formData.owner_type) {
+      newErrors.owner_type = 'Owner type is required';
+    }
+
+    if (ownerIsParty && !formData.owner_party_id) {
+      newErrors.owner_party_id = 'Owner is required when Owner Type is Party';
+    }
     
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -102,7 +139,11 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
       capacity_unit: 'Liters',
       manufacturer: '',
       manufacture_date: '',
-      status: 'available'
+      status: 'available',
+      owner_type: 'Company',
+      owner_party_id: '',
+      current_holder_party_id: '',
+      ownership_remarks: ''
     });
     setErrors({});
     if (onClearSelection) {
@@ -274,6 +315,79 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection }) => {
               <option value="maintenance">Maintenance</option>
               <option value="retired">Retired</option>
             </select>
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
+            <label htmlFor="owner_type">
+              Owner Type <span className="required">*</span>
+            </label>
+            <select
+              id="owner_type"
+              name="owner_type"
+              className={`form-control ${errors.owner_type ? 'error' : ''}`}
+              value={formData.owner_type}
+              onChange={handleChange}
+            >
+              <option value="Company">Company</option>
+              <option value="Party">Party</option>
+            </select>
+            {errors.owner_type && <span className="error-message">{errors.owner_type}</span>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="owner_party_id">{ownerIsParty ? 'Owner Party' : 'Owner Party (optional)'}</label>
+            <select
+              id="owner_party_id"
+              name="owner_party_id"
+              className={`form-control ${errors.owner_party_id ? 'error' : ''}`}
+              value={formData.owner_party_id}
+              onChange={handleChange}
+              disabled={!ownerIsParty}
+            >
+              <option value="">{ownerIsParty ? 'Select Owner Party' : 'N/A (Owner Type = Company)'}</option>
+              {partyOptions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+            {errors.owner_party_id && <span className="error-message">{errors.owner_party_id}</span>}
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
+            <label htmlFor="current_holder_party_id">Current Holder Party</label>
+            <select
+              id="current_holder_party_id"
+              name="current_holder_party_id"
+              className="form-control"
+              value={formData.current_holder_party_id}
+              onChange={handleChange}
+            >
+              <option value="">Select Current Holder (optional)</option>
+              {partyOptions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="ownership_remarks">Ownership Remarks</label>
+            <input
+              type="text"
+              id="ownership_remarks"
+              name="ownership_remarks"
+              className="form-control"
+              value={formData.ownership_remarks}
+              onChange={handleChange}
+              maxLength={250}
+              placeholder="Enter remarks (optional)"
+            />
           </div>
         </div>
 

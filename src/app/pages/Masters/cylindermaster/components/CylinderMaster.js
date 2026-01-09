@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../../../../core/context/AuthContext';
 import cylinderService from '../../../../../core/services/cylinderService';
+import partyService from '../../../../../core/services/partyService';
 import CylinderForm from './CylinderForm';
 import CylinderUploadModal from './CylinderUploadModal';
 import CylinderDuplicatePreviewModal from './CylinderDuplicatePreviewModal';
@@ -21,10 +22,42 @@ const CylinderMaster = () => {
   const [testingCylinder, setTestingCylinder] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [error, setError] = useState('');
+  const [parties, setParties] = useState([]);
 
   // Get company and branch from user
   const companyId = user?.company_id || 1;
   const branchId = user?.branch_id || 1;
+
+  const partyNameById = React.useMemo(() => {
+    const map = new Map();
+    (parties || []).forEach((p) => {
+      const id = p.id ?? p.party_id ?? p.PartyID ?? p.PartyId;
+      if (id == null) return;
+      const name = p.party_name ?? p.cust_name ?? p.PartyName ?? '';
+      const code = p.party_code ?? p.cust_code ?? p.PartyCode ?? '';
+      const label = code ? `${code} - ${name}` : name;
+      if (label) map.set(String(id), label);
+    });
+    return map;
+  }, [parties]);
+
+  // Fetch parties for Owner/Holder dropdowns
+  useEffect(() => {
+    const fetchParties = async () => {
+      try {
+        const res = await partyService.getParties({
+          company_id: companyId,
+          branch_id: branchId,
+          page: 1,
+          limit: 1000
+        });
+        if (res?.success) setParties(res.data || []);
+      } catch (e) {
+        console.warn('Failed to load parties for cylinder ownership fields:', e);
+      }
+    };
+    fetchParties();
+  }, [companyId, branchId]);
 
   // Fetch cylinders from API
   const fetchCylinders = async () => {
@@ -67,12 +100,26 @@ const CylinderMaster = () => {
 
   const handleAddCylinder = async (cylinderData) => {
     try {
+      const normalizeOptionalText = (v) => {
+        if (v === null || v === undefined) return null;
+        const s = String(v).trim();
+        return s.length ? s : null;
+      };
+
       const payload = {
         ...cylinderData,
         company_id: companyId,
         branch_id: branchId,
         created_by: user?.user_id || 1  // Note: API returns "user_id" not "id"
       };
+
+      // Ownership fields (DB columns)
+      payload.owner_type = normalizeOptionalText(payload.owner_type) || 'Company';
+      payload.owner_party_id = payload.owner_party_id ? Number(payload.owner_party_id) : null;
+      payload.current_holder_party_id = payload.current_holder_party_id
+        ? Number(payload.current_holder_party_id)
+        : null;
+      payload.ownership_remarks = normalizeOptionalText(payload.ownership_remarks);
 
       if (selectedCylinder) {
         // Update existing cylinder
@@ -184,7 +231,42 @@ const CylinderMaster = () => {
         accessor: (c) => `${c.capacity ?? ''} ${c.capacity_unit ?? ''}`.trim(),
         defaultVisible: true
       },
-      { id: 'status', header: 'Status', accessor: (c) => c.status, defaultVisible: true }
+      { id: 'status', header: 'Status', accessor: (c) => c.status, defaultVisible: true },
+      { id: 'owner_type', header: 'Owner Type', accessor: (c) => c.owner_type || '-', defaultVisible: false },
+      {
+        id: 'owner',
+        header: 'Owner',
+        accessor: (c) =>
+          c.owner_party_id != null ? partyNameById.get(String(c.owner_party_id)) || c.owner_party_id : '-',
+        defaultVisible: false
+      },
+      {
+        id: 'current_holder',
+        header: 'Current Holder',
+        accessor: (c) =>
+          c.current_holder_party_id != null
+            ? partyNameById.get(String(c.current_holder_party_id)) || c.current_holder_party_id
+            : '-',
+        defaultVisible: false
+      },
+      {
+        id: 'ownership_remarks',
+        header: 'Ownership Remarks',
+        accessor: (c) => c.ownership_remarks || '-',
+        defaultVisible: false
+      },
+      {
+        id: 'owner_party_id',
+        header: 'Owner Party ID',
+        accessor: (c) => (c.owner_party_id == null ? '-' : String(c.owner_party_id)),
+        defaultVisible: false
+      },
+      {
+        id: 'current_holder_party_id',
+        header: 'Current Holder Party ID',
+        accessor: (c) => (c.current_holder_party_id == null ? '-' : String(c.current_holder_party_id)),
+        defaultVisible: false
+      }
     ];
 
     const seen = new Set(base.map((c) => c.id));
@@ -215,7 +297,7 @@ const CylinderMaster = () => {
       ...extras,
       { id: 'actions', header: 'Actions', accessor: () => '', mandatory: true, exportable: false }
     ];
-  }, [cylinders, isIdLike, toHeader]);
+  }, [cylinders, isIdLike, toHeader, partyNameById]);
 
   const [visibleCylinderColumnIds, setVisibleCylinderColumnIds] = useState(() => {
     return cylinderColumns.filter((c) => c.mandatory || c.defaultVisible === true).map((c) => c.id);
@@ -264,6 +346,7 @@ const CylinderMaster = () => {
             onSubmit={handleAddCylinder}
             selectedCylinder={selectedCylinder}
             onClearSelection={() => setSelectedCylinder(null)}
+            parties={parties}
           />
         </div>
 
