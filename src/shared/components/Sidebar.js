@@ -29,8 +29,8 @@ const Sidebar = ({ isOpen }) => {
       title: 'Masters',
       icon: '📋',
       submenu: [
-        { title: 'Cylinders', path: '/masters/cylinders' },
-        { title: 'Parties', path: '/masters/parties' },
+        { title: 'Cylinders', path: '/masters/cylinders', icon: '🧯' },
+        { title: 'Parties', path: '/masters/parties', icon: '🤝' },
         // { title: 'Categories', path: '/masters/categories' },
         // { title: 'Suppliers', path: '/masters/suppliers' }
       ]
@@ -118,6 +118,7 @@ const Sidebar = ({ isOpen }) => {
                               to={subItem.path}
                               className={`submenu-link ${isActiveLink(subItem.path) ? 'active' : ''}`}
                             >
+                              {subItem.icon ? <span className="submenu-icon">{subItem.icon}</span> : null}
                               {subItem.title}
                             </Link>
                           </li>

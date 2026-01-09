@@ -160,6 +160,17 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 
+.submenu-icon {
+  width: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10px;
+  font-size: 14px;
+  line-height: 1;
+  opacity: 0.9;
+}
+
 .submenu-link:hover {
   background: #f3f4f6;
   color: #0f172a;
