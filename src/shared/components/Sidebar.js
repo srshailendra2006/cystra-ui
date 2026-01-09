@@ -31,6 +31,7 @@ const Sidebar = ({ isOpen }) => {
       submenu: [
         { title: 'Cylinders', path: '/masters/cylinders', icon: '🧯' },
         { title: 'Parties', path: '/masters/parties', icon: '🤝' },
+        { title: 'Gas and Product', path: '/masters/gas-products', icon: '🧪' },
         // { title: 'Categories', path: '/masters/categories' },
         // { title: 'Suppliers', path: '/masters/suppliers' }
       ]
