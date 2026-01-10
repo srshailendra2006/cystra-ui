@@ -1,0 +1,51 @@
+.cylt-master {
+  padding: 20px;
+}
+
+.cylt-header {
+  margin-bottom: 14px;
+}
+
+.cylt-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.cylt-subtitle {
+  margin: 6px 0 0 0;
+  color: #6b7280;
+}
+
+.cylt-content {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.cylt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  text-align: center;
+}
+
+.cylt-empty-icon {
+  font-size: 44px;
+  margin-bottom: 10px;
+}
+
+.cylt-empty p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cylt-empty-hint {
+  margin-top: 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
