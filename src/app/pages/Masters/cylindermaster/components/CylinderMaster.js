@@ -390,27 +390,29 @@ const CylinderMaster = () => {
         </div>
       </div>
 
-      <div className="cylinder-content">
-        <div className="cylinder-form-section">
-          <CollapsibleFormPanel
-            title={selectedCylinder ? 'Edit Cylinder' : 'Add New Cylinder'}
-            isOpen={isFormOpen}
-            onToggle={() => setIsFormOpen((v) => !v)}
-            onCollapse={() => {
-              setIsFormOpen(false);
-              setSelectedCylinder(null);
-              setFormResetSeq((s) => s + 1);
-            }}
-          >
-            <CylinderForm 
-              onSubmit={handleAddCylinder}
-              selectedCylinder={selectedCylinder}
-              onClearSelection={() => setSelectedCylinder(null)}
-              parties={parties}
-              resetSeq={formResetSeq}
-            />
-          </CollapsibleFormPanel>
-        </div>
+      <div className={`cylinder-content ${isFormOpen ? 'with-form' : 'no-form'}`}>
+        {isFormOpen ? (
+          <div className="cylinder-form-section">
+            <CollapsibleFormPanel
+              title={selectedCylinder ? 'Edit Cylinder' : 'Add New Cylinder'}
+              isOpen={isFormOpen}
+              onToggle={() => setIsFormOpen((v) => !v)}
+              onCollapse={() => {
+                setIsFormOpen(false);
+                setSelectedCylinder(null);
+                setFormResetSeq((s) => s + 1);
+              }}
+            >
+              <CylinderForm
+                onSubmit={handleAddCylinder}
+                selectedCylinder={selectedCylinder}
+                onClearSelection={() => setSelectedCylinder(null)}
+                parties={parties}
+                resetSeq={formResetSeq}
+              />
+            </CollapsibleFormPanel>
+          </div>
+        ) : null}
 
         <div className="cylinder-list-section">
           <div className="list-header">

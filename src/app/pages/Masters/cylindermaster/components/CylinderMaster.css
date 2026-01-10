@@ -101,8 +101,12 @@
 /* Content Section */
 .cylinder-content {
   display: grid;
-  grid-template-columns: 400px 1fr;
+  grid-template-columns: 1fr;
   gap: 30px;
+}
+
+.cylinder-content.with-form {
+  grid-template-columns: 400px 1fr;
 }
 
 /* List Section */

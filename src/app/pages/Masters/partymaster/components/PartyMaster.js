@@ -430,38 +430,40 @@ const PartyMaster = () => {
 
       {error && <div className="party-error">{error}</div>}
 
-      <div className="party-content">
-        <div className="party-form-section">
-          <CollapsibleFormPanel
-            title={selectedParty ? 'Edit Party' : 'Add New Party'}
-            isOpen={isFormOpen}
-            onToggle={() => setIsFormOpen((v) => !v)}
-            onCollapse={() => {
-              setIsFormOpen(false);
-              setSelectedParty(null);
-              setPartyAddresses([]);
-              setFormResetSeq((s) => s + 1);
-            }}
-          >
-            <PartyForm
-              onSubmit={handleSaveParty}
-              selectedParty={selectedParty}
-              onClearSelection={() => {
+      <div className={`party-content ${isFormOpen ? 'with-form' : 'no-form'}`}>
+        {isFormOpen ? (
+          <div className="party-form-section">
+            <CollapsibleFormPanel
+              title={selectedParty ? 'Edit Party' : 'Add New Party'}
+              isOpen={isFormOpen}
+              onToggle={() => setIsFormOpen((v) => !v)}
+              onCollapse={() => {
+                setIsFormOpen(false);
                 setSelectedParty(null);
                 setPartyAddresses([]);
-                setIsFormOpen(false);
+                setFormResetSeq((s) => s + 1);
               }}
-              resetSeq={formResetSeq}
-              partyTypes={partyTypes}
-              partyCategories={partyCategories}
-              companyCategories={COMPANY_CATEGORY_OPTIONS}
-              gstTypes={GST_TYPE_OPTIONS}
-              msmeTypes={MSME_TYPE_OPTIONS}
-              addresses={partyAddresses}
-              onAddressesChange={setPartyAddresses}
-            />
-          </CollapsibleFormPanel>
-        </div>
+            >
+              <PartyForm
+                onSubmit={handleSaveParty}
+                selectedParty={selectedParty}
+                onClearSelection={() => {
+                  setSelectedParty(null);
+                  setPartyAddresses([]);
+                  setIsFormOpen(false);
+                }}
+                resetSeq={formResetSeq}
+                partyTypes={partyTypes}
+                partyCategories={partyCategories}
+                companyCategories={COMPANY_CATEGORY_OPTIONS}
+                gstTypes={GST_TYPE_OPTIONS}
+                msmeTypes={MSME_TYPE_OPTIONS}
+                addresses={partyAddresses}
+                onAddressesChange={setPartyAddresses}
+              />
+            </CollapsibleFormPanel>
+          </div>
+        ) : null}
 
         <div className="party-list-section">
           <div className="list-header">

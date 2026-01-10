@@ -76,8 +76,12 @@
 /* Content Section */
 .party-content {
   display: grid;
-  grid-template-columns: 400px 1fr;
+  grid-template-columns: 1fr;
   gap: 30px;
+}
+
+.party-content.with-form {
+  grid-template-columns: 400px 1fr;
 }
 
 /* List Section */
