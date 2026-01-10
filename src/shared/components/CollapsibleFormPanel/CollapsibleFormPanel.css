@@ -1,0 +1,55 @@
+.cfp {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.cfp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+}
+
+.cfp-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.cfp-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cfp-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cfp-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  height: 32px;
+  width: 32px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cfp-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.cfp-body {
+  padding: 0;
+}
+

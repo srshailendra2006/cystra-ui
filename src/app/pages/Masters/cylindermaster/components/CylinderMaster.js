@@ -8,6 +8,7 @@ import CylinderUploadModal from './CylinderUploadModal';
 import CylinderDuplicatePreviewModal from './CylinderDuplicatePreviewModal';
 import CylinderTestingModal from './CylinderTestingModal';
 import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
+import CollapsibleFormPanel from '../../../../../shared/components/CollapsibleFormPanel/CollapsibleFormPanel';
 import './CylinderMaster.css';
 
 const CylinderMaster = () => {
@@ -23,6 +24,8 @@ const CylinderMaster = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [error, setError] = useState('');
   const [parties, setParties] = useState([]);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [formResetSeq, setFormResetSeq] = useState(0);
 
   // Get company and branch from user
   const companyId = user?.company_id || 1;
@@ -156,6 +159,8 @@ const CylinderMaster = () => {
         if (response.success) {
           alert('Cylinder updated successfully!');
           setSelectedCylinder(null);
+          setIsFormOpen(false);
+          setFormResetSeq((s) => s + 1);
           fetchCylinders();
         }
       } else {
@@ -164,6 +169,8 @@ const CylinderMaster = () => {
         
         if (response.success) {
           alert('Cylinder added successfully!');
+          setIsFormOpen(false);
+          setFormResetSeq((s) => s + 1);
           fetchCylinders();
         }
       }
@@ -175,6 +182,12 @@ const CylinderMaster = () => {
 
   const handleEditCylinder = (cylinder) => {
     setSelectedCylinder(cylinder);
+    setIsFormOpen(true);
+  };
+
+  const handleAddNewCylinder = () => {
+    setSelectedCylinder(null);
+    setIsFormOpen(true);
   };
 
   const handleDeleteCylinder = async (cylinderId) => {
@@ -379,12 +392,24 @@ const CylinderMaster = () => {
 
       <div className="cylinder-content">
         <div className="cylinder-form-section">
-          <CylinderForm 
-            onSubmit={handleAddCylinder}
-            selectedCylinder={selectedCylinder}
-            onClearSelection={() => setSelectedCylinder(null)}
-            parties={parties}
-          />
+          <CollapsibleFormPanel
+            title={selectedCylinder ? 'Edit Cylinder' : 'Add New Cylinder'}
+            isOpen={isFormOpen}
+            onToggle={() => setIsFormOpen((v) => !v)}
+            onCollapse={() => {
+              setIsFormOpen(false);
+              setSelectedCylinder(null);
+              setFormResetSeq((s) => s + 1);
+            }}
+          >
+            <CylinderForm 
+              onSubmit={handleAddCylinder}
+              selectedCylinder={selectedCylinder}
+              onClearSelection={() => setSelectedCylinder(null)}
+              parties={parties}
+              resetSeq={formResetSeq}
+            />
+          </CollapsibleFormPanel>
         </div>
 
         <div className="cylinder-list-section">
@@ -392,6 +417,9 @@ const CylinderMaster = () => {
             <h3>Cylinder List</h3>
             <div className="list-header-right">
               <span className="count-badge">{filteredCylinders.length} Cylinders</span>
+              <button type="button" className="btn-primary" onClick={handleAddNewCylinder}>
+                + Add Cylinder
+              </button>
               <TableToolbar
                 storageKey="cylinders"
                 prefKey="table.columns.cylinders"

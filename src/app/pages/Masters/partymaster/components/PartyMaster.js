@@ -3,6 +3,7 @@ import { useAuth } from '../../../../../core/context/AuthContext';
 import partyService from '../../../../../core/services/partyService';
 import PartyForm from './PartyForm';
 import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
+import CollapsibleFormPanel from '../../../../../shared/components/CollapsibleFormPanel/CollapsibleFormPanel';
 import './PartyMaster.css';
 
 // Enum options (UI-driven)
@@ -44,6 +45,7 @@ const PartyMaster = () => {
   const [partyCategories, setPartyCategories] = useState([]);
   const [partyAddresses, setPartyAddresses] = useState([]); // existing + drafts, may include _deleted/_tempId
   const [formResetSeq, setFormResetSeq] = useState(0);
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const partyTypeNameById = React.useMemo(() => {
     const map = new Map();
@@ -196,6 +198,7 @@ const PartyMaster = () => {
           setSelectedParty(null);
           setPartyAddresses([]);
           setFormResetSeq((s) => s + 1);
+          setIsFormOpen(false);
           fetchParties();
         }
       } else {
@@ -209,6 +212,7 @@ const PartyMaster = () => {
           setSelectedParty(null);
           setPartyAddresses([]);
           setFormResetSeq((s) => s + 1);
+          setIsFormOpen(false);
           fetchParties();
         }
       }
@@ -228,6 +232,7 @@ const PartyMaster = () => {
         });
         if (res?.success && res.data) {
           setSelectedParty(res.data);
+          setIsFormOpen(true);
           return;
         }
       }
@@ -237,6 +242,13 @@ const PartyMaster = () => {
     }
 
     setSelectedParty(party);
+    setIsFormOpen(true);
+  };
+
+  const handleAddNewParty = () => {
+    setSelectedParty(null);
+    setPartyAddresses([]);
+    setIsFormOpen(true);
   };
 
   const handleDeleteParty = async (partyId) => {
@@ -420,22 +432,35 @@ const PartyMaster = () => {
 
       <div className="party-content">
         <div className="party-form-section">
-          <PartyForm
-            onSubmit={handleSaveParty}
-            selectedParty={selectedParty}
-            onClearSelection={() => {
+          <CollapsibleFormPanel
+            title={selectedParty ? 'Edit Party' : 'Add New Party'}
+            isOpen={isFormOpen}
+            onToggle={() => setIsFormOpen((v) => !v)}
+            onCollapse={() => {
+              setIsFormOpen(false);
               setSelectedParty(null);
               setPartyAddresses([]);
+              setFormResetSeq((s) => s + 1);
             }}
-            resetSeq={formResetSeq}
-            partyTypes={partyTypes}
-            partyCategories={partyCategories}
-            companyCategories={COMPANY_CATEGORY_OPTIONS}
-            gstTypes={GST_TYPE_OPTIONS}
-            msmeTypes={MSME_TYPE_OPTIONS}
-            addresses={partyAddresses}
-            onAddressesChange={setPartyAddresses}
-          />
+          >
+            <PartyForm
+              onSubmit={handleSaveParty}
+              selectedParty={selectedParty}
+              onClearSelection={() => {
+                setSelectedParty(null);
+                setPartyAddresses([]);
+                setIsFormOpen(false);
+              }}
+              resetSeq={formResetSeq}
+              partyTypes={partyTypes}
+              partyCategories={partyCategories}
+              companyCategories={COMPANY_CATEGORY_OPTIONS}
+              gstTypes={GST_TYPE_OPTIONS}
+              msmeTypes={MSME_TYPE_OPTIONS}
+              addresses={partyAddresses}
+              onAddressesChange={setPartyAddresses}
+            />
+          </CollapsibleFormPanel>
         </div>
 
         <div className="party-list-section">
@@ -443,6 +468,9 @@ const PartyMaster = () => {
             <h3>Party List</h3>
             <div className="list-header-right">
               <span className="count-badge">{filteredParties.length} Parties</span>
+              <button type="button" className="btn-primary" onClick={handleAddNewParty}>
+                + Add Party
+              </button>
               <TableToolbar
                 storageKey="parties"
                 prefKey="table.columns.parties"

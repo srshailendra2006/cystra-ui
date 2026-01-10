@@ -1,8 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import './CylinderForm.css';
 
-const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = [] }) => {
-  const [formData, setFormData] = useState({
+const INITIAL_FORM_DATA = {
     cylinder_code: '',
     cylinder_family_code: '',
     serial_number: '',
@@ -20,7 +19,10 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
     owner_party_id: '',
     current_holder_party_id: '',
     ownership_remarks: ''
-  });
+};
+
+const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = [] , resetSeq }) => {
+  const [formData, setFormData] = useState(INITIAL_FORM_DATA);
 
   const [errors, setErrors] = useState({});
 
@@ -63,6 +65,13 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
       });
     }
   }, [selectedCylinder]);
+
+  // Parent can bump resetSeq after successful save to clear form.
+  useEffect(() => {
+    if (resetSeq === undefined || resetSeq === null) return;
+    setFormData(INITIAL_FORM_DATA);
+    setErrors({});
+  }, [resetSeq]);
 
   const ownerIsParty = String(formData.owner_type || '').trim().toUpperCase() === 'PARTY';
 
@@ -140,30 +149,11 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
     
     if (validateForm()) {
       onSubmit(formData);
-      handleReset();
     }
   };
 
   const handleReset = () => {
-    setFormData({
-      cylinder_code: '',
-      cylinder_family_code: '',
-      serial_number: '',
-      manufacture_no: '',
-      barcode_number: '',
-      challan_no: '',
-      cylinder_type: '',
-      gas_content: '',
-      capacity: '',
-      capacity_unit: 'Liters',
-      manufacturer: '',
-      manufacture_date: '',
-      status: 'available',
-      owner_type: 'SELF',
-      owner_party_id: '',
-      current_holder_party_id: '',
-      ownership_remarks: ''
-    });
+    setFormData(INITIAL_FORM_DATA);
     setErrors({});
     if (onClearSelection) {
       onClearSelection();
