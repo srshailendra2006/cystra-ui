@@ -434,15 +434,8 @@ const PartyMaster = () => {
         {isFormOpen ? (
           <div className="party-form-section">
             <CollapsibleFormPanel
-              title={selectedParty ? 'Edit Party' : 'Add New Party'}
               isOpen={isFormOpen}
-              onToggle={() => setIsFormOpen((v) => !v)}
-              onCollapse={() => {
-                setIsFormOpen(false);
-                setSelectedParty(null);
-                setPartyAddresses([]);
-                setFormResetSeq((s) => s + 1);
-              }}
+              hideHeader
             >
               <PartyForm
                 onSubmit={handleSaveParty}
@@ -453,6 +446,12 @@ const PartyMaster = () => {
                   setIsFormOpen(false);
                 }}
                 resetSeq={formResetSeq}
+                onClose={() => {
+                  setIsFormOpen(false);
+                  setSelectedParty(null);
+                  setPartyAddresses([]);
+                  setFormResetSeq((s) => s + 1);
+                }}
                 partyTypes={partyTypes}
                 partyCategories={partyCategories}
                 companyCategories={COMPANY_CATEGORY_OPTIONS}

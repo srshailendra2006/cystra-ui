@@ -30,6 +30,7 @@ const PartyForm = ({
   selectedParty,
   onClearSelection,
   resetSeq,
+  onClose,
   partyTypes = [],
   partyCategories = [],
   companyCategories = [],
@@ -223,7 +224,14 @@ const PartyForm = ({
   return (
     <div className="party-form-card">
       <div className="form-header">
-        <h3>{selectedParty ? 'Edit Party' : 'Add New Party'}</h3>
+        <div className="form-header-row">
+          <h3>{selectedParty ? 'Edit Party' : 'Add New Party'}</h3>
+          {onClose ? (
+            <button type="button" className="form-header-btn" onClick={onClose} title="Close">
+              ✕
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="party-form">

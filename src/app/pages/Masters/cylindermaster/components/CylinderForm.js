@@ -21,7 +21,7 @@ const INITIAL_FORM_DATA = {
     ownership_remarks: ''
 };
 
-const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = [] , resetSeq }) => {
+const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = [], resetSeq, onClose }) => {
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
 
   const [errors, setErrors] = useState({});
@@ -163,7 +163,14 @@ const CylinderForm = ({ onSubmit, selectedCylinder, onClearSelection, parties = 
   return (
     <div className="cylinder-form-card">
       <div className="form-header">
-        <h3>{selectedCylinder ? 'Edit Cylinder' : 'Add New Cylinder'}</h3>
+        <div className="form-header-row">
+          <h3>{selectedCylinder ? 'Edit Cylinder' : 'Add New Cylinder'}</h3>
+          {onClose ? (
+            <button type="button" className="form-header-btn" onClick={onClose} title="Close">
+              ✕
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="cylinder-form">

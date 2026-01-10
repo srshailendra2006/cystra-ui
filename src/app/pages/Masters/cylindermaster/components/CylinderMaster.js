@@ -394,14 +394,8 @@ const CylinderMaster = () => {
         {isFormOpen ? (
           <div className="cylinder-form-section">
             <CollapsibleFormPanel
-              title={selectedCylinder ? 'Edit Cylinder' : 'Add New Cylinder'}
               isOpen={isFormOpen}
-              onToggle={() => setIsFormOpen((v) => !v)}
-              onCollapse={() => {
-                setIsFormOpen(false);
-                setSelectedCylinder(null);
-                setFormResetSeq((s) => s + 1);
-              }}
+              hideHeader
             >
               <CylinderForm
                 onSubmit={handleAddCylinder}
@@ -409,6 +403,11 @@ const CylinderMaster = () => {
                 onClearSelection={() => setSelectedCylinder(null)}
                 parties={parties}
                 resetSeq={formResetSeq}
+                onClose={() => {
+                  setIsFormOpen(false);
+                  setSelectedCylinder(null);
+                  setFormResetSeq((s) => s + 1);
+                }}
               />
             </CollapsibleFormPanel>
           </div>

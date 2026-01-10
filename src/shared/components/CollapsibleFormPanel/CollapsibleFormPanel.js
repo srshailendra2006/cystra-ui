@@ -15,6 +15,8 @@ export default function CollapsibleFormPanel({
   onToggle,
   onCollapse,
   rightActions,
+  hideHeader,
+  className,
   children
 }) {
   const rootRef = useRef(null);
@@ -31,24 +33,31 @@ export default function CollapsibleFormPanel({
   }, [isOpen]);
 
   return (
-    <div ref={rootRef} className={`cfp ${isOpen ? 'open' : 'closed'}`}>
-      <div className="cfp-header">
-        <div className="cfp-title">{title}</div>
+    <div
+      ref={rootRef}
+      className={`cfp ${hideHeader ? 'no-header' : ''} ${isOpen ? 'open' : 'closed'} ${className || ''}`}
+    >
+      {!hideHeader ? (
+        <div className="cfp-header">
+          <div className="cfp-title">{title}</div>
 
-        <div className="cfp-actions">
-          {rightActions ? <div className="cfp-right-actions">{rightActions}</div> : null}
+          <div className="cfp-actions">
+            {rightActions ? <div className="cfp-right-actions">{rightActions}</div> : null}
 
-          {onCollapse ? (
-            <button type="button" className="cfp-btn" onClick={onCollapse} title="Close">
-              ✕
-            </button>
-          ) : null}
+            {onCollapse ? (
+              <button type="button" className="cfp-btn" onClick={onCollapse} title="Close">
+                ✕
+              </button>
+            ) : null}
 
-          <button type="button" className="cfp-btn" onClick={onToggle} title={isOpen ? 'Collapse' : 'Expand'}>
-            {isOpen ? '▾' : '▸'}
-          </button>
+            {onToggle ? (
+              <button type="button" className="cfp-btn" onClick={onToggle} title={isOpen ? 'Collapse' : 'Expand'}>
+                {isOpen ? '▾' : '▸'}
+              </button>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="cfp-body" aria-hidden={!isOpen}>
         {isOpen ? children : null}
