@@ -469,7 +469,7 @@ const PartyMaster = () => {
             <h3>Party List</h3>
             <div className="list-header-right">
               <span className="count-badge">{filteredParties.length} Parties</span>
-              <button type="button" className="btn-primary" onClick={handleAddNewParty}>
+              <button type="button" className="header-action-btn primary" onClick={handleAddNewParty}>
                 + Add Party
               </button>
               <TableToolbar

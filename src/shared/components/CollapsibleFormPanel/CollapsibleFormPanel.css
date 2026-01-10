@@ -5,6 +5,12 @@
   overflow: hidden;
 }
 
+.cfp.no-header {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
 .cfp-header {
   display: flex;
   align-items: center;
@@ -53,3 +59,6 @@
   padding: 0;
 }
 
+.cfp.no-header .cfp-body {
+  padding: 0;
+}
