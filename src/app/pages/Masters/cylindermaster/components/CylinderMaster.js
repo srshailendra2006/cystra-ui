@@ -415,8 +415,7 @@ const CylinderMaster = () => {
 
         <div className="cylinder-list-section">
           <div className="list-header">
-            <h3>Cylinder List</h3>
-            <div className="list-header-right">
+            <div className="list-header-actions">
               <span className="count-badge">{filteredCylinders.length} Cylinders</span>
               <button type="button" className="header-action-btn primary" onClick={handleAddNewCylinder}>
                 + Add Cylinder

@@ -125,6 +125,12 @@
   align-items: center;
 }
 
+.list-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .list-header-right {
   display: flex;
   align-items: center;

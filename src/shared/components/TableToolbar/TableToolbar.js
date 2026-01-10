@@ -424,10 +424,28 @@ export default function TableToolbar({
 
   return (
     <div className="table-toolbar">
-      {/* Column chooser */}
-      <button type="button" className="tb-btn" title="Columns" onClick={() => setOpen((v) => !v)}>
-        <span className="tb-icon">🔷</span>
-      </button>
+      {/* Upload (optional) */}
+      {upload && (
+        <>
+          <button
+            type="button"
+            className="tb-btn primary"
+            title={upload.label || 'Upload'}
+            onClick={handleUploadClick}
+          >
+            <span className="tb-icon">📤</span> {upload.label || 'Upload'}
+          </button>
+          {upload.onUpload && (
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={upload.accept || '*'}
+              style={{ display: 'none' }}
+              onChange={handleFileSelected}
+            />
+          )}
+        </>
+      )}
 
       {/* Export menu */}
       <div style={{ position: 'relative' }} ref={exportRef}>
@@ -514,28 +532,10 @@ export default function TableToolbar({
         )}
       </div>
 
-      {/* Upload (optional) */}
-      {upload && (
-        <>
-          <button
-            type="button"
-            className="tb-btn primary"
-            title={upload.label || 'Upload'}
-            onClick={handleUploadClick}
-          >
-            <span className="tb-icon">📤</span> {upload.label || 'Upload'}
-          </button>
-          {upload.onUpload && (
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept={upload.accept || '*'}
-              style={{ display: 'none' }}
-              onChange={handleFileSelected}
-            />
-          )}
-        </>
-      )}
+      {/* Column chooser */}
+      <button type="button" className="tb-btn" title="Columns" onClick={() => setOpen((v) => !v)}>
+        <span className="tb-icon">🔷</span>
+      </button>
 
       {open && (
         <div className="tb-popover" ref={popoverRef}>
