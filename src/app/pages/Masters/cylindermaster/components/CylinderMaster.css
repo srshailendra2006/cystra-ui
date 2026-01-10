@@ -132,14 +132,14 @@
 }
 
 .header-action-btn {
-  height: 40px;
+  height: 32px;
   padding: 0 14px;
-  border-radius: 12px;
+  border-radius: 999px;
   border: 2px solid #e0e0e0;
   background: #ffffff;
   color: #2c3e50;
   font-weight: 800;
-  font-size: 14px;
+  font-size: 13px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -169,10 +169,13 @@
 .count-badge {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  padding: 4px 12px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Loading State */
