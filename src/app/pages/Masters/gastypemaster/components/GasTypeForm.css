@@ -1,0 +1,85 @@
+.gt-form {
+  padding: 14px;
+}
+
+.gt-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.gt-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.gt-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  color: #111827;
+  margin-bottom: 6px;
+}
+
+.gt-field input {
+  width: 100%;
+  height: 36px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0 10px;
+  outline: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2c3e50;
+  background: #ffffff;
+}
+
+.gt-field input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+}
+
+.gt-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.gt-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  color: #1f2937;
+  font-size: 13px;
+}
+
+.gt-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.gt-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid #e0e0e0;
+  background: #fff;
+  color: #2c3e50;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.gt-btn.primary {
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}
+

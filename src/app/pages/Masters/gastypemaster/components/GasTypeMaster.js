@@ -1,19 +1,272 @@
 import React from 'react';
+import { useAuth } from '../../../../../core/context/AuthContext';
+import gasTypeService from '../../../../../core/services/gasTypeService';
+import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
+import CollapsibleFormPanel from '../../../../../shared/components/CollapsibleFormPanel/CollapsibleFormPanel';
+import GasTypeForm from './GasTypeForm';
 import './GasTypeMaster.css';
 
 export default function GasTypeMaster() {
+  const { user } = useAuth();
+  const companyId = user?.company_id || 1;
+  const branchId = user?.branch_id || 1;
+
+  const [rows, setRows] = React.useState([]);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const [searchTerm, setSearchTerm] = React.useState('');
+
+  const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const [selected, setSelected] = React.useState(null);
+  const [formResetSeq, setFormResetSeq] = React.useState(0);
+
+  const toHeader = React.useCallback((key) => {
+    return String(key || '')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (m) => m.toUpperCase());
+  }, []);
+
+  const isIdLike = React.useCallback((key) => {
+    const k = String(key || '').toLowerCase();
+    if (k === 'id') return true;
+    if (k.endsWith('_id')) return true;
+    if (k === 'created_by' || k === 'updated_by') return true;
+    return false;
+  }, []);
+
+  const fetchList = React.useCallback(async () => {
+    setIsLoading(true);
+    setError('');
+    try {
+      const res = await gasTypeService.getGasTypes({
+        active: 1,
+        search: searchTerm || undefined
+      });
+      setRows(res.data || []);
+    } catch (e) {
+      setError(e?.message || 'Failed to load gas types');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [searchTerm]);
+
+  React.useEffect(() => {
+    fetchList();
+  }, [fetchList]);
+
+  const columns = React.useMemo(() => {
+    const base = [
+      { id: 'gas_code', header: 'Gas Code', accessor: (r) => r.gas_code || '-', mandatory: true, defaultVisible: true },
+      { id: 'gas_name', header: 'Gas Name', accessor: (r) => r.gas_name || '-', defaultVisible: true },
+      { id: 'gas_state', header: 'Gas State', accessor: (r) => r.gas_state || '-', defaultVisible: true },
+      {
+        id: 'is_active',
+        header: 'Active',
+        accessor: (r) => (r.is_active ? 'Yes' : 'No'),
+        defaultVisible: false
+      },
+      { id: 'actions', header: 'Actions', accessor: () => '', mandatory: true, exportable: false }
+    ];
+
+    const seen = new Set(base.map((c) => c.id));
+    const keys = new Set();
+    (rows || []).forEach((row) => {
+      Object.keys(row || {}).forEach((k) => {
+        if (seen.has(k)) return;
+        if (k.startsWith('_')) return;
+        if (k === 'actions') return;
+        if (isIdLike(k)) return;
+        const v = row[k];
+        if (v && (Array.isArray(v) || typeof v === 'object')) return;
+        keys.add(k);
+      });
+    });
+
+    const extras = Array.from(keys)
+      .sort((a, b) => String(a).localeCompare(String(b)))
+      .map((k) => ({
+        id: k,
+        header: toHeader(k),
+        accessor: (r) => (r[k] === null || r[k] === undefined || r[k] === '' ? '-' : String(r[k])),
+        defaultVisible: false
+      }));
+
+    return [...base.slice(0, base.length - 1), ...extras, base[base.length - 1]];
+  }, [rows, isIdLike, toHeader]);
+
+  const [visibleColumnIds, setVisibleColumnIds] = React.useState(() => {
+    return columns.filter((c) => c.mandatory || c.defaultVisible === true).map((c) => c.id);
+  });
+
+  // Keep mandatory columns always included + prune removed columns on schema changes
+  React.useEffect(() => {
+    const allIds = new Set(columns.map((c) => c.id));
+    const mandatory = new Set(columns.filter((c) => c.mandatory).map((c) => c.id));
+    setVisibleColumnIds((prev) => {
+      const next = new Set((prev || []).filter((id) => allIds.has(id)));
+      mandatory.forEach((m) => next.add(m));
+      if (next.size === 0) {
+        columns.filter((c) => c.mandatory || c.defaultVisible === true).forEach((c) => next.add(c.id));
+      }
+      return Array.from(next);
+    });
+  }, [columns]);
+
+  const visibleColumns = React.useMemo(() => {
+    const set = new Set(visibleColumnIds || []);
+    columns.forEach((c) => {
+      if (c.mandatory) set.add(c.id);
+    });
+    return columns.filter((c) => set.has(c.id));
+  }, [columns, visibleColumnIds]);
+
+  const handleAdd = () => {
+    setSelected(null);
+    setIsFormOpen(true);
+  };
+
+  const handleEdit = async (row) => {
+    setError('');
+    try {
+      const res = await gasTypeService.getGasTypeById(row.id);
+      setSelected(res.data);
+      setIsFormOpen(true);
+    } catch (e) {
+      setError(e?.message || 'Failed to load gas type');
+    }
+  };
+
+  const handleSave = async (payload) => {
+    setError('');
+    try {
+      if (selected?.id) {
+        await gasTypeService.updateGasType(selected.id, payload);
+      } else {
+        await gasTypeService.createGasType(payload);
+      }
+      await fetchList();
+      setIsFormOpen(false);
+      setSelected(null);
+      setFormResetSeq((s) => s + 1);
+    } catch (e) {
+      setError(e?.message || 'Save failed');
+    }
+  };
+
+  const handleDelete = async (row) => {
+    const ok = window.confirm(`Delete Gas Type "${row.gas_name || row.gas_code || row.id}"?`);
+    if (!ok) return;
+    setError('');
+    try {
+      await gasTypeService.deleteGasType(row.id);
+      await fetchList();
+    } catch (e) {
+      setError(e?.message || 'Delete failed');
+    }
+  };
+
   return (
-    <div className="gast-master">
-      <div className="gast-header">
+    <div className="gtm-master">
+      <div className="gtm-header">
         <h1>Gas Type</h1>
-        <p className="gast-subtitle">Manage gas type master data</p>
+        <p className="gtm-subtitle">Manage gas type master data</p>
       </div>
 
-      <div className="gast-content">
-        <div className="gast-empty">
-          <span className="gast-empty-icon">🏷️</span>
-          <p>Coming soon…</p>
-          <span className="gast-empty-hint">Share the API endpoints + required fields to build this page.</span>
+      <div className="gtm-actions">
+        <div className="gtm-search">
+          <input
+            className="gtm-search-input"
+            placeholder="Search gas types..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+          <span className="gtm-search-icon">🔍</span>
+        </div>
+      </div>
+
+      {error ? <div className="gtm-error">{error}</div> : null}
+
+      <div className={`gtm-content ${isFormOpen ? 'with-form' : 'no-form'}`}>
+        {isFormOpen ? (
+          <div className="gtm-form-section">
+            <CollapsibleFormPanel isOpen={isFormOpen} hideHeader>
+              <GasTypeForm
+                selectedGasType={selected}
+                onSubmit={handleSave}
+                resetSeq={formResetSeq}
+                onClose={() => {
+                  setIsFormOpen(false);
+                  setSelected(null);
+                  setFormResetSeq((s) => s + 1);
+                }}
+              />
+            </CollapsibleFormPanel>
+          </div>
+        ) : null}
+
+        <div className="gtm-list-section">
+          <div className="list-header">
+            <h3>Gas Type List</h3>
+            <div className="list-header-right">
+              <span className="count-badge">{rows.length} Gas Types</span>
+              <button type="button" className="header-action-btn primary" onClick={handleAdd}>
+                + Add Gas Type
+              </button>
+              <TableToolbar
+                storageKey="gas-types"
+                prefKey="table.columns.gas-types"
+                companyId={companyId}
+                branchId={branchId}
+                columns={columns}
+                rows={rows}
+                visibleColumnIds={visibleColumnIds}
+                onVisibleColumnIdsChange={setVisibleColumnIds}
+                exportConfig={{ fileName: 'gas-types', scope: 'visible' }}
+              />
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="gtm-loading">Loading gas types...</div>
+          ) : rows.length === 0 ? (
+            <div className="gtm-empty">No gas types found.</div>
+          ) : (
+            <div className="gtm-table-wrapper">
+              <table className="gtm-table">
+                <thead>
+                  <tr>
+                    {visibleColumns.map((c) => (
+                      <th key={c.id}>{c.header}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((r) => (
+                    <tr key={r.id}>
+                      {visibleColumns.map((col) => {
+                        if (col.id === 'actions') {
+                          return (
+                            <td key="actions">
+                              <div className="action-buttons-cell">
+                                <button className="btn-icon btn-edit" onClick={() => handleEdit(r)} title="Edit">
+                                  ✏️
+                                </button>
+                                <button className="btn-icon btn-delete" onClick={() => handleDelete(r)} title="Delete">
+                                  🗑️
+                                </button>
+                              </div>
+                            </td>
+                          );
+                        }
+                        const v = typeof col.accessor === 'function' ? col.accessor(r) : r[col.id];
+                        return <td key={col.id}>{v}</td>;
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </div>
