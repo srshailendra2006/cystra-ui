@@ -6,23 +6,19 @@ const DEFAULTS = {
   gas_name: '',
   gas_category_id: '',
   unit_of_measure_id: '',
-  gas_purity: '',
-  cas_number: '',
-  un_number: '',
   gas_state: '',
-  hazard_class: '',
-  is_flammable: false,
-  is_toxic: false,
-  is_oxidizer: false,
-  working_pressure_bar: '',
-  storage_temp_min: '',
-  storage_temp_max: '',
-  is_mixture: false,
   is_system_defined: true,
   is_active: true
 };
 
-export default function GasTypeForm({ selectedGasType, onSubmit, onClose, resetSeq = 0 }) {
+export default function GasTypeForm({
+  selectedGasType,
+  onSubmit,
+  onClose,
+  resetSeq = 0,
+  gasCategories = [],
+  unitOfMeasures = []
+}) {
   const [formData, setFormData] = React.useState(DEFAULTS);
   const [error, setError] = React.useState('');
 
@@ -68,21 +64,7 @@ export default function GasTypeForm({ selectedGasType, onSubmit, onClose, resetS
       gas_name: String(formData.gas_name || '').trim(),
       gas_category_id: Number(formData.gas_category_id),
       unit_of_measure_id: Number(formData.unit_of_measure_id),
-      gas_purity: String(formData.gas_purity || '').trim() || null,
-      cas_number: String(formData.cas_number || '').trim() || null,
-      un_number: String(formData.un_number || '').trim() || null,
       gas_state: String(formData.gas_state || '').trim(),
-      hazard_class: String(formData.hazard_class || '').trim() || null,
-      is_flammable: !!formData.is_flammable,
-      is_toxic: !!formData.is_toxic,
-      is_oxidizer: !!formData.is_oxidizer,
-      working_pressure_bar:
-        String(formData.working_pressure_bar || '').trim() === '' ? null : Number(formData.working_pressure_bar),
-      storage_temp_min:
-        String(formData.storage_temp_min || '').trim() === '' ? null : Number(formData.storage_temp_min),
-      storage_temp_max:
-        String(formData.storage_temp_max || '').trim() === '' ? null : Number(formData.storage_temp_max),
-      is_mixture: !!formData.is_mixture,
       is_system_defined: !!formData.is_system_defined,
       is_active: !!formData.is_active
     };
@@ -113,21 +95,35 @@ export default function GasTypeForm({ selectedGasType, onSubmit, onClose, resetS
         </div>
 
         <div className="gt-field">
-          <label>Gas Category ID *</label>
-          <input
-            type="number"
+          <label>Gas Category *</label>
+          <select
+            className="gt-select"
             value={formData.gas_category_id}
             onChange={(e) => setField('gas_category_id', e.target.value)}
-          />
+          >
+            <option value="">Select Gas Category</option>
+            {(gasCategories || []).map((c) => (
+              <option key={String(c.value)} value={String(c.value)}>
+                {c.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="gt-field">
-          <label>Unit Of Measure ID *</label>
-          <input
-            type="number"
+          <label>Unit Of Measure *</label>
+          <select
+            className="gt-select"
             value={formData.unit_of_measure_id}
             onChange={(e) => setField('unit_of_measure_id', e.target.value)}
-          />
+          >
+            <option value="">Select Unit Of Measure</option>
+            {(unitOfMeasures || []).map((u) => (
+              <option key={String(u.value)} value={String(u.value)}>
+                {u.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="gt-field">
@@ -135,84 +131,7 @@ export default function GasTypeForm({ selectedGasType, onSubmit, onClose, resetS
           <input value={formData.gas_state} onChange={(e) => setField('gas_state', e.target.value)} />
         </div>
 
-        <div className="gt-field">
-          <label>Gas Purity</label>
-          <input value={formData.gas_purity} onChange={(e) => setField('gas_purity', e.target.value)} />
-        </div>
-
-        <div className="gt-field">
-          <label>CAS Number</label>
-          <input value={formData.cas_number} onChange={(e) => setField('cas_number', e.target.value)} />
-        </div>
-
-        <div className="gt-field">
-          <label>UN Number</label>
-          <input value={formData.un_number} onChange={(e) => setField('un_number', e.target.value)} />
-        </div>
-
-        <div className="gt-field">
-          <label>Hazard Class</label>
-          <input value={formData.hazard_class} onChange={(e) => setField('hazard_class', e.target.value)} />
-        </div>
-
-        <div className="gt-field">
-          <label>Working Pressure (bar)</label>
-          <input
-            type="number"
-            value={formData.working_pressure_bar}
-            onChange={(e) => setField('working_pressure_bar', e.target.value)}
-          />
-        </div>
-
-        <div className="gt-field">
-          <label>Storage Temp Min</label>
-          <input
-            type="number"
-            step="0.01"
-            value={formData.storage_temp_min}
-            onChange={(e) => setField('storage_temp_min', e.target.value)}
-          />
-        </div>
-
-        <div className="gt-field">
-          <label>Storage Temp Max</label>
-          <input
-            type="number"
-            step="0.01"
-            value={formData.storage_temp_max}
-            onChange={(e) => setField('storage_temp_max', e.target.value)}
-          />
-        </div>
-
         <div className="gt-checks">
-          <label className="gt-check">
-            <input
-              type="checkbox"
-              checked={!!formData.is_flammable}
-              onChange={(e) => setField('is_flammable', e.target.checked)}
-            />
-            Flammable
-          </label>
-
-          <label className="gt-check">
-            <input type="checkbox" checked={!!formData.is_toxic} onChange={(e) => setField('is_toxic', e.target.checked)} />
-            Toxic
-          </label>
-
-          <label className="gt-check">
-            <input
-              type="checkbox"
-              checked={!!formData.is_oxidizer}
-              onChange={(e) => setField('is_oxidizer', e.target.checked)}
-            />
-            Oxidizer
-          </label>
-
-          <label className="gt-check">
-            <input type="checkbox" checked={!!formData.is_mixture} onChange={(e) => setField('is_mixture', e.target.checked)} />
-            Mixture
-          </label>
-
           <label className="gt-check">
             <input type="checkbox" checked={!!formData.is_active} onChange={(e) => setField('is_active', e.target.checked)} />
             Active

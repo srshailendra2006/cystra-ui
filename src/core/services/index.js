@@ -4,4 +4,6 @@ export { default as authService } from './authService';
 export { default as userService } from './userService';
 export { default as cylinderService } from './cylinderService';
 export { default as gasTypeService } from './gasTypeService';
+export { default as gasCategoryService } from './gasCategoryService';
+export { default as unitOfMeasureService } from './unitOfMeasureService';
 

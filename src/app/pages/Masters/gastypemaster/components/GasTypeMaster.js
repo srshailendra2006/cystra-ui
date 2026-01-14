@@ -1,6 +1,8 @@
 import React from 'react';
 import { useAuth } from '../../../../../core/context/AuthContext';
 import gasTypeService from '../../../../../core/services/gasTypeService';
+import gasCategoryService from '../../../../../core/services/gasCategoryService';
+import unitOfMeasureService from '../../../../../core/services/unitOfMeasureService';
 import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
 import CollapsibleFormPanel from '../../../../../shared/components/CollapsibleFormPanel/CollapsibleFormPanel';
 import GasTypeForm from './GasTypeForm';
@@ -15,6 +17,9 @@ export default function GasTypeMaster() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState('');
   const [searchTerm, setSearchTerm] = React.useState('');
+
+  const [gasCategories, setGasCategories] = React.useState([]);
+  const [unitOfMeasures, setUnitOfMeasures] = React.useState([]);
 
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [selected, setSelected] = React.useState(null);
@@ -53,6 +58,27 @@ export default function GasTypeMaster() {
   React.useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const [catsRes, uomsRes] = await Promise.all([
+          gasCategoryService.getGasCategories({ dropdown: true, active: 1 }),
+          unitOfMeasureService.getUnits({ dropdown: true, active: 1 })
+        ]);
+        if (cancelled) return;
+        setGasCategories(catsRes.data || []);
+        setUnitOfMeasures(uomsRes.data || []);
+      } catch (e) {
+        // Don't block the page; keep numeric IDs as fallback, but show a soft warning.
+        console.warn('Failed to load dropdowns for Gas Type form:', e);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const columns = React.useMemo(() => {
     const base = [
@@ -194,6 +220,8 @@ export default function GasTypeMaster() {
                 selectedGasType={selected}
                 onSubmit={handleSave}
                 resetSeq={formResetSeq}
+                gasCategories={gasCategories}
+                unitOfMeasures={unitOfMeasures}
                 onClose={() => {
                   setIsFormOpen(false);
                   setSelected(null);
