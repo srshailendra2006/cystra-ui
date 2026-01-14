@@ -33,9 +33,9 @@ class GasCategoryService {
       // Be liberal with common param names used by APIs backed by SPs.
       const q = {
         dropdown: true,
-        active: 1,
-        include_inactive: 0,
-        includeInactive: 0,
+        // Your API uses include_inactive=true|false (boolean). Default to active-only.
+        include_inactive: false,
+        includeInactive: false,
         ...params
       };
 

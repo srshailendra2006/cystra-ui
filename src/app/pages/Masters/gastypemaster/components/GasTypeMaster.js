@@ -64,7 +64,12 @@ export default function GasTypeMaster() {
     (async () => {
       try {
         const [catsRes, uomsRes] = await Promise.all([
-          gasCategoryService.getGasCategories({ dropdown: true, active: 1, company_id: companyId, branch_id: branchId }),
+          gasCategoryService.getGasCategories({
+            dropdown: true,
+            include_inactive: false,
+            company_id: companyId,
+            branch_id: branchId
+          }),
           unitOfMeasureService.getUnits({ dropdown: true, active: 1, company_id: companyId, branch_id: branchId })
         ]);
         if (cancelled) return;
