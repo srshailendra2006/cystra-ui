@@ -100,6 +100,12 @@
   align-items: center;
 }
 
+.list-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .list-header h3 {
   font-size: 18px;
   color: #2c3e50;

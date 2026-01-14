@@ -234,8 +234,7 @@ export default function GasTypeMaster() {
 
         <div className="gtm-list-section">
           <div className="list-header">
-            <h3>Gas Type List</h3>
-            <div className="list-header-right">
+            <div className="list-header-actions">
               <span className="count-badge">{rows.length} Gas Types</span>
               <button type="button" className="header-action-btn primary" onClick={handleAdd}>
                 + Add Gas Type
