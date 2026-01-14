@@ -6,8 +6,6 @@ const DEFAULTS = {
   gas_name: '',
   gas_category_id: '',
   unit_of_measure_id: '',
-  gas_state: '',
-  is_system_defined: true,
   is_active: true
 };
 
@@ -51,11 +49,10 @@ export default function GasTypeForm({
       !String(formData.gas_code || '').trim() ||
       !String(formData.gas_name || '').trim() ||
       String(formData.gas_category_id || '').trim() === '' ||
-      String(formData.unit_of_measure_id || '').trim() === '' ||
-      !String(formData.gas_state || '').trim();
+      String(formData.unit_of_measure_id || '').trim() === '';
 
     if (missing) {
-      setError('Gas Code, Gas Name, Gas Category ID, Unit Of Measure ID, and Gas State are required.');
+      setError('Gas Code, Gas Name, Gas Category, and Unit Of Measure are required.');
       return;
     }
 
@@ -64,8 +61,8 @@ export default function GasTypeForm({
       gas_name: String(formData.gas_name || '').trim(),
       gas_category_id: Number(formData.gas_category_id),
       unit_of_measure_id: Number(formData.unit_of_measure_id),
-      gas_state: String(formData.gas_state || '').trim(),
-      is_system_defined: !!formData.is_system_defined,
+      // GasState is NOT NULL in DB; keep it implicit from existing record or default for create.
+      gas_state: String(selectedGasType?.gas_state || 'GAS'),
       is_active: !!formData.is_active
     };
 
@@ -126,24 +123,10 @@ export default function GasTypeForm({
           </select>
         </div>
 
-        <div className="gt-field">
-          <label>Gas State *</label>
-          <input value={formData.gas_state} onChange={(e) => setField('gas_state', e.target.value)} />
-        </div>
-
         <div className="gt-checks">
           <label className="gt-check">
             <input type="checkbox" checked={!!formData.is_active} onChange={(e) => setField('is_active', e.target.checked)} />
             Active
-          </label>
-
-          <label className="gt-check">
-            <input
-              type="checkbox"
-              checked={!!formData.is_system_defined}
-              onChange={(e) => setField('is_system_defined', e.target.checked)}
-            />
-            System Defined
           </label>
         </div>
       </div>
