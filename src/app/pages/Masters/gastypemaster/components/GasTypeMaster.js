@@ -70,7 +70,12 @@ export default function GasTypeMaster() {
             company_id: companyId,
             branch_id: branchId
           }),
-          unitOfMeasureService.getUnits({ dropdown: true, active: 1, company_id: companyId, branch_id: branchId })
+          unitOfMeasureService.getUnits({
+            dropdown: true,
+            include_inactive: false,
+            company_id: companyId,
+            branch_id: branchId
+          })
         ]);
         if (cancelled) return;
         setGasCategories(catsRes.data || []);

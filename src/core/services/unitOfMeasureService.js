@@ -30,9 +30,9 @@ class UnitOfMeasureService {
     try {
       const q = {
         dropdown: true,
-        active: 1,
-        include_inactive: 0,
-        includeInactive: 0,
+        // Your API uses include_inactive=true|false (boolean). Default to active-only.
+        include_inactive: false,
+        includeInactive: false,
         ...params
       };
 
@@ -53,6 +53,8 @@ class UnitOfMeasureService {
             value: x.value ?? x.id ?? x.UnitOfMeasureID ?? x.unitOfMeasureID ?? x.unit_of_measure_id ?? x.UOMID ?? x.uom_id,
             label:
               x.label ??
+              (x.uom_code && x.uom_name ? `${x.uom_code} - ${x.uom_name}` : null) ??
+              (x.UOMCode && x.UOMName ? `${x.UOMCode} - ${x.UOMName}` : null) ??
               x.UOMName ??
               x.uomName ??
               x.uom_name ??
