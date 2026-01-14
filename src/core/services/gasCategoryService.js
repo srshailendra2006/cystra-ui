@@ -12,6 +12,17 @@ async function tryGet(url, params) {
   }
 }
 
+function extractArrayPayload(payload) {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.items)) return payload.items;
+  if (Array.isArray(payload.rows)) return payload.rows;
+  if (Array.isArray(payload.data?.items)) return payload.data.items;
+  if (Array.isArray(payload.data?.rows)) return payload.data.rows;
+  return [];
+}
+
 class GasCategoryService {
   /**
    * Prefer dropdown format when backend supports it.
@@ -19,7 +30,14 @@ class GasCategoryService {
    */
   async getGasCategories(params = {}) {
     try {
-      const q = { active: 1, dropdown: true, ...params };
+      // Be liberal with common param names used by APIs backed by SPs.
+      const q = {
+        dropdown: true,
+        active: 1,
+        include_inactive: 0,
+        includeInactive: 0,
+        ...params
+      };
 
       const res =
         (await tryGet('/api/v1/gas-categories', q)) ||
@@ -28,14 +46,22 @@ class GasCategoryService {
 
       if (!res) throw new Error('Gas category endpoint not found');
 
-      if (res.data?.status === 'success') {
-        const raw = Array.isArray(res.data?.data) ? res.data.data : [];
+      // Accept multiple success shapes:
+      // - { status:'success', data:[...] }
+      // - { success:true, data:[...] }
+      // - { data:[...] }
+      // - [...]
+      const payload = res.data;
+      const ok = payload?.status === 'success' || payload?.success === true || Array.isArray(payload) || Array.isArray(payload?.data);
+      if (ok) {
+        const raw = extractArrayPayload(payload);
         const items = raw
           .map((x) => ({
             value: x.value ?? x.id ?? x.GasCategoryID ?? x.gasCategoryID ?? x.gas_category_id,
             label:
               x.label ??
               x.GasCategoryName ??
+              x.gas_category_name ??
               x.gasCategoryName ??
               x.gas_category_name ??
               x.name ??
@@ -46,7 +72,7 @@ class GasCategoryService {
         return { success: true, data: items };
       }
 
-      throw new Error(res.data?.message || 'Failed to fetch gas categories');
+      throw new Error(payload?.message || 'Failed to fetch gas categories');
     } catch (error) {
       console.error('Get gas categories error:', error);
       throw {

@@ -10,6 +10,17 @@ async function tryGet(url, params) {
   }
 }
 
+function extractArrayPayload(payload) {
+  if (!payload) return [];
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload.data)) return payload.data;
+  if (Array.isArray(payload.items)) return payload.items;
+  if (Array.isArray(payload.rows)) return payload.rows;
+  if (Array.isArray(payload.data?.items)) return payload.data.items;
+  if (Array.isArray(payload.data?.rows)) return payload.data.rows;
+  return [];
+}
+
 class UnitOfMeasureService {
   /**
    * Dropdown items ideally: { label, value }
@@ -17,7 +28,13 @@ class UnitOfMeasureService {
    */
   async getUnits(params = {}) {
     try {
-      const q = { active: 1, dropdown: true, ...params };
+      const q = {
+        dropdown: true,
+        active: 1,
+        include_inactive: 0,
+        includeInactive: 0,
+        ...params
+      };
 
       const res =
         (await tryGet('/api/v1/unit-of-measures', q)) ||
@@ -27,14 +44,17 @@ class UnitOfMeasureService {
 
       if (!res) throw new Error('Unit of Measure endpoint not found');
 
-      if (res.data?.status === 'success') {
-        const raw = Array.isArray(res.data?.data) ? res.data.data : [];
+      const payload = res.data;
+      const ok = payload?.status === 'success' || payload?.success === true || Array.isArray(payload) || Array.isArray(payload?.data);
+      if (ok) {
+        const raw = extractArrayPayload(payload);
         const items = raw
           .map((x) => ({
             value: x.value ?? x.id ?? x.UnitOfMeasureID ?? x.unitOfMeasureID ?? x.unit_of_measure_id ?? x.UOMID ?? x.uom_id,
             label:
               x.label ??
               x.UOMName ??
+              x.uomName ??
               x.uom_name ??
               x.name ??
               x.UnitOfMeasureName ??
@@ -45,7 +65,7 @@ class UnitOfMeasureService {
         return { success: true, data: items };
       }
 
-      throw new Error(res.data?.message || 'Failed to fetch units');
+      throw new Error(payload?.message || 'Failed to fetch units');
     } catch (error) {
       console.error('Get units error:', error);
       throw {
