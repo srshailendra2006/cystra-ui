@@ -6,6 +6,7 @@ const DEFAULTS = {
   gas_name: '',
   gas_category_id: '',
   unit_of_measure_id: '',
+  is_system_defined: false,
   // Required by API (full update SP)
   gas_state: 'GAS',
   is_flammable: false,
@@ -21,7 +22,8 @@ export default function GasTypeForm({
   onClose,
   resetSeq = 0,
   gasCategories = [],
-  unitOfMeasures = []
+  unitOfMeasures = [],
+  allowSystemDefined = false
 }) {
   const [formData, setFormData] = React.useState(DEFAULTS);
   const [error, setError] = React.useState('');
@@ -33,6 +35,7 @@ export default function GasTypeForm({
         ...selectedGasType,
         gas_category_id: selectedGasType.gas_category_id ?? '',
         unit_of_measure_id: selectedGasType.unit_of_measure_id ?? '',
+        is_system_defined: !!selectedGasType.is_system_defined,
         // Preserve required fields if present on edit
         gas_state: selectedGasType.gas_state ?? DEFAULTS.gas_state,
         is_flammable: !!selectedGasType.is_flammable,
@@ -74,6 +77,8 @@ export default function GasTypeForm({
       gas_name: String(formData.gas_name || '').trim(),
       gas_category_id: Number(formData.gas_category_id),
       unit_of_measure_id: Number(formData.unit_of_measure_id),
+      // Hybrid behavior: allow admins to create System-defined, else force Company-defined.
+      is_system_defined: allowSystemDefined ? !!formData.is_system_defined : false,
       // API requires gas_state on every PUT (full update). Keep it implicit (hidden) unless you want it in UI.
       gas_state: String(formData.gas_state || selectedGasType?.gas_state || DEFAULTS.gas_state),
       // API requires these flags on every PUT (full update). Keep them implicit (hidden) unless you want them in UI.
@@ -99,6 +104,20 @@ export default function GasTypeForm({
       {error ? <div className="gt-error">{error}</div> : null}
 
       <div className="gt-grid">
+        {allowSystemDefined ? (
+          <div className="gt-field">
+            <label>Scope</label>
+            <select
+              className="gt-select"
+              value={formData.is_system_defined ? 'system' : 'company'}
+              onChange={(e) => setField('is_system_defined', e.target.value === 'system')}
+            >
+              <option value="company">Company</option>
+              <option value="system">System (Global)</option>
+            </select>
+          </div>
+        ) : null}
+
         <div className="gt-field">
           <label>Gas Code *</label>
           <input value={formData.gas_code} onChange={(e) => setField('gas_code', e.target.value)} />

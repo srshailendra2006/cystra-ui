@@ -13,6 +13,30 @@ export default function GasTypeMaster() {
   const companyId = user?.company_id || 1;
   const branchId = user?.branch_id || 1;
 
+  // Best-effort admin detection for UI gating (backend must enforce real authorization).
+  const isAdmin = React.useMemo(() => {
+    const roleName =
+      user?.role_name ??
+      user?.RoleName ??
+      user?.role?.role_name ??
+      user?.role?.RoleName ??
+      user?.role?.name ??
+      user?.Role ??
+      '';
+    const perm =
+      user?.permission_level ??
+      user?.PermissionLevel ??
+      user?.role_permission_level ??
+      user?.role?.permission_level ??
+      user?.role?.PermissionLevel ??
+      null;
+    const role = String(roleName || '').toLowerCase();
+    if (user?.is_admin === true) return true;
+    if (role.includes('admin') || role.includes('super')) return true;
+    if (perm != null && Number(perm) >= 90) return true;
+    return false;
+  }, [user]);
+
   const [rows, setRows] = React.useState([]);
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState('');
@@ -125,6 +149,7 @@ export default function GasTypeMaster() {
         if (seen.has(k)) return;
         if (k.startsWith('_')) return;
         if (k === 'actions') return;
+        if (k === 'is_system_defined') return; // shown via Scope badge
         if (isIdLike(k)) return;
         const v = row[k];
         if (v && (Array.isArray(v) || typeof v === 'object')) return;
@@ -269,6 +294,7 @@ export default function GasTypeMaster() {
                 resetSeq={formResetSeq}
                 gasCategories={gasCategories}
                 unitOfMeasures={unitOfMeasures}
+                allowSystemDefined={isAdmin}
                 onClose={() => {
                   setIsFormOpen(false);
                   setSelected(null);
@@ -320,22 +346,23 @@ export default function GasTypeMaster() {
                       {visibleColumns.map((col) => {
                         if (col.id === 'actions') {
                           const isSystem = !!r.is_system_defined;
+                          const lock = isSystem && !isAdmin;
                           return (
                             <td key="actions">
                               <div className="action-buttons-cell">
                                 <button
-                                  className={`btn-icon btn-edit ${isSystem ? 'btn-disabled' : ''}`}
-                                  onClick={() => (isSystem ? null : handleEdit(r))}
-                                  title={isSystem ? 'System-defined gas type is read-only' : 'Edit'}
-                                  disabled={isSystem}
+                                  className={`btn-icon btn-edit ${lock ? 'btn-disabled' : ''}`}
+                                  onClick={() => (lock ? null : handleEdit(r))}
+                                  title={lock ? 'System-defined gas type is read-only' : 'Edit'}
+                                  disabled={lock}
                                 >
                                   ✏️
                                 </button>
                                 <button
-                                  className={`btn-icon btn-delete ${isSystem ? 'btn-disabled' : ''}`}
-                                  onClick={() => (isSystem ? null : handleDelete(r))}
-                                  title={isSystem ? 'System-defined gas type is read-only' : 'Delete'}
-                                  disabled={isSystem}
+                                  className={`btn-icon btn-delete ${lock ? 'btn-disabled' : ''}`}
+                                  onClick={() => (lock ? null : handleDelete(r))}
+                                  title={lock ? 'System-defined gas type is read-only' : 'Delete'}
+                                  disabled={lock}
                                 >
                                   🗑️
                                 </button>
