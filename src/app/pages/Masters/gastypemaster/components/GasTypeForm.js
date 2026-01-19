@@ -6,6 +6,12 @@ const DEFAULTS = {
   gas_name: '',
   gas_category_id: '',
   unit_of_measure_id: '',
+  // Required by API (full update SP)
+  gas_state: 'GAS',
+  is_flammable: false,
+  is_toxic: false,
+  is_oxidizer: false,
+  is_mixture: false,
   is_active: true
 };
 
@@ -26,7 +32,14 @@ export default function GasTypeForm({
         ...DEFAULTS,
         ...selectedGasType,
         gas_category_id: selectedGasType.gas_category_id ?? '',
-        unit_of_measure_id: selectedGasType.unit_of_measure_id ?? ''
+        unit_of_measure_id: selectedGasType.unit_of_measure_id ?? '',
+        // Preserve required fields if present on edit
+        gas_state: selectedGasType.gas_state ?? DEFAULTS.gas_state,
+        is_flammable: !!selectedGasType.is_flammable,
+        is_toxic: !!selectedGasType.is_toxic,
+        is_oxidizer: !!selectedGasType.is_oxidizer,
+        is_mixture: !!selectedGasType.is_mixture,
+        is_active: selectedGasType.is_active == null ? true : !!selectedGasType.is_active
       });
     } else {
       setFormData(DEFAULTS);
@@ -61,8 +74,13 @@ export default function GasTypeForm({
       gas_name: String(formData.gas_name || '').trim(),
       gas_category_id: Number(formData.gas_category_id),
       unit_of_measure_id: Number(formData.unit_of_measure_id),
-      // GasState is NOT NULL in DB; keep it implicit from existing record or default for create.
-      gas_state: String(selectedGasType?.gas_state || 'GAS'),
+      // API requires gas_state on every PUT (full update). Keep it implicit (hidden) unless you want it in UI.
+      gas_state: String(formData.gas_state || selectedGasType?.gas_state || DEFAULTS.gas_state),
+      // API requires these flags on every PUT (full update). Keep them implicit (hidden) unless you want them in UI.
+      is_flammable: !!formData.is_flammable,
+      is_toxic: !!formData.is_toxic,
+      is_oxidizer: !!formData.is_oxidizer,
+      is_mixture: !!formData.is_mixture,
       is_active: !!formData.is_active
     };
 
