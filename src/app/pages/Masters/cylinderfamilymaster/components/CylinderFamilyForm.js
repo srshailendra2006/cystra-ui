@@ -18,10 +18,21 @@ function toBool(v) {
   return !!v;
 }
 
+// IMPORTANT: API validates material as EXACT strings: "Seamless Steel" | "Aluminium"
 const MATERIAL_OPTIONS = [
-  { value: 'SEAMLESS_STEEL', label: 'Seamless Steel' },
-  { value: 'ALUMINIUM', label: 'Aluminium' }
+  { value: 'Seamless Steel', label: 'Seamless Steel' },
+  { value: 'Aluminium', label: 'Aluminium' }
 ];
+
+function normalizeMaterialValue(v) {
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  // Accept older/internal enum-like values and map to API-accepted strings.
+  const upper = s.toUpperCase();
+  if (upper === 'SEAMLESS_STEEL' || upper === 'SEAMLESS STEEL') return 'Seamless Steel';
+  if (upper === 'ALUMINIUM' || upper === 'ALUMINUM') return 'Aluminium';
+  return s;
+}
 
 const WORKING_PRESSURE_OPTIONS = [
   { value: 150, label: '150 bar' },
@@ -105,7 +116,7 @@ export default function CylinderFamilyForm({
         ...selectedFamily,
         cylinder_family_code: selectedFamily.cylinder_family_code ?? '',
         cylinder_family_name: selectedFamily.cylinder_family_name ?? '',
-        material: selectedFamily.material ?? '',
+        material: normalizeMaterialValue(selectedFamily.material),
         water_capacity_liters: selectedFamily.water_capacity_liters ?? '',
         working_pressure_bar: selectedFamily.working_pressure_bar ?? '',
         test_pressure_bar: selectedFamily.test_pressure_bar ?? '',
@@ -172,7 +183,7 @@ export default function CylinderFamilyForm({
     const payload = {
       cylinder_family_code: code,
       cylinder_family_name: name,
-      material: String(formData.material || '').trim() || null,
+      material: normalizeMaterialValue(formData.material) || null,
       water_capacity_liters: wc,
       working_pressure_bar: wp,
       test_pressure_bar: tp,
