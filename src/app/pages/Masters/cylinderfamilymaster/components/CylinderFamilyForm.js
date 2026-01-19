@@ -123,6 +123,7 @@ export default function CylinderFamilyForm({
 }) {
   const [formData, setFormData] = React.useState(DEFAULTS);
   const [error, setError] = React.useState('');
+  const [isFamilyDirty, setIsFamilyDirty] = React.useState(false);
 
   const [openSections, setOpenSections] = React.useState({
     basic: true,
@@ -134,6 +135,7 @@ export default function CylinderFamilyForm({
   const [mappings, setMappings] = React.useState([]);
   const [mappingError, setMappingError] = React.useState('');
   const [mappingLoading, setMappingLoading] = React.useState(false);
+  const [pendingMapChanges, setPendingMapChanges] = React.useState({});
   const [newMap, setNewMap] = React.useState({
     gas_type_id: '',
     is_allowed: true,
@@ -146,7 +148,9 @@ export default function CylinderFamilyForm({
     setOpenSections({ basic: true, technical: true, valve: false, mapping: false });
     setMappings([]);
     setMappingError('');
+    setPendingMapChanges({});
     setNewMap({ gas_type_id: '', is_allowed: true, remarks: '' });
+    setIsFamilyDirty(false);
   }, [resetSeq]);
 
   // Keep this AFTER resetSeq effect so the initial mount reset does not overwrite edit-prefill.
@@ -178,6 +182,7 @@ export default function CylinderFamilyForm({
       setFormData(DEFAULTS);
     }
     setError('');
+    setIsFamilyDirty(false);
   }, [selectedFamily]);
 
   const familyId = selectedFamily?.id;
@@ -191,7 +196,10 @@ export default function CylinderFamilyForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.working_pressure_bar]);
 
-  const setField = (k, v) => setFormData((s) => ({ ...s, [k]: v }));
+  const setField = (k, v) => {
+    setIsFamilyDirty(true);
+    setFormData((s) => ({ ...s, [k]: v }));
+  };
 
   const toggleSection = (key) => {
     setOpenSections((s) => ({ ...s, [key]: !s[key] }));
@@ -207,7 +215,10 @@ export default function CylinderFamilyForm({
       try {
         const { default: mapService } = await import('../../../../../core/services/gasTypeCylinderFamilyMapService');
         const res = await mapService.getMaps({ cylinder_family_id: familyId, active: 'all' });
-        if (!cancelled) setMappings(res.data || []);
+        if (!cancelled) {
+          setMappings(res.data || []);
+          setPendingMapChanges({});
+        }
       } catch (e) {
         if (!cancelled) setMappingError(e?.message || 'Failed to load mappings');
       } finally {
@@ -232,6 +243,34 @@ export default function CylinderFamilyForm({
     }
   };
 
+  const savePendingMappings = async () => {
+    if (!familyId) return;
+    const entries = Object.entries(pendingMapChanges || {});
+    if (entries.length === 0) return;
+    setMappingError('');
+    setMappingLoading(true);
+    try {
+      const { default: mapService } = await import('../../../../../core/services/gasTypeCylinderFamilyMapService');
+      for (const [gasTypeId, change] of entries) {
+        await mapService.upsertMap({
+          gas_type_id: Number(gasTypeId),
+          cylinder_family_id: Number(familyId),
+          is_allowed: change.is_allowed !== undefined ? !!change.is_allowed : true,
+          remarks: String(change.remarks || '').trim() || null,
+          is_active: change.is_active !== undefined ? !!change.is_active : true
+        });
+      }
+      const res = await mapService.getMaps({ cylinder_family_id: familyId, active: 'all' });
+      setMappings(res.data || []);
+      setPendingMapChanges({});
+    } catch (e) {
+      setMappingError(e?.message || 'Failed to save mapping changes');
+      throw e;
+    } finally {
+      setMappingLoading(false);
+    }
+  };
+
   const gasTypeLabelById = React.useMemo(() => {
     const m = new Map();
     (gasTypes || []).forEach((g) => m.set(String(g.value), g.label));
@@ -250,6 +289,17 @@ export default function CylinderFamilyForm({
   const handleSave = async (e) => {
     e.preventDefault();
     setError('');
+
+    // If user only edited mappings, save them and close without updating the family record.
+    if (familyId && Object.keys(pendingMapChanges || {}).length > 0 && !isFamilyDirty) {
+      try {
+        await savePendingMappings();
+        onClose?.();
+      } catch {
+        // mappingError is shown in the mapping section
+      }
+      return;
+    }
 
     const code = String(formData.cylinder_family_code || '').trim();
     const name = String(formData.cylinder_family_name || '').trim();
@@ -287,6 +337,15 @@ export default function CylinderFamilyForm({
       is_industrial_approved: toBool(formData.is_industrial_approved),
       is_active: toBool(formData.is_active)
     };
+
+    // If user edited both family + mappings, persist mappings before closing (the parent closes onSubmit).
+    if (familyId && Object.keys(pendingMapChanges || {}).length > 0) {
+      try {
+        await savePendingMappings();
+      } catch {
+        return;
+      }
+    }
 
     await onSubmit(payload);
   };
@@ -582,6 +641,19 @@ export default function CylinderFamilyForm({
                             initialActive={!!active}
                             initialRemarks={remarks || ''}
                             onSave={upsertMapping}
+                            onDirtyChange={(id, next) => {
+                              if (!id) return;
+                              const key = String(id);
+                              setPendingMapChanges((prev) => {
+                                const base = { ...(prev || {}) };
+                                if (!next) {
+                                  delete base[key];
+                                  return base;
+                                }
+                                base[key] = { ...(base[key] || {}), ...next };
+                                return base;
+                              });
+                            }}
                             disabled={mappingLoading}
                           />
                         );
@@ -615,6 +687,7 @@ function CylinderFamilyMapRow({
   initialActive,
   initialRemarks,
   onSave,
+  onDirtyChange,
   disabled
 }) {
   const [isAllowed, setIsAllowed] = React.useState(initialAllowed);
@@ -627,6 +700,17 @@ function CylinderFamilyMapRow({
     setIsActive(initialActive);
     setRemarks(initialRemarks);
   }, [initialAllowed, initialActive, initialRemarks]);
+
+  React.useEffect(() => {
+    if (!gasTypeId) return;
+    const dirty =
+      !!(isAllowed !== initialAllowed || isActive !== initialActive || String(remarks || '') !== String(initialRemarks || ''));
+    if (!dirty) {
+      onDirtyChange?.(gasTypeId, null);
+      return;
+    }
+    onDirtyChange?.(gasTypeId, { is_allowed: isAllowed, is_active: isActive, remarks });
+  }, [gasTypeId, isAllowed, isActive, remarks, initialAllowed, initialActive, initialRemarks, onDirtyChange]);
 
   const handleSave = async () => {
     if (!gasTypeId || !familyId) return;
