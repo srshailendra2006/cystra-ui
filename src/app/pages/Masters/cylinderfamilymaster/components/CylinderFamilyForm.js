@@ -118,7 +118,8 @@ export default function CylinderFamilyForm({
   onSubmit,
   onClose,
   resetSeq = 0,
-  valveTypes = []
+  valveTypes = [],
+  gasTypes = []
 }) {
   const [formData, setFormData] = React.useState(DEFAULTS);
   const [error, setError] = React.useState('');
@@ -130,6 +131,25 @@ export default function CylinderFamilyForm({
     mapping: false
   });
 
+  const [mappings, setMappings] = React.useState([]);
+  const [mappingError, setMappingError] = React.useState('');
+  const [mappingLoading, setMappingLoading] = React.useState(false);
+  const [newMap, setNewMap] = React.useState({
+    gas_type_id: '',
+    is_allowed: true,
+    remarks: ''
+  });
+
+  React.useEffect(() => {
+    setFormData(DEFAULTS);
+    setError('');
+    setOpenSections({ basic: true, technical: true, valve: false, mapping: false });
+    setMappings([]);
+    setMappingError('');
+    setNewMap({ gas_type_id: '', is_allowed: true, remarks: '' });
+  }, [resetSeq]);
+
+  // Keep this AFTER resetSeq effect so the initial mount reset does not overwrite edit-prefill.
   React.useEffect(() => {
     if (selectedFamily) {
       setFormData({
@@ -160,11 +180,7 @@ export default function CylinderFamilyForm({
     setError('');
   }, [selectedFamily]);
 
-  React.useEffect(() => {
-    setFormData(DEFAULTS);
-    setError('');
-    setOpenSections({ basic: true, technical: true, valve: false, mapping: false });
-  }, [resetSeq]);
+  const familyId = selectedFamily?.id;
 
   // Auto-calc TestPressure = 1.5 × WorkingPressure (when working pressure is valid)
   React.useEffect(() => {
@@ -180,6 +196,56 @@ export default function CylinderFamilyForm({
   const toggleSection = (key) => {
     setOpenSections((s) => ({ ...s, [key]: !s[key] }));
   };
+
+  // Gas compatibility mappings - only for existing families
+  React.useEffect(() => {
+    if (!familyId) return;
+    let cancelled = false;
+    setMappingLoading(true);
+    setMappingError('');
+    (async () => {
+      try {
+        const { default: mapService } = await import('../../../../../core/services/gasTypeCylinderFamilyMapService');
+        const res = await mapService.getMaps({ cylinder_family_id: familyId, active: 'all' });
+        if (!cancelled) setMappings(res.data || []);
+      } catch (e) {
+        if (!cancelled) setMappingError(e?.message || 'Failed to load mappings');
+      } finally {
+        if (!cancelled) setMappingLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [familyId]);
+
+  const upsertMapping = async (payload) => {
+    setMappingError('');
+    try {
+      const { default: mapService } = await import('../../../../../core/services/gasTypeCylinderFamilyMapService');
+      await mapService.upsertMap(payload);
+      const res = await mapService.getMaps({ cylinder_family_id: familyId, active: 'all' });
+      setMappings(res.data || []);
+    } catch (e) {
+      setMappingError(e?.message || 'Failed to save mapping');
+      throw e;
+    }
+  };
+
+  const gasTypeLabelById = React.useMemo(() => {
+    const m = new Map();
+    (gasTypes || []).forEach((g) => m.set(String(g.value), g.label));
+    return m;
+  }, [gasTypes]);
+
+  const usedGasTypeIds = React.useMemo(() => {
+    const s = new Set();
+    (mappings || []).forEach((x) => {
+      const gid = x.gas_type_id ?? x.GasTypeID ?? x.gasTypeId ?? x.gasTypeID ?? x.gas_type?.id ?? x.gas_type?.GasTypeID;
+      if (gid != null) s.add(String(gid));
+    });
+    return s;
+  }, [mappings]);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -417,10 +483,115 @@ export default function CylinderFamilyForm({
 
       <Section title="4️⃣ Gas Compatibility Mapping" isOpen={openSections.mapping} onToggle={() => toggleSection('mapping')}>
         <div className="cff-mapping">
-          <div className="cff-hint">
-            This section is reserved for mapping compatible gases/mixtures to this cylinder family. (API wiring can be added
-            once endpoints are ready.)
-          </div>
+          {!familyId ? (
+            <div className="cff-hint">Save the Cylinder Family first, then you can map Gas Types here.</div>
+          ) : (
+            <>
+              {mappingError ? <div className="cff-error">{mappingError}</div> : null}
+
+              <div className="cff-map-add">
+                <div className="cff-field">
+                  <label>Gas Type</label>
+                  <select
+                    value={newMap.gas_type_id}
+                    onChange={(e) => setNewMap((s) => ({ ...s, gas_type_id: e.target.value }))}
+                  >
+                    <option value="">Select Gas Type</option>
+                    {(gasTypes || [])
+                      .filter((g) => !usedGasTypeIds.has(String(g.value)))
+                      .map((g) => (
+                        <option key={String(g.value)} value={String(g.value)}>
+                          {g.label}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="cff-field">
+                  <label>Remarks</label>
+                  <input
+                    value={newMap.remarks}
+                    onChange={(e) => setNewMap((s) => ({ ...s, remarks: e.target.value }))}
+                    placeholder="optional"
+                  />
+                </div>
+
+                <div className="cff-checks">
+                  <label className="cff-check">
+                    <input
+                      type="checkbox"
+                      checked={!!newMap.is_allowed}
+                      onChange={(e) => setNewMap((s) => ({ ...s, is_allowed: e.target.checked }))}
+                    />
+                    Allowed
+                  </label>
+                </div>
+
+                <div className="cff-actions cff-actions-inline">
+                  <button
+                    type="button"
+                    className="cff-btn primary"
+                    disabled={!newMap.gas_type_id || mappingLoading}
+                    onClick={async () => {
+                      await upsertMapping({
+                        gas_type_id: Number(newMap.gas_type_id),
+                        cylinder_family_id: Number(familyId),
+                        is_allowed: !!newMap.is_allowed,
+                        remarks: String(newMap.remarks || '').trim() || null,
+                        is_active: true
+                      });
+                      setNewMap({ gas_type_id: '', is_allowed: true, remarks: '' });
+                    }}
+                  >
+                    Add / Update
+                  </button>
+                </div>
+              </div>
+
+              <div className="cff-map-list">
+                {mappingLoading ? (
+                  <div className="cff-hint">Loading mappings…</div>
+                ) : mappings.length === 0 ? (
+                  <div className="cff-hint">No mappings yet.</div>
+                ) : (
+                  <table className="cff-map-table">
+                    <thead>
+                      <tr>
+                        <th>Gas Type</th>
+                        <th>Allowed</th>
+                        <th>Active</th>
+                        <th>Remarks</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {mappings.map((m, idx) => {
+                        const gasTypeId =
+                          m.gas_type_id ?? m.GasTypeID ?? m.gasTypeId ?? m.gasTypeID ?? m.gas_type?.id ?? null;
+                        const allowed = m.is_allowed ?? m.IsAllowed ?? m.isAllowed ?? true;
+                        const active = m.is_active ?? m.IsActive ?? m.isActive ?? true;
+                        const remarks = m.remarks ?? m.Remarks ?? '';
+
+                        return (
+                          <CylinderFamilyMapRow
+                            key={m.gas_type_cylinder_family_map_id ?? m.id ?? `${gasTypeId}-${idx}`}
+                            familyId={familyId}
+                            gasTypeId={gasTypeId}
+                            gasTypeLabel={gasTypeLabelById.get(String(gasTypeId)) || m.gas_type_name || m.GasName || String(gasTypeId)}
+                            initialAllowed={!!allowed}
+                            initialActive={!!active}
+                            initialRemarks={remarks || ''}
+                            onSave={upsertMapping}
+                            disabled={mappingLoading}
+                          />
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </Section>
 
@@ -436,3 +607,60 @@ export default function CylinderFamilyForm({
   );
 }
 
+function CylinderFamilyMapRow({
+  familyId,
+  gasTypeId,
+  gasTypeLabel,
+  initialAllowed,
+  initialActive,
+  initialRemarks,
+  onSave,
+  disabled
+}) {
+  const [isAllowed, setIsAllowed] = React.useState(initialAllowed);
+  const [isActive, setIsActive] = React.useState(initialActive);
+  const [remarks, setRemarks] = React.useState(initialRemarks);
+  const [saving, setSaving] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsAllowed(initialAllowed);
+    setIsActive(initialActive);
+    setRemarks(initialRemarks);
+  }, [initialAllowed, initialActive, initialRemarks]);
+
+  const handleSave = async () => {
+    if (!gasTypeId || !familyId) return;
+    setSaving(true);
+    try {
+      await onSave({
+        gas_type_id: Number(gasTypeId),
+        cylinder_family_id: Number(familyId),
+        is_allowed: !!isAllowed,
+        remarks: String(remarks || '').trim() || null,
+        is_active: !!isActive
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <tr>
+      <td>{gasTypeLabel}</td>
+      <td>
+        <input type="checkbox" checked={!!isAllowed} disabled={disabled || saving} onChange={(e) => setIsAllowed(e.target.checked)} />
+      </td>
+      <td>
+        <input type="checkbox" checked={!!isActive} disabled={disabled || saving} onChange={(e) => setIsActive(e.target.checked)} />
+      </td>
+      <td>
+        <input value={remarks} disabled={disabled || saving} onChange={(e) => setRemarks(e.target.value)} placeholder="optional" />
+      </td>
+      <td>
+        <button type="button" className="cff-btn" disabled={disabled || saving} onClick={handleSave}>
+          {saving ? 'Saving…' : 'Save'}
+        </button>
+      </td>
+    </tr>
+  );
+}
