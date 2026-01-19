@@ -1,0 +1,404 @@
+import React from 'react';
+import './CylinderFamilyForm.css';
+
+function clamp01(n) {
+  const x = Number(n);
+  if (Number.isNaN(x)) return 0;
+  return Math.max(0, Math.min(1, x));
+}
+
+function numOrNull(v) {
+  const s = String(v ?? '').trim();
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function toBool(v) {
+  return !!v;
+}
+
+const MATERIAL_OPTIONS = [
+  { value: 'SEAMLESS_STEEL', label: 'Seamless Steel' },
+  { value: 'ALUMINIUM', label: 'Aluminium' }
+];
+
+const WORKING_PRESSURE_OPTIONS = [
+  { value: 150, label: '150 bar' },
+  { value: 200, label: '200 bar' },
+  { value: 300, label: '300 bar' }
+];
+
+const DESIGN_STANDARD_OPTIONS = [
+  { value: 'IS_7285', label: 'IS 7285' },
+  { value: 'ISO_9809', label: 'ISO 9809' }
+];
+
+const TEST_INTERVAL_OPTIONS = [
+  { value: 2, label: '2 years' },
+  { value: 5, label: '5 years' }
+];
+
+const CYLINDER_SHAPE_OPTIONS = [
+  { value: 'TALL', label: 'Tall' },
+  { value: 'SHORT', label: 'Short' },
+  { value: 'JUMBO', label: 'Jumbo' }
+];
+
+const NECK_THREAD_OPTIONS = [
+  { value: '17E', label: '17E' },
+  { value: '25E', label: '25E' }
+];
+
+const DEFAULTS = {
+  cylinder_family_code: '',
+  cylinder_family_name: '',
+  material: '',
+  water_capacity_liters: '',
+  working_pressure_bar: '',
+  test_pressure_bar: '',
+  design_standard: '',
+  test_interval_years: '',
+  cylinder_shape: '',
+  tare_weight_kg: '',
+  max_fill_ratio: 0.8, // 0..1
+  valve_type_id: '',
+  neck_thread: '',
+  is_medical_approved: false,
+  is_industrial_approved: true,
+  is_active: true
+};
+
+function Section({ title, isOpen, onToggle, children }) {
+  return (
+    <div className="cff-section">
+      <button type="button" className="cff-section-header" onClick={onToggle}>
+        <span className="cff-section-title">{title}</span>
+        <span className={`cff-section-arrow ${isOpen ? 'open' : ''}`}>▾</span>
+      </button>
+      {isOpen ? <div className="cff-section-body">{children}</div> : null}
+    </div>
+  );
+}
+
+export default function CylinderFamilyForm({
+  selectedFamily,
+  onSubmit,
+  onClose,
+  resetSeq = 0,
+  valveTypes = []
+}) {
+  const [formData, setFormData] = React.useState(DEFAULTS);
+  const [error, setError] = React.useState('');
+
+  const [openSections, setOpenSections] = React.useState({
+    basic: true,
+    technical: true,
+    valve: false,
+    mapping: false
+  });
+
+  React.useEffect(() => {
+    if (selectedFamily) {
+      setFormData({
+        ...DEFAULTS,
+        ...selectedFamily,
+        cylinder_family_code: selectedFamily.cylinder_family_code ?? '',
+        cylinder_family_name: selectedFamily.cylinder_family_name ?? '',
+        material: selectedFamily.material ?? '',
+        water_capacity_liters: selectedFamily.water_capacity_liters ?? '',
+        working_pressure_bar: selectedFamily.working_pressure_bar ?? '',
+        test_pressure_bar: selectedFamily.test_pressure_bar ?? '',
+        design_standard: selectedFamily.design_standard ?? '',
+        test_interval_years: selectedFamily.test_interval_years ?? '',
+        cylinder_shape: selectedFamily.cylinder_shape ?? '',
+        tare_weight_kg: selectedFamily.tare_weight_kg ?? '',
+        max_fill_ratio:
+          selectedFamily.max_fill_ratio == null ? DEFAULTS.max_fill_ratio : Number(selectedFamily.max_fill_ratio),
+        valve_type_id: selectedFamily.valve_type_id ?? '',
+        neck_thread: selectedFamily.neck_thread ?? '',
+        is_medical_approved: !!selectedFamily.is_medical_approved,
+        is_industrial_approved:
+          selectedFamily.is_industrial_approved == null ? true : !!selectedFamily.is_industrial_approved,
+        is_active: selectedFamily.is_active == null ? true : !!selectedFamily.is_active
+      });
+    } else {
+      setFormData(DEFAULTS);
+    }
+    setError('');
+  }, [selectedFamily]);
+
+  React.useEffect(() => {
+    setFormData(DEFAULTS);
+    setError('');
+    setOpenSections({ basic: true, technical: true, valve: false, mapping: false });
+  }, [resetSeq]);
+
+  // Auto-calc TestPressure = 1.5 × WorkingPressure (when working pressure is valid)
+  React.useEffect(() => {
+    const wp = numOrNull(formData.working_pressure_bar);
+    if (wp == null) return;
+    const calc = Math.round(wp * 1.5 * 100) / 100;
+    setFormData((s) => ({ ...s, test_pressure_bar: calc }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.working_pressure_bar]);
+
+  const setField = (k, v) => setFormData((s) => ({ ...s, [k]: v }));
+
+  const toggleSection = (key) => {
+    setOpenSections((s) => ({ ...s, [key]: !s[key] }));
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setError('');
+
+    const code = String(formData.cylinder_family_code || '').trim();
+    const name = String(formData.cylinder_family_name || '').trim();
+    if (!code || !name) {
+      setError('Cylinder Family Code and Cylinder Family Name are required.');
+      return;
+    }
+
+    const wp = numOrNull(formData.working_pressure_bar);
+    const tp = numOrNull(formData.test_pressure_bar);
+    const wc = numOrNull(formData.water_capacity_liters);
+
+    if (wc != null && wc <= 0) {
+      setError('Water Capacity (Liters) must be greater than 0.');
+      return;
+    }
+
+    const payload = {
+      cylinder_family_code: code,
+      cylinder_family_name: name,
+      material: String(formData.material || '').trim() || null,
+      water_capacity_liters: wc,
+      working_pressure_bar: wp,
+      test_pressure_bar: tp,
+      design_standard: String(formData.design_standard || '').trim() || null,
+      test_interval_years: numOrNull(formData.test_interval_years),
+      cylinder_shape: String(formData.cylinder_shape || '').trim() || null,
+      tare_weight_kg: numOrNull(formData.tare_weight_kg),
+      max_fill_ratio: clamp01(formData.max_fill_ratio),
+      valve_type_id: String(formData.valve_type_id || '').trim() ? Number(formData.valve_type_id) : null,
+      neck_thread: String(formData.neck_thread || '').trim() || null,
+      is_medical_approved: toBool(formData.is_medical_approved),
+      is_industrial_approved: toBool(formData.is_industrial_approved),
+      is_active: toBool(formData.is_active)
+    };
+
+    await onSubmit(payload);
+  };
+
+  return (
+    <form className="cff-form" onSubmit={handleSave}>
+      <div className="form-header">
+        <h3>{selectedFamily?.id ? 'Edit Cylinder Family' : 'Add Cylinder Family'}</h3>
+        <button type="button" className="form-header-close-btn" onClick={onClose} title="Close">
+          ✕
+        </button>
+      </div>
+
+      {error ? <div className="cff-error">{error}</div> : null}
+
+      <Section title="1️⃣ Basic Information" isOpen={openSections.basic} onToggle={() => toggleSection('basic')}>
+        <div className="cff-grid">
+          <div className="cff-field">
+            <label>Cylinder Family Code *</label>
+            <input
+              value={formData.cylinder_family_code}
+              onChange={(e) => setField('cylinder_family_code', e.target.value)}
+              placeholder="e.g. CF-001"
+            />
+          </div>
+          <div className="cff-field">
+            <label>Cylinder Family Name *</label>
+            <input
+              value={formData.cylinder_family_name}
+              onChange={(e) => setField('cylinder_family_name', e.target.value)}
+              placeholder="e.g. 10L Seamless Steel"
+            />
+          </div>
+          <div className="cff-field">
+            <label>Material</label>
+            <select value={formData.material} onChange={(e) => setField('material', e.target.value)}>
+              <option value="">Select Material</option>
+              {MATERIAL_OPTIONS.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        title="2️⃣ Technical Specifications"
+        isOpen={openSections.technical}
+        onToggle={() => toggleSection('technical')}
+      >
+        <div className="cff-grid">
+          <div className="cff-field">
+            <label>Water Capacity (Liters)</label>
+            <input
+              type="number"
+              step="0.01"
+              value={formData.water_capacity_liters}
+              onChange={(e) => setField('water_capacity_liters', e.target.value)}
+              placeholder="e.g. 10"
+            />
+          </div>
+          <div className="cff-field">
+            <label>Working Pressure (bar)</label>
+            <select value={formData.working_pressure_bar} onChange={(e) => setField('working_pressure_bar', e.target.value)}>
+              <option value="">Select Working Pressure</option>
+              {WORKING_PRESSURE_OPTIONS.map((p) => (
+                <option key={p.value} value={String(p.value)}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="cff-field">
+            <label>Test Pressure (bar)</label>
+            <input type="number" step="0.01" value={formData.test_pressure_bar} readOnly />
+            <div className="cff-hint">Auto-calculated as 1.5 × working pressure</div>
+          </div>
+          <div className="cff-field">
+            <label>Design Standard</label>
+            <select value={formData.design_standard} onChange={(e) => setField('design_standard', e.target.value)}>
+              <option value="">Select Standard</option>
+              {DESIGN_STANDARD_OPTIONS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="cff-field">
+            <label>Test Interval</label>
+            <select value={formData.test_interval_years} onChange={(e) => setField('test_interval_years', e.target.value)}>
+              <option value="">Select Interval</option>
+              {TEST_INTERVAL_OPTIONS.map((t) => (
+                <option key={t.value} value={String(t.value)}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="cff-field">
+            <label>Cylinder Shape</label>
+            <select value={formData.cylinder_shape} onChange={(e) => setField('cylinder_shape', e.target.value)}>
+              <option value="">Select Shape</option>
+              {CYLINDER_SHAPE_OPTIONS.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="cff-field">
+            <label>Tare Weight (kg)</label>
+            <input
+              type="number"
+              step="0.01"
+              value={formData.tare_weight_kg}
+              onChange={(e) => setField('tare_weight_kg', e.target.value)}
+              placeholder="optional"
+            />
+          </div>
+          <div className="cff-field">
+            <label>Max Fill Ratio</label>
+            <div className="cff-fillratio">
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={clamp01(formData.max_fill_ratio)}
+                onChange={(e) => setField('max_fill_ratio', e.target.value)}
+              />
+              <span className="cff-pill">{Math.round(clamp01(formData.max_fill_ratio) * 100)}%</span>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="3️⃣ Valve & Safety" isOpen={openSections.valve} onToggle={() => toggleSection('valve')}>
+        <div className="cff-grid">
+          <div className="cff-field">
+            <label>Valve Type</label>
+            <select value={formData.valve_type_id} onChange={(e) => setField('valve_type_id', e.target.value)}>
+              <option value="">Select Valve Type</option>
+              {(valveTypes || []).map((v) => (
+                <option key={String(v.value)} value={String(v.value)}>
+                  {v.label}
+                </option>
+              ))}
+            </select>
+            {!valveTypes?.length ? <div className="cff-hint">Valve Type master API not configured yet.</div> : null}
+          </div>
+          <div className="cff-field">
+            <label>Neck Thread</label>
+            <select value={formData.neck_thread} onChange={(e) => setField('neck_thread', e.target.value)}>
+              <option value="">Select Neck Thread</option>
+              {NECK_THREAD_OPTIONS.map((n) => (
+                <option key={n.value} value={n.value}>
+                  {n.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="cff-checks">
+            <label className="cff-check">
+              <input
+                type="checkbox"
+                checked={!!formData.is_medical_approved}
+                onChange={(e) => setField('is_medical_approved', e.target.checked)}
+              />
+              Medical Approved
+            </label>
+            <label className="cff-check">
+              <input
+                type="checkbox"
+                checked={!!formData.is_industrial_approved}
+                onChange={(e) => setField('is_industrial_approved', e.target.checked)}
+              />
+              Industrial Approved
+            </label>
+            <label className="cff-check">
+              <input type="checkbox" checked={!!formData.is_active} onChange={(e) => setField('is_active', e.target.checked)} />
+              Active
+            </label>
+          </div>
+          {formData.is_medical_approved ? (
+            <div className="cff-warning">
+              Medical Approved is ON. Ensure compliance documents are attached for this family.
+            </div>
+          ) : null}
+        </div>
+      </Section>
+
+      <Section title="4️⃣ Gas Compatibility Mapping" isOpen={openSections.mapping} onToggle={() => toggleSection('mapping')}>
+        <div className="cff-mapping">
+          <div className="cff-hint">
+            This section is reserved for mapping compatible gases/mixtures to this cylinder family. (API wiring can be added
+            once endpoints are ready.)
+          </div>
+        </div>
+      </Section>
+
+      <div className="cff-actions">
+        <button type="submit" className="cff-btn primary">
+          Save
+        </button>
+        <button type="button" className="cff-btn" onClick={onClose}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+

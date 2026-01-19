@@ -6,4 +6,5 @@ export { default as cylinderService } from './cylinderService';
 export { default as gasTypeService } from './gasTypeService';
 export { default as gasCategoryService } from './gasCategoryService';
 export { default as unitOfMeasureService } from './unitOfMeasureService';
+export { default as cylinderFamilyService } from './cylinderFamilyService';
 
