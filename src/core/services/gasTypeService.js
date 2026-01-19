@@ -32,6 +32,44 @@ function normalizeGasType(x) {
 
 class GasTypeService {
   /**
+   * Get Gas Types as dropdown items
+   * GET /api/v1/gas-types?active=1&search=...&dropdown=true
+   * Response: { label, value } (optionally includes extra keys)
+   */
+  async getGasTypesDropdown(params = {}) {
+    try {
+      const response = await api.get('/api/v1/gas-types', {
+        params: { dropdown: true, active: 1, ...params }
+      });
+
+      const payload = response.data;
+      const ok =
+        payload?.status === 'success' ||
+        payload?.success === true ||
+        Array.isArray(payload) ||
+        Array.isArray(payload?.data);
+
+      if (!ok) throw new Error(payload?.message || 'Failed to fetch gas types');
+
+      const raw = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
+      const items = raw
+        .map((x) => ({
+          value: x.value ?? x.id ?? x.GasTypeID ?? x.gasTypeID ?? x.gas_type_id,
+          label: x.label ?? x.gas_name ?? x.GasName ?? x.name ?? String(x.value ?? x.id ?? '')
+        }))
+        .filter((x) => x.value != null && x.label);
+
+      return { success: true, data: items };
+    } catch (error) {
+      console.error('Get gas types dropdown error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to fetch gas types'
+      };
+    }
+  }
+
+  /**
    * GET /api/v1/gas-types?active=1&search=...
    */
   async getGasTypes(params = {}) {

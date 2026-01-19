@@ -1,6 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../../../../core/context/AuthContext';
 import cylinderFamilyService from '../../../../../core/services/cylinderFamilyService';
+import gasTypeService from '../../../../../core/services/gasTypeService';
 import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
 import CollapsibleFormPanel from '../../../../../shared/components/CollapsibleFormPanel/CollapsibleFormPanel';
 import CylinderFamilyForm from './CylinderFamilyForm';
@@ -80,6 +81,7 @@ export default function CylinderFamilyMaster() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState('');
   const [searchTerm, setSearchTerm] = React.useState('');
+  const [gasTypes, setGasTypes] = React.useState([]);
 
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [selected, setSelected] = React.useState(null);
@@ -115,6 +117,22 @@ export default function CylinderFamilyMaster() {
   React.useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  // Gas Types dropdown for mapping section
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await gasTypeService.getGasTypesDropdown({ active: 1 });
+        if (!cancelled) setGasTypes(res.data || []);
+      } catch (e) {
+        console.warn('Failed to load gas types dropdown:', e);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const toHeader = React.useCallback((key) => {
     return String(key || '')
@@ -268,6 +286,7 @@ export default function CylinderFamilyMaster() {
                 selectedFamily={selected}
                 onSubmit={handleSave}
                 resetSeq={formResetSeq}
+                gasTypes={gasTypes}
                 onClose={() => {
                   setIsFormOpen(false);
                   setSelected(null);
