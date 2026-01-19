@@ -17,6 +17,7 @@ export default function GasTypeMaster() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState('');
   const [searchTerm, setSearchTerm] = React.useState('');
+  const [scopeFilter, setScopeFilter] = React.useState('all'); // all | system | company
 
   const [gasCategories, setGasCategories] = React.useState([]);
   const [unitOfMeasures, setUnitOfMeasures] = React.useState([]);
@@ -59,6 +60,13 @@ export default function GasTypeMaster() {
     fetchList();
   }, [fetchList]);
 
+  const filteredRows = React.useMemo(() => {
+    const list = rows || [];
+    if (scopeFilter === 'system') return list.filter((r) => !!r.is_system_defined);
+    if (scopeFilter === 'company') return list.filter((r) => !r.is_system_defined);
+    return list;
+  }, [rows, scopeFilter]);
+
   React.useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -94,6 +102,12 @@ export default function GasTypeMaster() {
     const base = [
       { id: 'gas_code', header: 'Gas Code', accessor: (r) => r.gas_code || '-', mandatory: true, defaultVisible: true },
       { id: 'gas_name', header: 'Gas Name', accessor: (r) => r.gas_name || '-', defaultVisible: true },
+      {
+        id: 'scope',
+        header: 'Scope',
+        accessor: (r) => (r.is_system_defined ? 'System' : 'Company'),
+        defaultVisible: true
+      },
       { id: 'gas_state', header: 'Gas State', accessor: (r) => r.gas_state || '-', defaultVisible: true },
       {
         id: 'is_active',
@@ -218,6 +232,29 @@ export default function GasTypeMaster() {
           />
           <span className="gtm-search-icon">🔍</span>
         </div>
+        <div className="gtm-scope-filters">
+          <button
+            type="button"
+            className={`gtm-chip ${scopeFilter === 'all' ? 'active' : ''}`}
+            onClick={() => setScopeFilter('all')}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            className={`gtm-chip ${scopeFilter === 'system' ? 'active' : ''}`}
+            onClick={() => setScopeFilter('system')}
+          >
+            System
+          </button>
+          <button
+            type="button"
+            className={`gtm-chip ${scopeFilter === 'company' ? 'active' : ''}`}
+            onClick={() => setScopeFilter('company')}
+          >
+            Company
+          </button>
+        </div>
       </div>
 
       {error ? <div className="gtm-error">{error}</div> : null}
@@ -245,7 +282,7 @@ export default function GasTypeMaster() {
         <div className="gtm-list-section">
           <div className="list-header">
             <div className="list-header-actions">
-              <span className="count-badge">{rows.length} Gas Types</span>
+              <span className="count-badge">{filteredRows.length} Gas Types</span>
               <button type="button" className="header-action-btn primary" onClick={handleAdd}>
                 + Add Gas Type
               </button>
@@ -255,7 +292,7 @@ export default function GasTypeMaster() {
                 companyId={companyId}
                 branchId={branchId}
                 columns={columns}
-                rows={rows}
+                rows={filteredRows}
                 visibleColumnIds={visibleColumnIds}
                 onVisibleColumnIdsChange={setVisibleColumnIds}
                 exportConfig={{ fileName: 'gas-types', scope: 'visible' }}
@@ -265,7 +302,7 @@ export default function GasTypeMaster() {
 
           {isLoading ? (
             <div className="gtm-loading">Loading gas types...</div>
-          ) : rows.length === 0 ? (
+          ) : filteredRows.length === 0 ? (
             <div className="gtm-empty">No gas types found.</div>
           ) : (
             <div className="gtm-table-wrapper">
@@ -278,23 +315,44 @@ export default function GasTypeMaster() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => (
+                  {filteredRows.map((r) => (
                     <tr key={r.id}>
                       {visibleColumns.map((col) => {
                         if (col.id === 'actions') {
+                          const isSystem = !!r.is_system_defined;
                           return (
                             <td key="actions">
                               <div className="action-buttons-cell">
-                                <button className="btn-icon btn-edit" onClick={() => handleEdit(r)} title="Edit">
+                                <button
+                                  className={`btn-icon btn-edit ${isSystem ? 'btn-disabled' : ''}`}
+                                  onClick={() => (isSystem ? null : handleEdit(r))}
+                                  title={isSystem ? 'System-defined gas type is read-only' : 'Edit'}
+                                  disabled={isSystem}
+                                >
                                   ✏️
                                 </button>
-                                <button className="btn-icon btn-delete" onClick={() => handleDelete(r)} title="Delete">
+                                <button
+                                  className={`btn-icon btn-delete ${isSystem ? 'btn-disabled' : ''}`}
+                                  onClick={() => (isSystem ? null : handleDelete(r))}
+                                  title={isSystem ? 'System-defined gas type is read-only' : 'Delete'}
+                                  disabled={isSystem}
+                                >
                                   🗑️
                                 </button>
                               </div>
                             </td>
                           );
                         }
+                        if (col.id === 'scope') {
+                          return (
+                            <td key={col.id}>
+                              <span className={`gtm-scope-badge ${r.is_system_defined ? 'system' : 'company'}`}>
+                                {r.is_system_defined ? 'System' : 'Company'}
+                              </span>
+                            </td>
+                          );
+                        }
+
                         const v = typeof col.accessor === 'function' ? col.accessor(r) : r[col.id];
                         return <td key={col.id}>{v}</td>;
                       })}
