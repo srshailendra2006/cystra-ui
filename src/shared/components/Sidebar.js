@@ -59,12 +59,12 @@ const Sidebar = ({ isOpen }) => {
           id: 'gasProduct',
           title: 'Gas and Product',
           icon: '🧪',
-          path: '/masters/gas-products',
+          // path: '/masters/gas-products', // ✅ remove/comment this to prevent opening the right panel
           submenu: [
             { title: 'Gas Type', path: '/masters/gas-types', icon: '🏷️' },
-            { title: 'Gas Category', path: '/masters/gas-categories', icon: '🗂️' },
-            { title: 'Gas Grade', path: '/masters/gas-grades', icon: '⭐' },
-            { title: 'Gas State', path: '/masters/gas-states', icon: '🌡️' },
+            // { title: 'Gas Category', path: '/masters/gas-categories', icon: '🗂️' },
+            // { title: 'Gas Grade', path: '/masters/gas-grades', icon: '⭐' },
+            // { title: 'Gas State', path: '/masters/gas-states', icon: '🌡️' },
             { title: 'Gas Cost', path: '/masters/gas-costs', icon: '💰' }
           ]
         },
