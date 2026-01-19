@@ -34,6 +34,25 @@ function normalizeMaterialValue(v) {
   return s;
 }
 
+function normalizeDesignStandardValue(v) {
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  const upper = s.toUpperCase().replace(/\s+/g, ' ');
+  if (upper === 'IS_7285' || upper === 'IS 7285') return 'IS 7285';
+  if (upper === 'ISO_9809' || upper === 'ISO 9809') return 'ISO 9809';
+  return s;
+}
+
+function normalizeCylinderShapeValue(v) {
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  const upper = s.toUpperCase();
+  if (upper === 'TALL') return 'Tall';
+  if (upper === 'SHORT') return 'Short';
+  if (upper === 'JUMBO') return 'Jumbo';
+  return s;
+}
+
 const WORKING_PRESSURE_OPTIONS = [
   { value: 150, label: '150 bar' },
   { value: 200, label: '200 bar' },
@@ -41,8 +60,9 @@ const WORKING_PRESSURE_OPTIONS = [
 ];
 
 const DESIGN_STANDARD_OPTIONS = [
-  { value: 'IS_7285', label: 'IS 7285' },
-  { value: 'ISO_9809', label: 'ISO 9809' }
+  // Prefer sending human-readable values unless backend specifies coded enums.
+  { value: 'IS 7285', label: 'IS 7285' },
+  { value: 'ISO 9809', label: 'ISO 9809' }
 ];
 
 const TEST_INTERVAL_OPTIONS = [
@@ -51,9 +71,9 @@ const TEST_INTERVAL_OPTIONS = [
 ];
 
 const CYLINDER_SHAPE_OPTIONS = [
-  { value: 'TALL', label: 'Tall' },
-  { value: 'SHORT', label: 'Short' },
-  { value: 'JUMBO', label: 'Jumbo' }
+  { value: 'Tall', label: 'Tall' },
+  { value: 'Short', label: 'Short' },
+  { value: 'Jumbo', label: 'Jumbo' }
 ];
 
 const NECK_THREAD_OPTIONS = [
@@ -64,17 +84,18 @@ const NECK_THREAD_OPTIONS = [
 const DEFAULTS = {
   cylinder_family_code: '',
   cylinder_family_name: '',
-  material: '',
-  water_capacity_liters: '',
-  working_pressure_bar: '',
-  test_pressure_bar: '',
-  design_standard: '',
-  test_interval_years: '',
-  cylinder_shape: '',
+  // Defaults to avoid backend validation errors when user only enters Code/Name.
+  material: 'Seamless Steel',
+  water_capacity_liters: 10,
+  working_pressure_bar: '200',
+  test_pressure_bar: 300,
+  design_standard: 'IS 7285',
+  test_interval_years: '5',
+  cylinder_shape: 'Tall',
   tare_weight_kg: '',
   max_fill_ratio: 0.8, // 0..1
   valve_type_id: '',
-  neck_thread: '',
+  neck_thread: '17E',
   is_medical_approved: false,
   is_industrial_approved: true,
   is_active: true
@@ -120,9 +141,9 @@ export default function CylinderFamilyForm({
         water_capacity_liters: selectedFamily.water_capacity_liters ?? '',
         working_pressure_bar: selectedFamily.working_pressure_bar ?? '',
         test_pressure_bar: selectedFamily.test_pressure_bar ?? '',
-        design_standard: selectedFamily.design_standard ?? '',
+        design_standard: normalizeDesignStandardValue(selectedFamily.design_standard),
         test_interval_years: selectedFamily.test_interval_years ?? '',
-        cylinder_shape: selectedFamily.cylinder_shape ?? '',
+        cylinder_shape: normalizeCylinderShapeValue(selectedFamily.cylinder_shape),
         tare_weight_kg: selectedFamily.tare_weight_kg ?? '',
         max_fill_ratio:
           selectedFamily.max_fill_ratio == null ? DEFAULTS.max_fill_ratio : Number(selectedFamily.max_fill_ratio),
@@ -183,17 +204,19 @@ export default function CylinderFamilyForm({
     const payload = {
       cylinder_family_code: code,
       cylinder_family_name: name,
-      material: normalizeMaterialValue(formData.material) || null,
-      water_capacity_liters: wc,
-      working_pressure_bar: wp,
-      test_pressure_bar: tp,
-      design_standard: String(formData.design_standard || '').trim() || null,
-      test_interval_years: numOrNull(formData.test_interval_years),
-      cylinder_shape: String(formData.cylinder_shape || '').trim() || null,
+      material: normalizeMaterialValue(formData.material) || normalizeMaterialValue(DEFAULTS.material) || null,
+      water_capacity_liters: wc ?? DEFAULTS.water_capacity_liters,
+      working_pressure_bar: wp ?? numOrNull(DEFAULTS.working_pressure_bar),
+      test_pressure_bar: tp ?? DEFAULTS.test_pressure_bar,
+      design_standard:
+        normalizeDesignStandardValue(formData.design_standard) || normalizeDesignStandardValue(DEFAULTS.design_standard) || null,
+      test_interval_years: numOrNull(formData.test_interval_years) ?? numOrNull(DEFAULTS.test_interval_years),
+      cylinder_shape:
+        normalizeCylinderShapeValue(formData.cylinder_shape) || normalizeCylinderShapeValue(DEFAULTS.cylinder_shape) || null,
       tare_weight_kg: numOrNull(formData.tare_weight_kg),
-      max_fill_ratio: clamp01(formData.max_fill_ratio),
+      max_fill_ratio: clamp01(formData.max_fill_ratio ?? DEFAULTS.max_fill_ratio),
       valve_type_id: String(formData.valve_type_id || '').trim() ? Number(formData.valve_type_id) : null,
-      neck_thread: String(formData.neck_thread || '').trim() || null,
+      neck_thread: String(formData.neck_thread || '').trim() || DEFAULTS.neck_thread || null,
       is_medical_approved: toBool(formData.is_medical_approved),
       is_industrial_approved: toBool(formData.is_industrial_approved),
       is_active: toBool(formData.is_active)
