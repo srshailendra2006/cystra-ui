@@ -1,6 +1,19 @@
 import api from './api';
 
 class PartyService {
+  unwrapDropdownList(payload) {
+    // Tolerant parsing for list endpoints (different backends wrap data differently)
+    if (!payload) return [];
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload.data)) return payload.data;
+    if (Array.isArray(payload.items)) return payload.items;
+    if (Array.isArray(payload.rows)) return payload.rows;
+    if (Array.isArray(payload.data?.data)) return payload.data.data;
+    if (Array.isArray(payload.data?.items)) return payload.data.items;
+    if (Array.isArray(payload.data?.rows)) return payload.data.rows;
+    return [];
+  }
+
   /**
    * Get parties with pagination and filters
    * GET /api/v1/parties?company_id=...&branch_id=...&page=...&limit=...&search=...
@@ -407,7 +420,7 @@ class PartyService {
       });
 
       if (response.data.status === 'success') {
-        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const raw = this.unwrapDropdownList(response.data);
         const items = raw
           .map((x) => ({
             value: x.value ?? x.id,
@@ -441,7 +454,7 @@ class PartyService {
       });
 
       if (response.data.status === 'success') {
-        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const raw = this.unwrapDropdownList(response.data);
         const items = raw
           .map((x) => ({
             value: x.value ?? x.id,
@@ -476,7 +489,7 @@ class PartyService {
       });
 
       if (response.data.status === 'success') {
-        const raw = Array.isArray(response.data.data) ? response.data.data : [];
+        const raw = this.unwrapDropdownList(response.data);
         const items = raw
           .map((x) => ({
             value: x.value ?? x.id,
