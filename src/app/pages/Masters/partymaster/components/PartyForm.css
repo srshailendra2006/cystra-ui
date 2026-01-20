@@ -141,6 +141,15 @@
   border-top: 1px solid #e0e0e0;
 }
 
+.addresses-table-wrap {
+  max-height: 340px; /* keeps the form compact; scroll inside when many addresses exist */
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 1px solid #eef0f2;
+  border-radius: 12px;
+  background: #fff;
+}
+
 .addresses-header {
   display: flex;
   justify-content: space-between;
@@ -174,9 +183,6 @@
   width: 100%;
   border-collapse: collapse;
   background: #fff;
-  border: 1px solid #eef0f2;
-  border-radius: 12px;
-  overflow: hidden;
 }
 
 .addresses-table th,
@@ -196,6 +202,13 @@
   color: #2c3e50;
   text-transform: uppercase;
   letter-spacing: 0.4px;
+}
+
+.addresses-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f8f9fa;
 }
 
 .addresses-actions {

@@ -551,55 +551,57 @@ const PartyForm = ({
             </button>
           </div>
 
-          <table className="addresses-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Address</th>
-                <th>Pincode</th>
-                <th>Default</th>
-                <th className="addresses-actions">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(!addresses || addresses.filter((a) => !a._deleted).length === 0) ? (
+          <div className="addresses-table-wrap">
+            <table className="addresses-table">
+              <thead>
                 <tr>
-                  <td colSpan={5} style={{ color: '#7f8c8d' }}>
-                    No addresses added.
-                  </td>
+                  <th>Type</th>
+                  <th>Address</th>
+                  <th>Pincode</th>
+                  <th>Default</th>
+                  <th className="addresses-actions">Actions</th>
                 </tr>
-              ) : (
-                addresses
-                  .filter((a) => !a._deleted)
-                  .map((a, idx) => (
-                    <tr key={a.address_id ?? a._tempId ?? idx}>
-                      <td>{a.address_type}</td>
-                      <td>{[a.address1, a.address2, a.address3].filter(Boolean).join(', ')}</td>
-                      <td>{a.pincode || a.pin_code || '-'}</td>
-                      <td>{a.is_default ? 'Yes' : 'No'}</td>
-                      <td className="addresses-actions">
-                        <button
-                          type="button"
-                          className="btn-action-icon"
-                          title="Edit"
-                          onClick={() => handleEditAddress(a)}
-                        >
-                          ✏️
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-action-icon danger"
-                          title="Delete"
-                          onClick={() => handleDeleteAddress(a)}
-                        >
-                          🗑️
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {(!addresses || addresses.filter((a) => !a._deleted).length === 0) ? (
+                  <tr>
+                    <td colSpan={5} style={{ color: '#7f8c8d' }}>
+                      No addresses added.
+                    </td>
+                  </tr>
+                ) : (
+                  addresses
+                    .filter((a) => !a._deleted)
+                    .map((a, idx) => (
+                      <tr key={a.address_id ?? a._tempId ?? idx}>
+                        <td>{a.address_type}</td>
+                        <td>{[a.address1, a.address2, a.address3].filter(Boolean).join(', ')}</td>
+                        <td>{a.pincode || a.pin_code || '-'}</td>
+                        <td>{a.is_default ? 'Yes' : 'No'}</td>
+                        <td className="addresses-actions">
+                          <button
+                            type="button"
+                            className="btn-action-icon"
+                            title="Edit"
+                            onClick={() => handleEditAddress(a)}
+                          >
+                            ✏️
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-action-icon danger"
+                            title="Delete"
+                            onClick={() => handleDeleteAddress(a)}
+                          >
+                            🗑️
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </form>
 
