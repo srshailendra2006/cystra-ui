@@ -576,14 +576,13 @@ const PartyForm = ({
                   <th>Type</th>
                   <th>Address</th>
                   <th>Pincode</th>
-                  <th>Default</th>
                   <th className="addresses-actions">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {(!addresses || addresses.filter((a) => !a._deleted).length === 0) ? (
                   <tr>
-                    <td colSpan={5} style={{ color: '#7f8c8d' }}>
+                    <td colSpan={4} style={{ color: '#7f8c8d' }}>
                       No addresses added.
                     </td>
                   </tr>
@@ -595,7 +594,6 @@ const PartyForm = ({
                         <td>{a.address_type}</td>
                         <td>{[a.address1, a.address2, a.address3].filter(Boolean).join(', ')}</td>
                         <td>{a.pincode || a.pin_code || '-'}</td>
-                        <td>{a.is_default ? 'Yes' : 'No'}</td>
                         <td className="addresses-actions">
                           <button
                             type="button"

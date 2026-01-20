@@ -144,7 +144,7 @@
 .addresses-table-wrap {
   max-height: 340px; /* keeps the form compact; scroll inside when many addresses exist */
   overflow-y: auto;
-  overflow-x: auto; /* allow Actions column to remain accessible */
+  overflow-x: hidden; /* no horizontal scrollbar; table is forced to fit */
   border: 1px solid #eef0f2;
   border-radius: 12px;
   background: #fff;
@@ -183,6 +183,7 @@
   width: 100%;
   border-collapse: collapse;
   background: #fff;
+  table-layout: fixed; /* keep Actions visible; Address wraps instead of expanding table */
 }
 
 .addresses-table th,
@@ -195,6 +196,22 @@
 .addresses-table td {
   white-space: normal;
   word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* Column sizing: Type / Pincode fixed-ish, Address flexible, Actions fixed */
+.addresses-table th:nth-child(1),
+.addresses-table td:nth-child(1) {
+  width: 110px;
+}
+
+.addresses-table th:nth-child(3),
+.addresses-table td:nth-child(3) {
+  width: 110px;
+}
+
+.addresses-actions {
+  width: 92px;
 }
 
 .addresses-table thead {
