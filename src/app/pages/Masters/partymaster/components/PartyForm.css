@@ -196,22 +196,27 @@
 .addresses-table td {
   white-space: normal;
   word-break: break-word;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word; /* avoid one-letter-per-line */
 }
 
 /* Column sizing: Type / Pincode fixed-ish, Address flexible, Actions fixed */
 .addresses-table th:nth-child(1),
 .addresses-table td:nth-child(1) {
-  width: 110px;
+  width: 80px;
+}
+
+.addresses-table th:nth-child(2),
+.addresses-table td:nth-child(2) {
+  width: auto; /* takes remaining width */
 }
 
 .addresses-table th:nth-child(3),
 .addresses-table td:nth-child(3) {
-  width: 110px;
+  width: 90px;
 }
 
 .addresses-actions {
-  width: 92px;
+  width: 84px;
 }
 
 .addresses-table thead {
