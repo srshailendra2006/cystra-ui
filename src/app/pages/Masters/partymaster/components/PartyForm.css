@@ -7,26 +7,27 @@
   top: 20px;
 }
 
-.form-header {
+.party-form-card .form-header {
   padding: 20px 24px;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
 }
 
-.form-header-row {
+.party-form-card .form-header-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  width: 100%;
 }
 
-.form-header h3 {
+.party-form-card .form-header h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
 }
 
-.form-header-btn {
+.party-form-card .form-header-btn {
   border: none;
   background: rgba(255, 255, 255, 0.18);
   color: #ffffff;
@@ -40,7 +41,7 @@
   justify-content: center;
 }
 
-.form-header-btn:hover {
+.party-form-card .form-header-btn:hover {
   background: rgba(255, 255, 255, 0.28);
 }
 
