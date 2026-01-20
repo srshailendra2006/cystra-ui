@@ -29,6 +29,12 @@ export default function GasTypeForm({
   const [error, setError] = React.useState('');
 
   React.useEffect(() => {
+    setFormData(DEFAULTS);
+    setError('');
+  }, [resetSeq]);
+
+  // Keep this AFTER resetSeq effect so the initial mount reset does not overwrite edit-prefill.
+  React.useEffect(() => {
     if (selectedGasType) {
       setFormData({
         ...DEFAULTS,
@@ -49,11 +55,6 @@ export default function GasTypeForm({
     }
     setError('');
   }, [selectedGasType]);
-
-  React.useEffect(() => {
-    setFormData(DEFAULTS);
-    setError('');
-  }, [resetSeq]);
 
   const setField = (k, v) => setFormData((s) => ({ ...s, [k]: v }));
 
