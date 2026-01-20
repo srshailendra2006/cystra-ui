@@ -46,6 +46,16 @@ const PartyForm = ({
 
   const [errors, setErrors] = useState({});
 
+  // After successful save, parent bumps resetSeq to force form to default state.
+  useEffect(() => {
+    if (resetSeq === undefined || resetSeq === null) return;
+    setFormData(INITIAL_FORM_DATA);
+    setErrors({});
+    setShowAddressModal(false);
+    setEditingAddress(null);
+  }, [resetSeq]);
+
+  // Keep this AFTER resetSeq effect so the initial mount reset does not overwrite edit-prefill.
   useEffect(() => {
     if (selectedParty) {
       setFormData({
@@ -70,15 +80,6 @@ const PartyForm = ({
       });
     }
   }, [selectedParty]);
-
-  // After successful save, parent bumps resetSeq to force form to default state.
-  useEffect(() => {
-    if (resetSeq === undefined || resetSeq === null) return;
-    setFormData(INITIAL_FORM_DATA);
-    setErrors({});
-    setShowAddressModal(false);
-    setEditingAddress(null);
-  }, [resetSeq]);
 
   const selectedCategoryName = (
     partyCategories.find((c) => String(c.id) === String(formData.party_category_id))?.name || ''
