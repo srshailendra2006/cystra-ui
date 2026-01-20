@@ -38,6 +38,7 @@ export default function GasTypeMaster() {
   }, [user]);
 
   const [rows, setRows] = React.useState([]);
+  const [allRows, setAllRows] = React.useState([]); // for validation (not affected by search filter)
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState('');
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -80,9 +81,23 @@ export default function GasTypeMaster() {
     }
   }, [searchTerm]);
 
+  const fetchAllForValidation = React.useCallback(async () => {
+    try {
+      const res = await gasTypeService.getGasTypes({ active: 1 });
+      setAllRows(res.data || []);
+    } catch (e) {
+      // Non-blocking: uniqueness validation will fall back to current rows.
+      console.warn('Failed to fetch full gas type list for validation:', e);
+    }
+  }, []);
+
   React.useEffect(() => {
     fetchList();
   }, [fetchList]);
+
+  React.useEffect(() => {
+    fetchAllForValidation();
+  }, [fetchAllForValidation]);
 
   const filteredRows = React.useMemo(() => {
     const list = rows || [];
@@ -90,6 +105,31 @@ export default function GasTypeMaster() {
     if (scopeFilter === 'company') return list.filter((r) => !r.is_system_defined);
     return list;
   }, [rows, scopeFilter]);
+
+  const normalizeKey = React.useCallback((v) => String(v ?? '').trim().toLowerCase(), []);
+
+  const validateUnique = React.useCallback(
+    ({ payload, currentId }) => {
+      const code = normalizeKey(payload?.gas_code);
+      const name = normalizeKey(payload?.gas_name);
+      const list = Array.isArray(allRows) && allRows.length ? allRows : rows || [];
+
+      const other = (r) => String(r?.id ?? '') !== String(currentId ?? '');
+
+      const codeDup = list.find((r) => other(r) && normalizeKey(r?.gas_code) === code);
+      if (codeDup) {
+        return `Gas Code "${payload.gas_code}" already exists in this company.`;
+      }
+
+      const nameDup = list.find((r) => other(r) && normalizeKey(r?.gas_name) === name);
+      if (nameDup) {
+        return `Gas Name "${payload.gas_name}" already exists in this company.`;
+      }
+
+      return '';
+    },
+    [allRows, rows, normalizeKey]
+  );
 
   React.useEffect(() => {
     let cancelled = false;
@@ -214,12 +254,19 @@ export default function GasTypeMaster() {
   const handleSave = async (payload) => {
     setError('');
     try {
+      const msg = validateUnique({ payload, currentId: selected?.id });
+      if (msg) {
+        setError(msg);
+        return;
+      }
+
       if (selected?.id) {
         await gasTypeService.updateGasType(selected.id, payload);
       } else {
         await gasTypeService.createGasType(payload);
       }
       await fetchList();
+      await fetchAllForValidation();
       setIsFormOpen(false);
       setSelected(null);
       setFormResetSeq((s) => s + 1);
