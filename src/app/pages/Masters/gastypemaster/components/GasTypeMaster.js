@@ -113,16 +113,23 @@ export default function GasTypeMaster() {
       const code = normalizeKey(payload?.gas_code);
       const name = normalizeKey(payload?.gas_name);
       const list = Array.isArray(allRows) && allRows.length ? allRows : rows || [];
+      const creatingSystem = !!payload?.is_system_defined;
 
       const other = (r) => String(r?.id ?? '') !== String(currentId ?? '');
 
       const codeDup = list.find((r) => other(r) && normalizeKey(r?.gas_code) === code);
       if (codeDup) {
+        if (codeDup?.is_system_defined && !creatingSystem) {
+          return `Gas Code "${payload.gas_code}" already exists as a System-defined gas. Please reuse the system gas (do not create a duplicate company gas).`;
+        }
         return `Gas Code "${payload.gas_code}" already exists in this company.`;
       }
 
       const nameDup = list.find((r) => other(r) && normalizeKey(r?.gas_name) === name);
       if (nameDup) {
+        if (nameDup?.is_system_defined && !creatingSystem) {
+          return `Gas Name "${payload.gas_name}" already exists as a System-defined gas. Please reuse the system gas (do not create a duplicate company gas).`;
+        }
         return `Gas Name "${payload.gas_name}" already exists in this company.`;
       }
 
