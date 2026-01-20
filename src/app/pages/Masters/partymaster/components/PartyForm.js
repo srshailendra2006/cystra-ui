@@ -590,7 +590,11 @@ const PartyForm = ({
                   addresses
                     .filter((a) => !a._deleted)
                     .map((a, idx) => (
-                      <tr key={a.address_id ?? a._tempId ?? idx}>
+                      <tr
+                        key={a.address_id ?? a._tempId ?? idx}
+                        className={a.is_default ? 'address-row-default' : undefined}
+                        title={a.is_default ? 'Default address' : undefined}
+                      >
                         <td>{a.address_type}</td>
                         <td>{[a.address1, a.address2, a.address3].filter(Boolean).join(', ')}</td>
                         <td>{a.pincode || a.pin_code || '-'}</td>

@@ -238,6 +238,14 @@
   background: #f8f9fa;
 }
 
+.addresses-table tr.address-row-default td {
+  background: #fff6bf; /* soft yellow highlight */
+}
+
+.addresses-table tr.address-row-default td:first-child {
+  box-shadow: inset 4px 0 0 #f59e0b; /* left accent */
+}
+
 .addresses-actions {
   text-align: right;
   white-space: nowrap;
