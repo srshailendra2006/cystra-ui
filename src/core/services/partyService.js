@@ -14,6 +14,56 @@ class PartyService {
     return [];
   }
 
+  toDropdownItem(x, kind) {
+    // kind: 'country' | 'state' | 'city'
+    if (!x) return null;
+
+    const value =
+      x.value ??
+      x.Value ??
+      x.id ??
+      x.ID ??
+      (kind === 'country' ? (x.CountryID ?? x.country_id ?? x.countryId) : null) ??
+      (kind === 'state' ? (x.StateID ?? x.state_id ?? x.stateId) : null) ??
+      (kind === 'city' ? (x.CityID ?? x.city_id ?? x.cityId) : null);
+
+    const label =
+      x.label ??
+      x.Label ??
+      x.name ??
+      x.Name ??
+      (kind === 'country' ? (x.country_name ?? x.countryName ?? x.CountryName) : null) ??
+      (kind === 'state' ? (x.state_name ?? x.stateName ?? x.StateName) : null) ??
+      (kind === 'city' ? (x.city_name ?? x.cityName ?? x.CityName) : null);
+
+    if (value == null || !label) return null;
+
+    if (kind === 'country') {
+      return {
+        value,
+        label,
+        country_code: x.country_code ?? x.countryCode ?? x.CountryCode ?? x.code ?? x.Code
+      };
+    }
+
+    if (kind === 'state') {
+      return {
+        value,
+        label,
+        state_code: x.state_code ?? x.stateCode ?? x.StateCode ?? x.code ?? x.Code,
+        country_id: x.country_id ?? x.countryId ?? x.CountryID
+      };
+    }
+
+    // city
+    return {
+      value,
+      label,
+      city_code: x.city_code ?? x.cityCode ?? x.CityCode ?? x.code ?? x.Code,
+      state_id: x.state_id ?? x.stateId ?? x.StateID
+    };
+  }
+
   /**
    * Get parties with pagination and filters
    * GET /api/v1/parties?company_id=...&branch_id=...&page=...&limit=...&search=...
@@ -421,13 +471,7 @@ class PartyService {
 
       if (response.data.status === 'success') {
         const raw = this.unwrapDropdownList(response.data);
-        const items = raw
-          .map((x) => ({
-            value: x.value ?? x.id,
-            label: x.label ?? x.country_name ?? x.name,
-            country_code: x.country_code ?? x.countryCode ?? x.code
-          }))
-          .filter((x) => x.value != null && x.label);
+        const items = raw.map((x) => this.toDropdownItem(x, 'country')).filter(Boolean);
 
         return { success: true, data: items };
       }
@@ -455,14 +499,7 @@ class PartyService {
 
       if (response.data.status === 'success') {
         const raw = this.unwrapDropdownList(response.data);
-        const items = raw
-          .map((x) => ({
-            value: x.value ?? x.id,
-            label: x.label ?? x.state_name ?? x.name,
-            state_code: x.state_code ?? x.stateCode ?? x.code,
-            country_id: x.country_id ?? x.countryId
-          }))
-          .filter((x) => x.value != null && x.label);
+        const items = raw.map((x) => this.toDropdownItem(x, 'state')).filter(Boolean);
 
         return { success: true, data: items };
       }
@@ -490,14 +527,7 @@ class PartyService {
 
       if (response.data.status === 'success') {
         const raw = this.unwrapDropdownList(response.data);
-        const items = raw
-          .map((x) => ({
-            value: x.value ?? x.id,
-            label: x.label ?? x.city_name ?? x.name,
-            city_code: x.city_code ?? x.cityCode ?? x.code,
-            state_id: x.state_id ?? x.stateId
-          }))
-          .filter((x) => x.value != null && x.label);
+        const items = raw.map((x) => this.toDropdownItem(x, 'city')).filter(Boolean);
 
         return { success: true, data: items };
       }
