@@ -40,6 +40,11 @@
   flex-shrink: 0;
 }
 
+.party-address-modal .modal-footer .btn-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .party-address-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

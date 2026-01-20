@@ -6,6 +6,7 @@ const ADDRESS_TYPES = ['Billing', 'Shipping', 'Registered', 'Office', 'Plant', '
 
 const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [countries, setCountries] = useState([]);
   const [states, setStates] = useState([]);
   const [cities, setCities] = useState([]);
@@ -379,24 +380,37 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
     return '';
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const msg = validate();
     if (msg) {
       setError(msg);
       return;
     }
-    onSave({
-      address_id: form.address_id,
-      address_type: form.address_type,
-      address1: form.address1.trim(),
-      address2: form.address2.trim() || null,
-      address3: form.address3.trim() || null,
-      city_id: form.city_id ? Number(form.city_id) : null,
-      state_id: form.state_id ? Number(form.state_id) : null,
-      country_id: form.country_id ? Number(form.country_id) : null,
-      pincode: form.pincode.trim() || null,
-      is_default: !!form.is_default
-    });
+
+    try {
+      setSaving(true);
+      setError('');
+      const ok = await Promise.resolve(
+        onSave({
+          address_id: form.address_id,
+          address_type: form.address_type,
+          address1: form.address1.trim(),
+          address2: form.address2.trim() || null,
+          address3: form.address3.trim() || null,
+          city_id: form.city_id ? Number(form.city_id) : null,
+          state_id: form.state_id ? Number(form.state_id) : null,
+          country_id: form.country_id ? Number(form.country_id) : null,
+          pincode: form.pincode.trim() || null,
+          is_default: !!form.is_default
+        })
+      );
+      if (ok === false) return;
+      onClose();
+    } catch (e) {
+      setError(e?.message || 'Failed to save address');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -690,8 +704,8 @@ const PartyAddressModal = ({ initialValue, onClose, onSave }) => {
           <button type="button" className="btn-cancel" onClick={onClose}>
             Cancel
           </button>
-          <button type="button" className="btn-submit" onClick={handleSubmit}>
-            Save
+          <button type="button" className="btn-submit" onClick={handleSubmit} disabled={saving}>
+            {saving ? 'Saving...' : 'Save'}
           </button>
         </div>
       </div>

@@ -37,7 +37,9 @@ const PartyForm = ({
   gstTypes = [],
   msmeTypes = [],
   addresses = [],
-  onAddressesChange
+  onAddressesChange,
+  onPersistAddress,
+  onPersistDeleteAddress
 }) => {
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [showAddressModal, setShowAddressModal] = useState(false);
@@ -168,7 +170,17 @@ const PartyForm = ({
     setShowAddressModal(true);
   };
 
-  const handleDeleteAddress = (addr) => {
+  const handleDeleteAddress = async (addr) => {
+    // If editing an existing party, delete immediately (persist) so reload shows correct DB state.
+    if (selectedParty?.id && addr?.address_id && typeof onPersistDeleteAddress === 'function') {
+      try {
+        await onPersistDeleteAddress(addr);
+      } catch (e) {
+        alert(e?.message || 'Failed to delete address');
+      }
+      return;
+    }
+
     if (!onAddressesChange) return;
     onAddressesChange((prev) => {
       const list = prev || [];
@@ -178,12 +190,19 @@ const PartyForm = ({
     });
   };
 
-  const handleSaveAddress = (addr) => {
-    if (!onAddressesChange) return;
+  const handleSaveAddress = async (addr) => {
+    // If editing an existing party, persist immediately so reload shows correct DB state.
+    if (selectedParty?.id && typeof onPersistAddress === 'function') {
+      await onPersistAddress(addr);
+      return true;
+    }
+
+    // Otherwise (new party not yet saved) keep draft locally; it will be persisted on Add Party/Update Party.
+    if (!onAddressesChange) return true;
 
     onAddressesChange((prev) => {
       // ensure single default
-      const next = prev.map((a) => ({ ...a }));
+      const next = (prev || []).map((a) => ({ ...a }));
       if (addr.is_default) {
         next.forEach((a) => {
           a.is_default = false;
@@ -218,8 +237,7 @@ const PartyForm = ({
       ];
     });
 
-    setShowAddressModal(false);
-    setEditingAddress(null);
+    return true;
   };
 
   return (

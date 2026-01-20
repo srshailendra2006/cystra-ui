@@ -156,6 +156,56 @@ const PartyMaster = () => {
     }
   };
 
+  // Persist single address immediately (used by Add/Edit Address modal when editing an existing party)
+  const persistAddress = async (addr) => {
+    if (!selectedParty?.id) return;
+
+    const payload = {
+      company_id: companyId,
+      branch_id: branchId,
+      address: {
+        address_type: addr.address_type,
+        address1: addr.address1,
+        address2: addr.address2 ?? null,
+        address3: addr.address3 ?? null,
+        city_id: addr.city_id ?? null,
+        state_id: addr.state_id ?? null,
+        country_id: addr.country_id ?? null,
+        pincode: addr.pincode ?? null,
+        is_default: addr.is_default ?? null
+      }
+    };
+
+    if (addr.address_id) {
+      await partyService.updatePartyAddress(addr.address_id, payload);
+    } else {
+      await partyService.createPartyAddress(selectedParty.id, payload);
+    }
+
+    // Reload from DB so UI matches persisted state
+    const res = await partyService.getPartyAddresses(selectedParty.id, {
+      company_id: companyId,
+      branch_id: branchId
+    });
+    if (res?.success) setPartyAddresses((res.data || []).map(normalizeAddressRow));
+  };
+
+  const persistDeleteAddress = async (addr) => {
+    if (!selectedParty?.id) return;
+    if (!addr?.address_id) return;
+
+    await partyService.deletePartyAddress(addr.address_id, {
+      company_id: companyId,
+      branch_id: branchId
+    });
+
+    const res = await partyService.getPartyAddresses(selectedParty.id, {
+      company_id: companyId,
+      branch_id: branchId
+    });
+    if (res?.success) setPartyAddresses((res.data || []).map(normalizeAddressRow));
+  };
+
   const handleSaveParty = async (partyData, meta) => {
     try {
       const payload = {
@@ -459,6 +509,8 @@ const PartyMaster = () => {
                 msmeTypes={MSME_TYPE_OPTIONS}
                 addresses={partyAddresses}
                 onAddressesChange={setPartyAddresses}
+                onPersistAddress={persistAddress}
+                onPersistDeleteAddress={persistDeleteAddress}
               />
             </CollapsibleFormPanel>
           </div>
