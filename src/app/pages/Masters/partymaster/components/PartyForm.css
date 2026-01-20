@@ -144,7 +144,7 @@
 .addresses-table-wrap {
   max-height: 340px; /* keeps the form compact; scroll inside when many addresses exist */
   overflow-y: auto;
-  overflow-x: hidden;
+  overflow-x: auto; /* allow Actions column to remain accessible */
   border: 1px solid #eef0f2;
   border-radius: 12px;
   background: #fff;
@@ -190,6 +190,11 @@
   padding: 10px 12px;
   font-size: 12px;
   border-bottom: 1px solid #eef0f2;
+}
+
+.addresses-table td {
+  white-space: normal;
+  word-break: break-word;
 }
 
 .addresses-table thead {
