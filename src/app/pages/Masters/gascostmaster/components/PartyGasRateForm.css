@@ -12,6 +12,12 @@
   gap: 12px;
   border-radius: 0; /* match other master forms */
   margin-bottom: 10px; /* space before first field */
+  margin-left: 10px;
+  margin-right: 10px;
+  margin-top: 10px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 10px 22px rgba(17, 24, 39, 0.08);
 }
 
 .pgr-form .form-header h3 {
