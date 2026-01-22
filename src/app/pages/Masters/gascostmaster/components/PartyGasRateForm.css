@@ -10,13 +10,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-radius: 12px;
+  border-radius: 0; /* match other master forms */
 }
 
 .pgr-form .form-header h3 {
   margin: 0;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .pgr-form .form-header-close-btn {
@@ -49,7 +49,7 @@
 
 .pgr-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr; /* match Gas Type form */
   gap: 12px;
 }
 
@@ -101,12 +101,24 @@
   color: #111827;
 }
 
+.pgr-radio input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #667eea;
+}
+
 .pgr-check {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   font-weight: 900;
   color: #111827;
+}
+
+.pgr-check input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #667eea;
 }
 
 .pgr-actions {
@@ -116,10 +128,12 @@
 }
 
 .pgr-btn {
-  flex: 1;
-  height: 38px;
-  border: none;
-  border-radius: 12px;
+  height: 36px; /* match Gas Type */
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 2px solid #e0e0e0;
+  background: #fff;
+  color: #2c3e50;
   font-weight: 900;
   cursor: pointer;
 }
@@ -127,11 +141,7 @@
 .pgr-btn.primary {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: #ffffff;
-}
-
-.pgr-btn.secondary {
-  background: #f3f4f6;
-  color: #111827;
+  border: none;
 }
 
 .pgr-btn:disabled {

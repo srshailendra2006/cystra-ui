@@ -267,8 +267,8 @@ export default function PartyGasRateForm({
       </div>
 
       <div className="pgr-actions">
-        <button type="button" className="pgr-btn secondary" onClick={() => setForm(DEFAULTS)}>
-          Reset
+        <button type="button" className="pgr-btn" onClick={onClose}>
+          Cancel
         </button>
         <button type="submit" className="pgr-btn primary">
           {isEdit ? 'Update' : 'Save'}
