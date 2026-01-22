@@ -260,7 +260,16 @@ export default function PartyGasRateForm({
           </div>
 
           <div className="pgr-field">
-            <label>Effective To</label>
+            <label>
+              Effective To{' '}
+              <span
+                className="pgr-tooltip"
+                title="If Effective To is empty, this rate will apply indefinitely until changed."
+                aria-label="If Effective To is empty, this rate will apply indefinitely until changed."
+              >
+                ⓘ
+              </span>
+            </label>
             <input
               type="datetime-local"
               className="pgr-dt"
@@ -268,9 +277,6 @@ export default function PartyGasRateForm({
               onChange={(e) => setField('effective_to', e.target.value)}
               placeholder="Leave blank for open-ended rate"
             />
-            <div className="pgr-help">
-              If Effective To is empty, this rate will apply indefinitely until changed.
-            </div>
           </div>
         </div>
 
