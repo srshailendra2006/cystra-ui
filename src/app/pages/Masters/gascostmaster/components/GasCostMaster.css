@@ -18,9 +18,75 @@
   color: #6b7280;
 }
 
-.gascost-filters {
+.gascost-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 18px 0 12px 0;
+}
+
+.gascost-search {
+  position: relative;
+  width: min(560px, 100%);
+}
+
+.gascost-search-input {
+  width: 100%;
+  height: 48px;
+  border: 2px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 0 44px 0 14px;
+  font-size: 14px;
+  font-weight: 800;
+  outline: none;
+  background: #fff;
+  color: #2c3e50;
+}
+
+.gascost-search-input:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+}
+
+.gascost-search-icon {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  font-size: 18px;
+  opacity: 0.7;
+}
+
+.gascost-status-filters {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.gascost-chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 2px solid #e0e0e0;
+  background: #ffffff;
+  color: #2c3e50;
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.gascost-chip.active {
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+}
+
+.gascost-filters-row {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin-bottom: 12px;
 }
@@ -49,28 +115,6 @@
 .gascost-filter select:focus {
   border-color: #667eea;
   box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
-}
-
-.gascost-chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.chip {
-  border: 1px solid #e5e7eb;
-  background: #ffffff;
-  border-radius: 999px;
-  padding: 8px 12px;
-  font-weight: 900;
-  cursor: pointer;
-  color: #111827;
-}
-
-.chip.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: #ffffff;
-  border-color: transparent;
 }
 
 .gascost-error {
@@ -223,7 +267,11 @@
 }
 
 @media (max-width: 900px) {
-  .gascost-filters {
+  .gascost-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gascost-filters-row {
     grid-template-columns: 1fr;
   }
 }

@@ -36,6 +36,7 @@ export default function GasCostMaster() {
   const [isLoading, setIsLoading] = React.useState(false);
   const [error, setError] = React.useState('');
 
+  const [searchTerm, setSearchTerm] = React.useState('');
   const [activeFilter, setActiveFilter] = React.useState('all'); // all|1|0
   const [partyFilter, setPartyFilter] = React.useState('');
   const [gasTypeFilter, setGasTypeFilter] = React.useState('');
@@ -124,6 +125,36 @@ export default function GasCostMaster() {
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [selected, setSelected] = React.useState(null);
   const [formResetSeq, setFormResetSeq] = React.useState(0);
+
+  const filteredRows = React.useMemo(() => {
+    const q = String(searchTerm || '').trim().toLowerCase();
+    if (!q) return rows || [];
+
+    const list = rows || [];
+    return list.filter((r) => {
+      const partyLabel = r.party_id ? partyLabelById.get(String(r.party_id)) || String(r.party_id) : 'default';
+      const gasLabel = r.gas_type_id ? gasTypeLabelById.get(String(r.gas_type_id)) || String(r.gas_type_id) : '';
+      const cylLabel = r.cylinder_family_id
+        ? cylFamilyLabelById.get(String(r.cylinder_family_id)) || String(r.cylinder_family_id)
+        : 'volume';
+      const uomLabel = r.unit_of_measure_id ? uomLabelById.get(String(r.unit_of_measure_id)) || String(r.unit_of_measure_id) : '';
+      const blob = [
+        partyLabel,
+        gasLabel,
+        cylLabel,
+        uomLabel,
+        r.ownership_type,
+        r.rate,
+        r.effective_from,
+        r.effective_to,
+        r.is_active ? 'active' : 'inactive'
+      ]
+        .filter((x) => x !== null && x !== undefined)
+        .join(' ')
+        .toLowerCase();
+      return blob.includes(q);
+    });
+  }, [rows, searchTerm, partyLabelById, gasTypeLabelById, cylFamilyLabelById, uomLabelById]);
 
   const columns = React.useMemo(() => {
     const base = [
@@ -279,7 +310,43 @@ export default function GasCostMaster() {
         <p className="gascost-subtitle">Manage party gas rates and default rates</p>
       </div>
 
-      <div className="gascost-filters">
+      <div className="gascost-actions">
+        <div className="gascost-search">
+          <input
+            className="gascost-search-input"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search gas costs..."
+          />
+          <span className="gascost-search-icon">🔍</span>
+        </div>
+
+        <div className="gascost-status-filters">
+          <button
+            type="button"
+            className={`gascost-chip ${activeFilter === 'all' ? 'active' : ''}`}
+            onClick={() => setActiveFilter('all')}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            className={`gascost-chip ${activeFilter === 1 || activeFilter === '1' ? 'active' : ''}`}
+            onClick={() => setActiveFilter(1)}
+          >
+            Active
+          </button>
+          <button
+            type="button"
+            className={`gascost-chip ${activeFilter === 0 || activeFilter === '0' ? 'active' : ''}`}
+            onClick={() => setActiveFilter(0)}
+          >
+            Inactive
+          </button>
+        </div>
+      </div>
+
+      <div className="gascost-filters-row">
         <div className="gascost-filter">
           <label>Party</label>
           <select value={partyFilter} onChange={(e) => setPartyFilter(e.target.value)}>
@@ -303,33 +370,6 @@ export default function GasCostMaster() {
               </option>
             ))}
           </select>
-        </div>
-
-        <div className="gascost-filter">
-          <label>Status</label>
-          <div className="gascost-chips">
-            <button
-              type="button"
-              className={`chip ${activeFilter === 'all' ? 'active' : ''}`}
-              onClick={() => setActiveFilter('all')}
-            >
-              All
-            </button>
-            <button
-              type="button"
-              className={`chip ${activeFilter === 1 || activeFilter === '1' ? 'active' : ''}`}
-              onClick={() => setActiveFilter(1)}
-            >
-              Active
-            </button>
-            <button
-              type="button"
-              className={`chip ${activeFilter === 0 || activeFilter === '0' ? 'active' : ''}`}
-              onClick={() => setActiveFilter(0)}
-            >
-              Inactive
-            </button>
-          </div>
         </div>
       </div>
 
@@ -360,7 +400,7 @@ export default function GasCostMaster() {
         <div className="gascost-list-section">
           <div className="list-header">
             <div className="list-header-right">
-              <span className="count-badge">{rows.length} Rates</span>
+              <span className="count-badge">{filteredRows.length} Rates</span>
               <button type="button" className="header-action-btn primary" onClick={handleAdd}>
                 + Add Gas Cost
               </button>
@@ -370,7 +410,7 @@ export default function GasCostMaster() {
                 companyId={companyId}
                 branchId={branchId}
                 columns={columns}
-                rows={rows}
+                rows={filteredRows}
                 visibleColumnIds={visibleColumnIds}
                 onVisibleColumnIdsChange={setVisibleColumnIds}
                 exportConfig={{ fileName: 'gas-costs', scope: 'visible' }}
@@ -383,7 +423,7 @@ export default function GasCostMaster() {
               <div className="spinner"></div>
               <p>Loading gas costs...</p>
             </div>
-          ) : rows.length === 0 ? (
+          ) : filteredRows.length === 0 ? (
             <div className="empty-state">
               <span className="empty-icon">💰</span>
               <p>No gas costs found</p>
@@ -400,7 +440,7 @@ export default function GasCostMaster() {
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((r) => (
+                  {filteredRows.map((r) => (
                     <tr key={r.id}>
                       {visibleColumns.map((c) => {
                         if (c.id === 'actions') {
