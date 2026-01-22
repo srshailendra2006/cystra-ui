@@ -8,7 +8,6 @@ const DEFAULTS = {
   unit_of_measure_id: '',
   ownership_type: 'OWN',
   rate: '',
-  currency: 'INR',
   effective_from: '',
   effective_to: '',
   is_active: true
@@ -51,7 +50,6 @@ export default function PartyGasRateForm({
       unit_of_measure_id: selectedRate.unit_of_measure_id == null ? '' : String(selectedRate.unit_of_measure_id),
       ownership_type: (selectedRate.ownership_type || 'OWN').toUpperCase(),
       rate: selectedRate.rate ?? '',
-      currency: selectedRate.currency ?? 'INR',
       effective_from: toDateTimeLocalValue(selectedRate.effective_from),
       effective_to: toDateTimeLocalValue(selectedRate.effective_to),
       is_active: selectedRate.is_active == null ? true : !!selectedRate.is_active
@@ -89,7 +87,7 @@ export default function PartyGasRateForm({
       ? {
           // Update endpoint requires ONLY these fields
           rate: Number(form.rate),
-          currency: String(form.currency || 'INR').trim() || 'INR',
+          currency: 'INR',
           effective_from: String(form.effective_from).trim(),
           effective_to: String(form.effective_to).trim(),
           is_active: !!form.is_active
@@ -101,7 +99,7 @@ export default function PartyGasRateForm({
           unit_of_measure_id: Number(form.unit_of_measure_id),
           ownership_type: String(form.ownership_type || 'OWN').trim().toUpperCase(),
           rate: Number(form.rate),
-          currency: String(form.currency || 'INR').trim() || 'INR',
+          currency: 'INR',
           effective_from: String(form.effective_from).trim(),
           effective_to: String(form.effective_to).trim(),
           is_active: !!form.is_active
@@ -231,31 +229,30 @@ export default function PartyGasRateForm({
           <input type="number" step="0.01" value={form.rate} onChange={(e) => setField('rate', e.target.value)} />
         </div>
 
-        <div className="pgr-field">
-          <label>Currency</label>
-          <input value={form.currency} onChange={(e) => setField('currency', e.target.value)} disabled />
-        </div>
+        <div className="pgr-row">
+          <div className="pgr-field">
+            <label>
+              Effective From <span className="req">*</span>
+            </label>
+            <input
+              type="datetime-local"
+              className="pgr-dt"
+              value={form.effective_from}
+              onChange={(e) => setField('effective_from', e.target.value)}
+            />
+          </div>
 
-        <div className="pgr-field">
-          <label>
-            Effective From <span className="req">*</span>
-          </label>
-          <input
-            type="datetime-local"
-            value={form.effective_from}
-            onChange={(e) => setField('effective_from', e.target.value)}
-          />
-        </div>
-
-        <div className="pgr-field">
-          <label>
-            Effective To <span className="req">*</span>
-          </label>
-          <input
-            type="datetime-local"
-            value={form.effective_to}
-            onChange={(e) => setField('effective_to', e.target.value)}
-          />
+          <div className="pgr-field">
+            <label>
+              Effective To <span className="req">*</span>
+            </label>
+            <input
+              type="datetime-local"
+              className="pgr-dt"
+              value={form.effective_to}
+              onChange={(e) => setField('effective_to', e.target.value)}
+            />
+          </div>
         </div>
 
         <div className="pgr-field pgr-field-inline">
@@ -267,11 +264,11 @@ export default function PartyGasRateForm({
       </div>
 
       <div className="pgr-actions">
-        <button type="button" className="pgr-btn" onClick={onClose}>
-          Cancel
-        </button>
         <button type="submit" className="pgr-btn primary">
           {isEdit ? 'Update' : 'Save'}
+        </button>
+        <button type="button" className="pgr-btn" onClick={onClose}>
+          Cancel
         </button>
       </div>
     </form>

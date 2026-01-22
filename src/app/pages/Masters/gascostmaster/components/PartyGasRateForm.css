@@ -3,7 +3,7 @@
 }
 
 .pgr-form .form-header {
-  padding: 20px 24px;
+  padding: 14px 18px; /* slimmer header */
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: #ffffff;
   display: flex;
@@ -51,6 +51,18 @@
   display: grid;
   grid-template-columns: 1fr; /* match Gas Type form */
   gap: 12px;
+}
+
+.pgr-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pgr-dt {
+  height: 34px; /* slightly more compact than other inputs */
+  font-weight: 800;
+  font-size: 12.5px;
 }
 
 .pgr-field label {
@@ -155,6 +167,9 @@
 
 @media (max-width: 920px) {
   .pgr-grid {
+    grid-template-columns: 1fr;
+  }
+  .pgr-row {
     grid-template-columns: 1fr;
   }
 }
