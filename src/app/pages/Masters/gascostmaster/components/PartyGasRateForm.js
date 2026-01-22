@@ -126,29 +126,6 @@ export default function PartyGasRateForm({
 
       <div className="pgr-grid">
         <div className="pgr-field">
-          <label>Party (optional)</label>
-          <select
-            value={form.party_id}
-            onChange={(e) => setField('party_id', e.target.value)}
-            disabled={isEdit || ownership === 'OWN'}
-            title={
-              isEdit
-                ? 'Party cannot be changed on update'
-                : ownership === 'OWN'
-                  ? 'Party is not applicable for Ownership = OWN'
-                  : undefined
-            }
-          >
-            <option value="">Default rates (no party)</option>
-            {parties.map((p) => (
-              <option key={p.value} value={p.value}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="pgr-field">
           <label>
             Ownership <span className="req">*</span>
           </label>
@@ -180,6 +157,29 @@ export default function PartyGasRateForm({
               PARTY
             </label>
           </div>
+        </div>
+
+        <div className="pgr-field">
+          <label>Party (optional)</label>
+          <select
+            value={form.party_id}
+            onChange={(e) => setField('party_id', e.target.value)}
+            disabled={isEdit || ownership === 'OWN'}
+            title={
+              isEdit
+                ? 'Party cannot be changed on update'
+                : ownership === 'OWN'
+                  ? 'Party is not applicable for Ownership = OWN'
+                  : undefined
+            }
+          >
+            <option value="">Default rates (no party)</option>
+            {parties.map((p) => (
+              <option key={p.value} value={p.value}>
+                {p.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="pgr-field">
