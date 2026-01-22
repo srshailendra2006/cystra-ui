@@ -38,8 +38,6 @@ export default function GasCostMaster() {
 
   const [searchTerm, setSearchTerm] = React.useState('');
   const [activeFilter, setActiveFilter] = React.useState('all'); // all|1|0
-  const [partyFilter, setPartyFilter] = React.useState('');
-  const [gasTypeFilter, setGasTypeFilter] = React.useState('');
 
   const [parties, setParties] = React.useState([]);
   const [gasTypes, setGasTypes] = React.useState([]);
@@ -72,19 +70,16 @@ export default function GasCostMaster() {
     setError('');
     try {
       const params = {
-        active: activeFilter,
-        ...(partyFilter && partyFilter !== '__default__' ? { party_id: Number(partyFilter) } : {}),
-        ...(gasTypeFilter ? { gas_type_id: Number(gasTypeFilter) } : {})
+        active: activeFilter
       };
       const res = await partyGasRateService.getPartyGasRates(params);
-      const list = res.data || [];
-      setRows(partyFilter === '__default__' ? list.filter((r) => r.party_id == null) : list);
+      setRows(res.data || []);
     } catch (e) {
       setError(e?.message || 'Failed to load gas costs');
     } finally {
       setIsLoading(false);
     }
-  }, [activeFilter, partyFilter, gasTypeFilter]);
+  }, [activeFilter]);
 
   React.useEffect(() => {
     fetchList();
@@ -343,33 +338,6 @@ export default function GasCostMaster() {
           >
             Inactive
           </button>
-        </div>
-      </div>
-
-      <div className="gascost-filters-row">
-        <div className="gascost-filter">
-          <label>Party</label>
-          <select value={partyFilter} onChange={(e) => setPartyFilter(e.target.value)}>
-            <option value="">All</option>
-            <option value="__default__">Default rates only</option>
-            {parties.map((p) => (
-              <option key={p.value} value={String(p.value)}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="gascost-filter">
-          <label>Gas Type</label>
-          <select value={gasTypeFilter} onChange={(e) => setGasTypeFilter(e.target.value)}>
-            <option value="">All</option>
-            {gasTypes.map((g) => (
-              <option key={g.value} value={String(g.value)}>
-                {g.label}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
