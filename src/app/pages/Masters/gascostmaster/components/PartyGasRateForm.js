@@ -70,11 +70,13 @@ export default function PartyGasRateForm({
     const rateNum = Number(form.rate);
     if (!Number.isFinite(rateNum) || rateNum < 0) return 'Rate must be a valid number.';
     if (!String(form.effective_from || '').trim()) return 'Effective From is required.';
-    if (!String(form.effective_to || '').trim()) return 'Effective To is required.';
     const from = new Date(form.effective_from);
-    const to = new Date(form.effective_to);
-    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return 'Invalid Effective From/To date.';
-    if (from >= to) return 'Effective From must be earlier than Effective To.';
+    if (Number.isNaN(from.getTime())) return 'Invalid Effective From date.';
+    if (String(form.effective_to || '').trim()) {
+      const to = new Date(form.effective_to);
+      if (Number.isNaN(to.getTime())) return 'Invalid Effective To date.';
+      if (from >= to) return 'Effective From must be earlier than Effective To.';
+    }
     return '';
   };
 
@@ -92,7 +94,7 @@ export default function PartyGasRateForm({
           rate: Number(form.rate),
           currency: 'INR',
           effective_from: String(form.effective_from).trim(),
-          effective_to: String(form.effective_to).trim(),
+          effective_to: String(form.effective_to || '').trim() || null,
           is_active: !!form.is_active
         }
       : {
@@ -106,7 +108,7 @@ export default function PartyGasRateForm({
           rate: Number(form.rate),
           currency: 'INR',
           effective_from: String(form.effective_from).trim(),
-          effective_to: String(form.effective_to).trim(),
+          effective_to: String(form.effective_to || '').trim() || null,
           is_active: !!form.is_active
         };
 
@@ -258,15 +260,17 @@ export default function PartyGasRateForm({
           </div>
 
           <div className="pgr-field">
-            <label>
-              Effective To <span className="req">*</span>
-            </label>
+            <label>Effective To</label>
             <input
               type="datetime-local"
               className="pgr-dt"
               value={form.effective_to}
               onChange={(e) => setField('effective_to', e.target.value)}
+              placeholder="Leave blank for open-ended rate"
             />
+            <div className="pgr-help">
+              If Effective To is empty, this rate will apply indefinitely until changed.
+            </div>
           </div>
         </div>
 

@@ -19,12 +19,18 @@ function fmtDateTime(v) {
 
 function overlap(aFrom, aTo, bFrom, bTo) {
   const af = new Date(aFrom);
-  const at = new Date(aTo);
+  const at = aTo ? new Date(aTo) : null;
   const bf = new Date(bFrom);
-  const bt = new Date(bTo);
-  if ([af, at, bf, bt].some((x) => Number.isNaN(x.getTime()))) return false;
+  const bt = bTo ? new Date(bTo) : null;
+  if (Number.isNaN(af.getTime()) || Number.isNaN(bf.getTime())) return false;
+  if (at && Number.isNaN(at.getTime())) return false;
+  if (bt && Number.isNaN(bt.getTime())) return false;
+
+  // Treat open-ended (null/empty) as Infinity
+  const aEnd = at ? at.getTime() : Number.POSITIVE_INFINITY;
+  const bEnd = bt ? bt.getTime() : Number.POSITIVE_INFINITY;
   // [from, to) overlap check
-  return af < bt && bf < at;
+  return af.getTime() < bEnd && bf.getTime() < aEnd;
 }
 
 export default function GasCostMaster() {
@@ -190,7 +196,12 @@ export default function GasCostMaster() {
       { id: 'rate', header: 'Rate', accessor: (r) => (r.rate == null ? '-' : String(r.rate)), defaultVisible: true },
       { id: 'currency', header: 'Currency', accessor: (r) => r.currency || 'INR', defaultVisible: false },
       { id: 'effective_from', header: 'From', accessor: (r) => fmtDateTime(r.effective_from), defaultVisible: true },
-      { id: 'effective_to', header: 'To', accessor: (r) => fmtDateTime(r.effective_to), defaultVisible: true },
+      {
+        id: 'effective_to',
+        header: 'To',
+        accessor: (r) => (r.effective_to ? fmtDateTime(r.effective_to) : 'Open-ended'),
+        defaultVisible: true
+      },
       { id: 'is_active', header: 'Active', accessor: (r) => (r.is_active ? 'Yes' : 'No'), defaultVisible: true }
     ];
 

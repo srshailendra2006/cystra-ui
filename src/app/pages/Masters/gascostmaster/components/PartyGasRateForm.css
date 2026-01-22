@@ -54,6 +54,13 @@
   font-size: 13px;
 }
 
+.pgr-help {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 700;
+}
+
 .pgr-grid {
   display: grid;
   grid-template-columns: 1fr; /* match Gas Type form */
