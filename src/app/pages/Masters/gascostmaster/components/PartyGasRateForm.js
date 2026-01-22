@@ -13,10 +13,16 @@ const DEFAULTS = {
   is_active: true
 };
 
+// Backend currently validates effective_to as required.
+// To support "open-ended" UI without backend changes, send a far-future date.
+const OPEN_ENDED_TO = '9999-12-31T23:59';
+
 function toDateTimeLocalValue(v) {
   if (!v) return '';
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return '';
+  // Treat far-future "open-ended" as blank in UI
+  if (d.getFullYear() >= 9999) return '';
   const pad = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
@@ -94,7 +100,8 @@ export default function PartyGasRateForm({
           rate: Number(form.rate),
           currency: 'INR',
           effective_from: String(form.effective_from).trim(),
-          effective_to: String(form.effective_to || '').trim() || null,
+          // Optional in UI; send far-future when blank to satisfy backend validation.
+          effective_to: String(form.effective_to || '').trim() || OPEN_ENDED_TO,
           is_active: !!form.is_active
         }
       : {
@@ -108,7 +115,8 @@ export default function PartyGasRateForm({
           rate: Number(form.rate),
           currency: 'INR',
           effective_from: String(form.effective_from).trim(),
-          effective_to: String(form.effective_to || '').trim() || null,
+          // Optional in UI; send far-future when blank to satisfy backend validation.
+          effective_to: String(form.effective_to || '').trim() || OPEN_ENDED_TO,
           is_active: !!form.is_active
         };
 

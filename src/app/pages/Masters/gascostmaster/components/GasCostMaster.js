@@ -95,19 +95,32 @@ export default function GasCostMaster() {
     (async () => {
       try {
         const [g, u, cf, p] = await Promise.all([
-          gasTypeService.getGasTypesDropdown({ active: 1 }),
+          // Use full list to ensure dropdown values are numeric IDs (API dropdown may return codes).
+          gasTypeService.getGasTypes({ active: 1 }),
           unitOfMeasureService.getUnits({ include_inactive: true, dropdown: true }),
-          cylinderFamilyService.getCylinderFamilies({ dropdown: true, active: 'all' }),
+          // Use full list to ensure dropdown values are numeric CylinderFamilyID (dropdown may return code).
+          cylinderFamilyService.getCylinderFamilies({ active: 'all' }),
           partyService.getParties({ company_id: companyId, branch_id: branchId, page: 1, limit: 200 })
         ]);
 
-        setGasTypes(g?.data || []);
+        const gasOpts = (g?.data || [])
+          .map((x) => ({
+            value: x.id ?? x.GasTypeID ?? x.gas_type_id,
+            label: x.gas_code && x.gas_name ? `${x.gas_code} - ${x.gas_name}` : x.gas_name || x.gas_code || String(x.id ?? '')
+          }))
+          .filter((x) => x.value != null && x.label);
+        setGasTypes(gasOpts);
         setUnits(u?.data || []);
 
-        const cyl = (cf?.data || []).map((x) => ({
-          value: x.value ?? x.id,
-          label: x.label ?? x.cylinder_family_name ?? x.cylinder_family_code ?? String(x.value ?? x.id ?? '')
-        }));
+        const cyl = (cf?.data || [])
+          .map((x) => ({
+            value: x.id ?? x.CylinderFamilyID ?? x.cylinder_family_id,
+            label:
+              x.cylinder_family_code && x.cylinder_family_name
+                ? `${x.cylinder_family_code} - ${x.cylinder_family_name}`
+                : x.cylinder_family_name || x.cylinder_family_code || String(x.id ?? '')
+          }))
+          .filter((x) => x.value != null && x.label);
         setCylinderFamilies(cyl.filter((x) => x.value != null && x.label));
 
         const partyOpts = (p?.data || [])
@@ -199,7 +212,8 @@ export default function GasCostMaster() {
       {
         id: 'effective_to',
         header: 'To',
-        accessor: (r) => (r.effective_to ? fmtDateTime(r.effective_to) : 'Open-ended'),
+        accessor: (r) =>
+          !r.effective_to || String(r.effective_to).startsWith('9999-12-31') ? 'Open-ended' : fmtDateTime(r.effective_to),
         defaultVisible: true
       },
       { id: 'is_active', header: 'Active', accessor: (r) => (r.is_active ? 'Yes' : 'No'), defaultVisible: true }
