@@ -3,7 +3,7 @@
 }
 
 .pgr-form .form-header {
-  padding: 14px 18px; /* slimmer header */
+  padding: 12px 16px; /* slimmer header */
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: #ffffff;
   display: flex;
@@ -11,6 +11,7 @@
   justify-content: space-between;
   gap: 12px;
   border-radius: 0; /* match other master forms */
+  margin-bottom: 10px; /* space before first field */
 }
 
 .pgr-form .form-header h3 {

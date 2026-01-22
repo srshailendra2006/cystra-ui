@@ -8,9 +8,10 @@
 }
 
 .form-header {
-  padding: 20px 24px;
+  padding: 14px 18px; /* slimmer like other masters */
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
+  margin-bottom: 10px; /* space before first field */
 }
 
 .form-header-row {
