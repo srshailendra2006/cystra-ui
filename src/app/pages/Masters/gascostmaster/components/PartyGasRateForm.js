@@ -34,6 +34,7 @@ export default function PartyGasRateForm({
   const isEdit = !!selectedRate?.id;
   const [form, setForm] = React.useState(DEFAULTS);
   const [error, setError] = React.useState('');
+  const ownership = String(form.ownership_type || 'OWN').toUpperCase();
 
   // Reset first (avoid overriding edit prefill on initial mount)
   React.useEffect(() => {
@@ -63,6 +64,8 @@ export default function PartyGasRateForm({
     if (!String(form.gas_type_id || '').trim()) return 'Gas Type is required.';
     if (!String(form.unit_of_measure_id || '').trim()) return 'UOM is required.';
     if (!String(form.ownership_type || '').trim()) return 'Ownership is required.';
+    // When OWN, Party must not apply
+    if (ownership === 'OWN' && String(form.party_id || '').trim()) return 'Party must be blank when Ownership is OWN.';
     if (String(form.rate || '').trim() === '') return 'Rate is required.';
     const rateNum = Number(form.rate);
     if (!Number.isFinite(rateNum) || rateNum < 0) return 'Rate must be a valid number.';
@@ -93,11 +96,13 @@ export default function PartyGasRateForm({
           is_active: !!form.is_active
         }
       : {
-          party_id: form.party_id ? Number(form.party_id) : null,
+          // Ownership = OWN => party_id must be NULL (default or company-owned pricing)
+          // Ownership = PARTY => party_id may be NULL (default PARTY rate) or a specific Party override
+          party_id: ownership === 'OWN' ? null : form.party_id ? Number(form.party_id) : null,
           gas_type_id: Number(form.gas_type_id),
           cylinder_family_id: form.cylinder_family_id ? Number(form.cylinder_family_id) : null,
           unit_of_measure_id: Number(form.unit_of_measure_id),
-          ownership_type: String(form.ownership_type || 'OWN').trim().toUpperCase(),
+          ownership_type: ownership,
           rate: Number(form.rate),
           currency: 'INR',
           effective_from: String(form.effective_from).trim(),
@@ -125,8 +130,14 @@ export default function PartyGasRateForm({
           <select
             value={form.party_id}
             onChange={(e) => setField('party_id', e.target.value)}
-            disabled={isEdit}
-            title={isEdit ? 'Party cannot be changed on update' : undefined}
+            disabled={isEdit || ownership === 'OWN'}
+            title={
+              isEdit
+                ? 'Party cannot be changed on update'
+                : ownership === 'OWN'
+                  ? 'Party is not applicable for Ownership = OWN'
+                  : undefined
+            }
           >
             <option value="">Default rates (no party)</option>
             {parties.map((p) => (
@@ -148,7 +159,11 @@ export default function PartyGasRateForm({
                 name="ownership_type"
                 value="OWN"
                 checked={form.ownership_type === 'OWN'}
-                onChange={() => setField('ownership_type', 'OWN')}
+                onChange={() => {
+                  setField('ownership_type', 'OWN');
+                  // Party must NOT apply for OWN
+                  setField('party_id', '');
+                }}
                 disabled={isEdit}
               />
               OWN

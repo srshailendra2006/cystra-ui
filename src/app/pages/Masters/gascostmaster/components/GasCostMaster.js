@@ -236,8 +236,12 @@ export default function GasCostMaster() {
       // If the new/updated record is inactive, allow overlap (backend may still enforce its own rule).
       if (payload?.is_active === false) return '';
 
+      // Ownership = OWN => party_id must be treated as NULL (Party must not apply)
+      const normalizedPayloadPartyId =
+        String(payload?.ownership_type || '').toUpperCase() === 'OWN' ? null : payload?.party_id ?? null;
+
       const combo = {
-        party_id: isEdit ? selected?.party_id ?? null : payload.party_id ?? null,
+        party_id: isEdit ? selected?.party_id ?? null : normalizedPayloadPartyId,
         gas_type_id: isEdit ? selected?.gas_type_id : payload.gas_type_id,
         cylinder_family_id: isEdit ? selected?.cylinder_family_id ?? null : payload.cylinder_family_id ?? null,
         ownership_type: isEdit ? selected?.ownership_type : payload.ownership_type
