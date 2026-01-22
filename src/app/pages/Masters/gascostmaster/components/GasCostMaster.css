@@ -97,6 +97,10 @@
 .gascost-form-section {
   position: sticky;
   top: 20px;
+  background: #ffffff; /* match other masters (Gas Type) */
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
 }
 
 .gascost-list-section {
