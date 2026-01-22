@@ -8,4 +8,5 @@ export { default as gasCategoryService } from './gasCategoryService';
 export { default as unitOfMeasureService } from './unitOfMeasureService';
 export { default as cylinderFamilyService } from './cylinderFamilyService';
 export { default as gasTypeCylinderFamilyMapService } from './gasTypeCylinderFamilyMapService';
+export { default as partyGasRateService } from './partyGasRateService';
 

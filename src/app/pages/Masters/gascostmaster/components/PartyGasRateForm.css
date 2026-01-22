@@ -1,0 +1,151 @@
+.pgr-form {
+  padding: 14px;
+}
+
+.pgr-form .form-header {
+  padding: 20px 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 12px;
+}
+
+.pgr-form .form-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.pgr-form .form-header-close-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  height: 34px;
+  width: 34px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pgr-form .form-header-close-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.pgr-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin: 12px 0;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.pgr-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pgr-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 900;
+  color: #111827;
+  margin-bottom: 6px;
+}
+
+.pgr-field input,
+.pgr-field select {
+  width: 100%;
+  height: 36px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 0 10px;
+  outline: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2c3e50;
+  background: #ffffff;
+}
+
+.pgr-field input:focus,
+.pgr-field select:focus {
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.12);
+}
+
+.pgr-field-inline {
+  grid-column: 1 / -1;
+}
+
+.pgr-radio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 36px;
+}
+
+.pgr-radio label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 800;
+  color: #111827;
+}
+
+.pgr-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  color: #111827;
+}
+
+.pgr-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pgr-btn {
+  flex: 1;
+  height: 38px;
+  border: none;
+  border-radius: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.pgr-btn.primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #ffffff;
+}
+
+.pgr-btn.secondary {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.pgr-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.req {
+  color: #ef4444;
+}
+
+@media (max-width: 920px) {
+  .pgr-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
