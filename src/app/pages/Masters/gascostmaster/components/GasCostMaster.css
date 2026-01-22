@@ -1,5 +1,6 @@
 .gascost-master {
-  padding: 20px;
+  /* Slightly tighter left padding so the form aligns closer to the sidebar like other masters */
+  padding: 16px 20px 20px 12px;
 }
 
 .gascost-header {
@@ -85,7 +86,7 @@
 .gascost-content {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 14px;
+  gap: 12px;
 }
 
 .gascost-content.with-form {

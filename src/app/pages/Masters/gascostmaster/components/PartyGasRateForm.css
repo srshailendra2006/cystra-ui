@@ -55,14 +55,19 @@
 
 .pgr-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
+}
+
+.pgr-row .pgr-field {
+  min-width: 0; /* prevents overflow clipping inside narrow side panel */
 }
 
 .pgr-dt {
   height: 34px; /* slightly more compact than other inputs */
   font-weight: 800;
-  font-size: 12.5px;
+  font-size: 12px;
+  padding: 0 8px;
 }
 
 .pgr-field label {
