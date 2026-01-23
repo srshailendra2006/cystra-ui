@@ -8,6 +8,7 @@ import partyService from '../../../../../core/services/partyService';
 import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
 import CollapsibleFormPanel from '../../../../../shared/components/CollapsibleFormPanel/CollapsibleFormPanel';
 import PartyGasRateForm from './PartyGasRateForm';
+import GasCostHistoryModal from './GasCostHistoryModal';
 import './GasCostMaster.css';
 
 function fmtDateTime(v) {
@@ -31,6 +32,11 @@ function overlap(aFrom, aTo, bFrom, bTo) {
   const bEnd = bt ? bt.getTime() : Number.POSITIVE_INFINITY;
   // [from, to) overlap check
   return af.getTime() < bEnd && bf.getTime() < aEnd;
+}
+
+function toLocalDateTimeString(d) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export default function GasCostMaster() {
@@ -139,6 +145,11 @@ export default function GasCostMaster() {
   const [isFormOpen, setIsFormOpen] = React.useState(false);
   const [selected, setSelected] = React.useState(null);
   const [formResetSeq, setFormResetSeq] = React.useState(0);
+  const [formMode, setFormMode] = React.useState('create'); // create | revise
+
+  const [historyOpen, setHistoryOpen] = React.useState(false);
+  const [historyRows, setHistoryRows] = React.useState([]);
+  const [historyTitle, setHistoryTitle] = React.useState('');
 
   const filteredRows = React.useMemo(() => {
     const q = String(searchTerm || '').trim().toLowerCase();
@@ -257,24 +268,64 @@ export default function GasCostMaster() {
 
   const handleAdd = () => {
     setSelected(null);
+    setFormMode('create');
     setIsFormOpen(true);
   };
 
-  const handleEdit = async (row) => {
+  const handleRevise = async (row) => {
+    // Revise Rate workflow only for ACTIVE rows (we want to keep history).
+    if (!row?.is_active) return;
+
     try {
       if (row?.id) {
         const res = await partyGasRateService.getPartyGasRateById(row.id);
         if (res?.success && res.data) {
           setSelected(res.data);
+          setFormMode('revise');
           setIsFormOpen(true);
           return;
         }
       }
     } catch (e) {
-      console.warn('Falling back to row for edit gas cost:', e);
+      console.warn('Falling back to row for revise gas cost:', e);
     }
+
     setSelected(row);
+    setFormMode('revise');
     setIsFormOpen(true);
+  };
+
+  const openHistory = async (row) => {
+    if (!row) return;
+    setHistoryOpen(true);
+    setHistoryRows([]);
+    setHistoryTitle('Gas Cost History');
+    try {
+      // Fetch broad (active=all) and filter client-side for exact dimension match.
+      // If party_id is set, include it; if null (default), omit to avoid backend treating it as "default only".
+      const params = { active: 'all' };
+      if (row.party_id != null) params.party_id = row.party_id;
+      if (row.gas_type_id != null) params.gas_type_id = row.gas_type_id;
+
+      const res = await partyGasRateService.getPartyGasRates(params);
+      const all = res.data || [];
+
+      const match = (r) =>
+        String(r.party_id ?? '') === String(row.party_id ?? '') &&
+        String(r.gas_type_id ?? '') === String(row.gas_type_id ?? '') &&
+        String(r.cylinder_family_id ?? '') === String(row.cylinder_family_id ?? '') &&
+        String(r.unit_of_measure_id ?? '') === String(row.unit_of_measure_id ?? '') &&
+        String((r.ownership_type || '').toUpperCase()) === String((row.ownership_type || '').toUpperCase());
+
+      const filtered = all.filter(match).sort((a, b) => new Date(b.effective_from) - new Date(a.effective_from));
+      setHistoryRows(filtered);
+
+      const gas = row.gas_type_id ? gasTypeLabelById.get(String(row.gas_type_id)) || String(row.gas_type_id) : 'Gas';
+      const own = String(row.ownership_type || '').toUpperCase() || '-';
+      setHistoryTitle(`${gas} • ${own}`);
+    } catch (e) {
+      console.warn('History fetch failed:', e);
+    }
   };
 
   const validateOverlap = React.useCallback(
@@ -316,16 +367,41 @@ export default function GasCostMaster() {
   const handleSave = async (payload) => {
     setError('');
     try {
-      const isEdit = !!selected?.id;
-      const msg = validateOverlap({ currentId: selected?.id, payload, isEdit });
+      const isRevise = formMode === 'revise' && !!selected?.id;
+      const msg = validateOverlap({ currentId: isRevise ? null : selected?.id, payload, isEdit: false });
       if (msg) {
         setError(msg);
         return;
       }
 
-      if (isEdit) {
-        await partyGasRateService.updatePartyGasRate(selected.id, payload);
+      if (isRevise) {
+        // 1) Close/deactivate old row (PUT)
+        // effective_to = new_effective_from - 1 day
+        // is_active = false
+        const newFrom = new Date(payload.effective_from);
+        const oldFrom = new Date(selected.effective_from);
+        if (Number.isNaN(newFrom.getTime())) throw new Error('Invalid Effective From');
+        if (Number.isNaN(oldFrom.getTime())) throw new Error('Invalid existing Effective From');
+        if (newFrom <= oldFrom) {
+          throw new Error('Effective From (new) must be after the existing Effective From to revise rate.');
+        }
+
+        const closeTo = new Date(newFrom.getTime());
+        closeTo.setDate(closeTo.getDate() - 1);
+        const closeToStr = toLocalDateTimeString(closeTo);
+
+        await partyGasRateService.updatePartyGasRate(selected.id, {
+          rate: Number(selected.rate),
+          currency: 'INR',
+          effective_from: selected.effective_from,
+          effective_to: closeToStr,
+          is_active: false
+        });
+
+        // 2) Insert new row (POST) with same dimensions
+        await partyGasRateService.createPartyGasRate(payload);
       } else {
+        // Normal create
         await partyGasRateService.createPartyGasRate(payload);
       }
 
@@ -333,6 +409,7 @@ export default function GasCostMaster() {
       setIsFormOpen(false);
       setSelected(null);
       setFormResetSeq((s) => s + 1);
+      setFormMode('create');
     } catch (e) {
       setError(e?.message || 'Save failed');
     }
@@ -404,12 +481,14 @@ export default function GasCostMaster() {
                   setIsFormOpen(false);
                   setSelected(null);
                   setFormResetSeq((s) => s + 1);
+                  setFormMode('create');
                 }}
                 onSubmit={handleSave}
                 parties={parties}
                 gasTypes={gasTypes}
                 cylinderFamilies={cylinderFamilies}
                 units={units}
+                mode={formMode}
               />
             </CollapsibleFormPanel>
           </div>
@@ -478,10 +557,19 @@ export default function GasCostMaster() {
                               <button
                                 type="button"
                                 className="btn-action-icon"
-                                title="Edit"
-                                onClick={() => handleEdit(r)}
+                                title={r.is_active ? 'Revise Rate' : 'Revise available only for active rows'}
+                                onClick={() => handleRevise(r)}
+                                disabled={!r.is_active}
                               >
                                 ✏️
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-action-icon"
+                                title="History"
+                                onClick={() => openHistory(r)}
+                              >
+                                🕘
                               </button>
                               <button
                                 type="button"
@@ -508,6 +596,17 @@ export default function GasCostMaster() {
           )}
         </div>
       </div>
+
+      {historyOpen ? (
+        <GasCostHistoryModal
+          title={historyTitle}
+          rows={historyRows}
+          onClose={() => {
+            setHistoryOpen(false);
+            setHistoryRows([]);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

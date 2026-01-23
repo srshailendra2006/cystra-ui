@@ -35,9 +35,10 @@ export default function PartyGasRateForm({
   parties = [],
   gasTypes = [],
   cylinderFamilies = [],
-  units = []
+  units = [],
+  mode = 'create' // create | revise
 }) {
-  const isEdit = !!selectedRate?.id;
+  const isRevise = mode === 'revise';
   const [form, setForm] = React.useState(DEFAULTS);
   const [error, setError] = React.useState('');
   const ownership = String(form.ownership_type || 'OWN').toUpperCase();
@@ -94,31 +95,23 @@ export default function PartyGasRateForm({
       return;
     }
 
-    const payload = isEdit
-      ? {
-          // Update endpoint requires ONLY these fields
-          rate: Number(form.rate),
-          currency: 'INR',
-          effective_from: String(form.effective_from).trim(),
-          // Optional in UI; send far-future when blank to satisfy backend validation.
-          effective_to: String(form.effective_to || '').trim() || OPEN_ENDED_TO,
-          is_active: !!form.is_active
-        }
-      : {
-          // Ownership = OWN => party_id must be NULL (default or company-owned pricing)
-          // Ownership = PARTY => party_id may be NULL (default PARTY rate) or a specific Party override
-          party_id: ownership === 'OWN' ? null : form.party_id ? Number(form.party_id) : null,
-          gas_type_id: Number(form.gas_type_id),
-          cylinder_family_id: form.cylinder_family_id ? Number(form.cylinder_family_id) : null,
-          unit_of_measure_id: Number(form.unit_of_measure_id),
-          ownership_type: ownership,
-          rate: Number(form.rate),
-          currency: 'INR',
-          effective_from: String(form.effective_from).trim(),
-          // Optional in UI; send far-future when blank to satisfy backend validation.
-          effective_to: String(form.effective_to || '').trim() || OPEN_ENDED_TO,
-          is_active: !!form.is_active
-        };
+    // For both create + revise we create a NEW row (history-safe).
+    // We keep effective_to open-ended when blank (far-future) due to backend validation.
+    const payload = {
+      // Ownership = OWN => party_id must be NULL (default or company-owned pricing)
+      // Ownership = PARTY => party_id may be NULL (default PARTY rate) or a specific Party override
+      party_id: ownership === 'OWN' ? null : form.party_id ? Number(form.party_id) : null,
+      gas_type_id: Number(form.gas_type_id),
+      cylinder_family_id: form.cylinder_family_id ? Number(form.cylinder_family_id) : null,
+      unit_of_measure_id: Number(form.unit_of_measure_id),
+      ownership_type: ownership,
+      rate: Number(form.rate),
+      currency: 'INR',
+      effective_from: String(form.effective_from).trim(),
+      effective_to: String(form.effective_to || '').trim() || OPEN_ENDED_TO,
+      // New rows should be active; revise flow will close the old row separately.
+      is_active: true
+    };
 
     await onSubmit(payload);
   };
@@ -126,7 +119,7 @@ export default function PartyGasRateForm({
   return (
     <form className="pgr-form" onSubmit={handleSave}>
       <div className="form-header">
-        <h3>{isEdit ? 'Edit Gas Cost' : 'Add Gas Cost'}</h3>
+        <h3>{isRevise ? 'Revise Rate' : 'Add Gas Cost'}</h3>
         <button type="button" className="form-header-close-btn" onClick={onClose} title="Close">
           ✕
         </button>
@@ -151,7 +144,7 @@ export default function PartyGasRateForm({
                   // Party must NOT apply for OWN
                   setField('party_id', '');
                 }}
-                disabled={isEdit}
+                disabled={isRevise}
               />
               OWN
             </label>
@@ -162,7 +155,7 @@ export default function PartyGasRateForm({
                 value="PARTY"
                 checked={form.ownership_type === 'PARTY'}
                 onChange={() => setField('ownership_type', 'PARTY')}
-                disabled={isEdit}
+                disabled={isRevise}
               />
               PARTY
             </label>
@@ -174,10 +167,10 @@ export default function PartyGasRateForm({
           <select
             value={form.party_id}
             onChange={(e) => setField('party_id', e.target.value)}
-            disabled={isEdit || ownership === 'OWN'}
+            disabled={isRevise || ownership === 'OWN'}
             title={
-              isEdit
-                ? 'Party cannot be changed on update'
+              isRevise
+                ? 'Dimensions are locked during revise'
                 : ownership === 'OWN'
                   ? 'Party is not applicable for Ownership = OWN'
                   : undefined
@@ -199,8 +192,8 @@ export default function PartyGasRateForm({
           <select
             value={form.gas_type_id}
             onChange={(e) => setField('gas_type_id', e.target.value)}
-            disabled={isEdit}
-            title={isEdit ? 'Gas Type cannot be changed on update' : undefined}
+            disabled={isRevise}
+            title={isRevise ? 'Dimensions are locked during revise' : undefined}
           >
             <option value="">Select Gas Type</option>
             {gasTypes.map((g) => (
@@ -216,8 +209,8 @@ export default function PartyGasRateForm({
           <select
             value={form.cylinder_family_id}
             onChange={(e) => setField('cylinder_family_id', e.target.value)}
-            disabled={isEdit}
-            title={isEdit ? 'Cylinder Family cannot be changed on update' : undefined}
+            disabled={isRevise}
+            title={isRevise ? 'Dimensions are locked during revise' : undefined}
           >
             <option value="">(NULL) Volume-based</option>
             {cylinderFamilies.map((c) => (
@@ -235,8 +228,8 @@ export default function PartyGasRateForm({
           <select
             value={form.unit_of_measure_id}
             onChange={(e) => setField('unit_of_measure_id', e.target.value)}
-            disabled={isEdit}
-            title={isEdit ? 'UOM cannot be changed on update' : undefined}
+            disabled={isRevise}
+            title={isRevise ? 'Dimensions are locked during revise' : undefined}
           >
             <option value="">Select UOM</option>
             {units.map((u) => (
@@ -290,7 +283,7 @@ export default function PartyGasRateForm({
 
         <div className="pgr-field pgr-field-inline">
           <label className="pgr-check">
-            <input type="checkbox" checked={!!form.is_active} onChange={(e) => setField('is_active', e.target.checked)} />
+            <input type="checkbox" checked={true} disabled />
             Active
           </label>
         </div>
