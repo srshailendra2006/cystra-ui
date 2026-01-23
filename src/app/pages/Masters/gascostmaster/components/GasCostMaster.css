@@ -201,15 +201,16 @@
   font-size: 12px;
   border-bottom: 1px solid #eef0f2;
   white-space: nowrap;
+  vertical-align: middle;
 }
 
 .gascost-table th {
   text-align: left;
 }
 
-.gascost-table td.num-cell,
-.gascost-table th.num-cell {
-  text-align: right;
+.gascost-table td.center-cell,
+.gascost-table th.center-cell {
+  text-align: center;
 }
 
 .gascost-table thead th {
@@ -224,8 +225,18 @@
 }
 
 .actions-cell {
-  text-align: right;
   white-space: nowrap;
+}
+
+.gascost-table th.actions-cell {
+  text-align: center;
+}
+
+.gascost-table td.actions-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
 }
 
 .btn-action-icon {

@@ -459,8 +459,8 @@ export default function GasCostMaster() {
                         className={
                           c.id === 'actions'
                             ? 'actions-cell'
-                            : c.id === 'rate'
-                              ? 'num-cell'
+                            : c.id === 'rate' || c.id === 'is_active'
+                              ? 'center-cell'
                               : undefined
                         }
                       >
@@ -496,7 +496,7 @@ export default function GasCostMaster() {
                           );
                         }
                         return (
-                          <td key={c.id} className={c.id === 'rate' ? 'num-cell' : undefined}>
+                          <td key={c.id} className={c.id === 'rate' || c.id === 'is_active' ? 'center-cell' : undefined}>
                             {c.accessor ? c.accessor(r) : ''}
                           </td>
                         );
