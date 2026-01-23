@@ -186,8 +186,7 @@ export default function GasCostMaster() {
           const own = String(r.ownership_type || '').toUpperCase();
           if (!own) return '-';
           if (own === 'OWN') return 'OWN (Company)';
-          // PARTY ownership: PartyID null => default party rate; else party-specific override
-          if (own === 'PARTY') return r.party_id ? 'PARTY (Override)' : 'PARTY (Default)';
+          if (own === 'PARTY') return 'PARTY';
           return own;
         },
         defaultVisible: true,
