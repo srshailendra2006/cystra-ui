@@ -176,19 +176,22 @@ export default function GasCostMaster() {
         id: 'party',
         header: 'Party',
         accessor: (r) => (r.party_id ? partyLabelById.get(String(r.party_id)) || String(r.party_id) : 'Default'),
-        defaultVisible: true
+        defaultVisible: true,
+        mandatory: true
       },
       {
         id: 'ownership_type',
         header: 'Ownership',
         accessor: (r) => r.ownership_type || '-',
-        defaultVisible: true
+        defaultVisible: true,
+        mandatory: true
       },
       {
         id: 'gas_type',
         header: 'Gas Type',
         accessor: (r) => (r.gas_type_id ? gasTypeLabelById.get(String(r.gas_type_id)) || String(r.gas_type_id) : '-'),
-        defaultVisible: true
+        defaultVisible: true,
+        mandatory: true
       },
       {
         id: 'cylinder_family',
@@ -206,17 +209,18 @@ export default function GasCostMaster() {
           r.unit_of_measure_id ? uomLabelById.get(String(r.unit_of_measure_id)) || String(r.unit_of_measure_id) : '-',
         defaultVisible: true
       },
-      { id: 'rate', header: 'Rate', accessor: (r) => (r.rate == null ? '-' : String(r.rate)), defaultVisible: true },
+      { id: 'rate', header: 'Rate', accessor: (r) => (r.rate == null ? '-' : String(r.rate)), defaultVisible: true, mandatory: true },
       { id: 'currency', header: 'Currency', accessor: (r) => r.currency || 'INR', defaultVisible: false },
-      { id: 'effective_from', header: 'From', accessor: (r) => fmtDateTime(r.effective_from), defaultVisible: true },
+      { id: 'effective_from', header: 'From', accessor: (r) => fmtDateTime(r.effective_from), defaultVisible: true, mandatory: true },
       {
         id: 'effective_to',
         header: 'To',
         accessor: (r) =>
           !r.effective_to || String(r.effective_to).startsWith('9999-12-31') ? 'Open-ended' : fmtDateTime(r.effective_to),
-        defaultVisible: true
+        defaultVisible: true,
+        mandatory: true
       },
-      { id: 'is_active', header: 'Active', accessor: (r) => (r.is_active ? 'Yes' : 'No'), defaultVisible: true }
+      { id: 'is_active', header: 'Active', accessor: (r) => (r.is_active ? 'Yes' : 'No'), defaultVisible: true, mandatory: true }
     ];
 
     return [...base, { id: 'actions', header: 'Actions', accessor: () => '', mandatory: true, exportable: false }];
@@ -233,6 +237,17 @@ export default function GasCostMaster() {
     });
     return columns.filter((c) => set.has(c.id));
   }, [columns, visibleColumnIds]);
+
+  // Safety: if user prefs accidentally hide everything except actions, restore sensible defaults.
+  React.useEffect(() => {
+    const set = new Set(visibleColumnIds || []);
+    const nonActions = (columns || []).filter((c) => c.id !== 'actions' && c.defaultVisible);
+    const hasAnyNonAction = nonActions.some((c) => set.has(c.id));
+    if (!hasAnyNonAction) {
+      setVisibleColumnIds(columns.filter((c) => c.mandatory || c.defaultVisible === true).map((c) => c.id));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columns]);
 
   const handleAdd = () => {
     setSelected(null);
