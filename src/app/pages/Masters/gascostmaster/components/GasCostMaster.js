@@ -393,9 +393,6 @@ export default function GasCostMaster() {
         const closeToStr = toLocalDateTimeString(closeTo);
 
         await partyGasRateService.updatePartyGasRate(selected.id, {
-          rate: Number(selected.rate),
-          currency: 'INR',
-          effective_from: selected.effective_from,
           effective_to: closeToStr,
           is_active: false
         });
