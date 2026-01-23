@@ -176,13 +176,20 @@ export default function GasCostMaster() {
         id: 'party',
         header: 'Party',
         accessor: (r) => (r.party_id ? partyLabelById.get(String(r.party_id)) || String(r.party_id) : 'Default'),
-        defaultVisible: true,
-        mandatory: true
+        defaultVisible: false,
+        mandatory: false
       },
       {
         id: 'ownership_type',
         header: 'Ownership',
-        accessor: (r) => r.ownership_type || '-',
+        accessor: (r) => {
+          const own = String(r.ownership_type || '').toUpperCase();
+          if (!own) return '-';
+          if (own === 'OWN') return 'OWN (Company)';
+          // PARTY ownership: PartyID null => default party rate; else party-specific override
+          if (own === 'PARTY') return r.party_id ? 'PARTY (Override)' : 'PARTY (Default)';
+          return own;
+        },
         defaultVisible: true,
         mandatory: true
       },
@@ -447,7 +454,18 @@ export default function GasCostMaster() {
                 <thead>
                   <tr>
                     {visibleColumns.map((c) => (
-                      <th key={c.id}>{c.header}</th>
+                      <th
+                        key={c.id}
+                        className={
+                          c.id === 'actions'
+                            ? 'actions-cell'
+                            : c.id === 'rate'
+                              ? 'num-cell'
+                              : undefined
+                        }
+                      >
+                        {c.header}
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -477,7 +495,11 @@ export default function GasCostMaster() {
                             </td>
                           );
                         }
-                        return <td key={c.id}>{c.accessor ? c.accessor(r) : ''}</td>;
+                        return (
+                          <td key={c.id} className={c.id === 'rate' ? 'num-cell' : undefined}>
+                            {c.accessor ? c.accessor(r) : ''}
+                          </td>
+                        );
                       })}
                     </tr>
                   ))}

@@ -203,6 +203,15 @@
   white-space: nowrap;
 }
 
+.gascost-table th {
+  text-align: left;
+}
+
+.gascost-table td.num-cell,
+.gascost-table th.num-cell {
+  text-align: right;
+}
+
 .gascost-table thead th {
   background: #f8f9fa;
   text-transform: uppercase;
