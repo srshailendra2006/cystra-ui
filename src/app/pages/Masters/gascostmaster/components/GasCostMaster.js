@@ -368,7 +368,9 @@ export default function GasCostMaster() {
     setError('');
     try {
       const isRevise = formMode === 'revise' && !!selected?.id;
-      const msg = validateOverlap({ currentId: isRevise ? null : selected?.id, payload, isEdit: false });
+      // Important: In revise flow we close the currently-active row first, so it must be excluded
+      // from overlap validation (otherwise it will always "overlap" with the new revision).
+      const msg = validateOverlap({ currentId: selected?.id, payload, isEdit: false });
       if (msg) {
         setError(msg);
         return;
