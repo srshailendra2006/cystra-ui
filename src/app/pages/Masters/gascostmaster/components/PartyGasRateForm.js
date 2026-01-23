@@ -291,7 +291,7 @@ export default function PartyGasRateForm({
 
       <div className="pgr-actions">
         <button type="submit" className="pgr-btn primary">
-          {isEdit ? 'Update' : 'Save'}
+          {isRevise ? 'Revise' : 'Save'}
         </button>
         <button type="button" className="pgr-btn" onClick={onClose}>
           Cancel
