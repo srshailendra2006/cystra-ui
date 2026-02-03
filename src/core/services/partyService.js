@@ -645,6 +645,41 @@ class PartyService {
       };
     }
   }
+
+  /**
+   * Party CSV upload (bulk upsert)
+   * POST /api/v1/parties/upload
+   *
+   * FormData:
+   * - file (required): CSV file
+   *
+   * IMPORTANT: Do NOT set Content-Type manually; axios/browser will set multipart boundary automatically.
+   */
+  async uploadPartiesCsv(formData) {
+    try {
+      const res = await api.post('/api/v1/parties/upload', formData, {
+        // api.js sets default Content-Type: application/json.
+        // For FormData, we must remove it so axios/browser can set multipart boundary automatically.
+        transformRequest: (data, headers) => {
+          if (headers) {
+            delete headers['Content-Type'];
+            delete headers['content-type'];
+          }
+          return data;
+        }
+      });
+      const p = res.data;
+      const ok = p?.status === 'success' || p?.success === true;
+      if (!ok) throw new Error(p?.message || 'Failed to upload parties');
+      return { success: true, data: p?.data, message: p?.message };
+    } catch (error) {
+      console.error('Upload parties CSV error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to upload parties'
+      };
+    }
+  }
 }
 
 export default new PartyService();

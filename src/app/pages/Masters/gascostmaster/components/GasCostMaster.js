@@ -9,6 +9,7 @@ import TableToolbar from '../../../../../shared/components/TableToolbar/TableToo
 import CollapsibleFormPanel from '../../../../../shared/components/CollapsibleFormPanel/CollapsibleFormPanel';
 import PartyGasRateForm from './PartyGasRateForm';
 import GasCostHistoryModal from './GasCostHistoryModal';
+import GasRateUploadModal from './GasRateUploadModal';
 import './GasCostMaster.css';
 
 function fmtDateTime(v) {
@@ -146,6 +147,7 @@ export default function GasCostMaster() {
   const [selected, setSelected] = React.useState(null);
   const [formResetSeq, setFormResetSeq] = React.useState(0);
   const [formMode, setFormMode] = React.useState('create'); // create | revise
+  const [showUploadModal, setShowUploadModal] = React.useState(false);
 
   const [historyOpen, setHistoryOpen] = React.useState(false);
   const [historyRows, setHistoryRows] = React.useState([]);
@@ -500,6 +502,9 @@ export default function GasCostMaster() {
               <button type="button" className="header-action-btn primary" onClick={handleAdd}>
                 + Add Gas Cost
               </button>
+              <button type="button" className="header-action-btn" onClick={() => setShowUploadModal(true)}>
+                ⬆️ Upload CSV
+              </button>
               <TableToolbar
                 storageKey="gas-costs"
                 prefKey="table.columns.gas-costs"
@@ -603,6 +608,15 @@ export default function GasCostMaster() {
           onClose={() => {
             setHistoryOpen(false);
             setHistoryRows([]);
+          }}
+        />
+      ) : null}
+
+      {showUploadModal ? (
+        <GasRateUploadModal
+          onClose={() => setShowUploadModal(false)}
+          onUploadSuccess={() => {
+            fetchList();
           }}
         />
       ) : null}

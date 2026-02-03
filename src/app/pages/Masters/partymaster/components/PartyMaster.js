@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../../../../core/context/AuthContext';
 import partyService from '../../../../../core/services/partyService';
 import PartyForm from './PartyForm';
+import PartyUploadModal from './PartyUploadModal';
 import TableToolbar from '../../../../../shared/components/TableToolbar/TableToolbar';
 import CollapsibleFormPanel from '../../../../../shared/components/CollapsibleFormPanel/CollapsibleFormPanel';
 import './PartyMaster.css';
@@ -46,6 +47,7 @@ const PartyMaster = () => {
   const [partyAddresses, setPartyAddresses] = useState([]); // existing + drafts, may include _deleted/_tempId
   const [formResetSeq, setFormResetSeq] = useState(0);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [showUploadModal, setShowUploadModal] = useState(false);
 
   const partyTypeNameById = React.useMemo(() => {
     const map = new Map();
@@ -524,6 +526,9 @@ const PartyMaster = () => {
               <button type="button" className="header-action-btn primary" onClick={handleAddNewParty}>
                 + Add Party
               </button>
+              <button type="button" className="header-action-btn" onClick={() => setShowUploadModal(true)}>
+                ⬆️ Upload CSV
+              </button>
               <TableToolbar
                 storageKey="parties"
                 prefKey="table.columns.parties"
@@ -597,6 +602,15 @@ const PartyMaster = () => {
           )}
         </div>
       </div>
+
+      {showUploadModal ? (
+        <PartyUploadModal
+          onClose={() => setShowUploadModal(false)}
+          onUploadSuccess={() => {
+            fetchParties();
+          }}
+        />
+      ) : null}
     </div>
   );
 };

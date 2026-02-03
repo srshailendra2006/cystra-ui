@@ -147,6 +147,41 @@ class PartyGasRateService {
       };
     }
   }
+
+  /**
+   * POST /api/v1/party-gas-rates/upload
+   * FormData:
+   * - file (required): CSV file
+   * - branch_id (optional): required only if JWT doesn't contain branch_id AND CSV uses party_code
+   *
+   * IMPORTANT: Do NOT set Content-Type manually; axios will set multipart boundary automatically.
+   */
+  async uploadPartyGasRatesCsv(formData) {
+    try {
+      const res = await api.post('/api/v1/party-gas-rates/upload', formData, {
+        // api.js sets default Content-Type: application/json.
+        // For FormData, we must remove it so axios/browser can set multipart boundary automatically.
+        transformRequest: (data, headers) => {
+          if (headers) {
+            // axios may store this in different casings
+            delete headers['Content-Type'];
+            delete headers['content-type'];
+          }
+          return data;
+        }
+      });
+      const p = res.data;
+      const ok = p?.status === 'success' || p?.success === true;
+      if (!ok) throw new Error(p?.message || 'Failed to upload gas rates');
+      return { success: true, data: p?.data, message: p?.message };
+    } catch (error) {
+      console.error('Upload party gas rates error:', error);
+      throw {
+        success: false,
+        message: error.message || 'Failed to upload gas rates'
+      };
+    }
+  }
 }
 
 export default new PartyGasRateService();

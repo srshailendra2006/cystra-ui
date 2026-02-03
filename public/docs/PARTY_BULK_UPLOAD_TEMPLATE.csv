@@ -1,0 +1,3 @@
+company_id,branch_id,party_code,party_name,party_category,party_type_id,party_category_id,contact_person,phone,email,pan_no,aadhar_no,company_category_id,gst_type_id,gstn,cin_no,msme_no,msme_type_id,udyam_no,is_active,address_type,address1,address2,address3,country,state,city,pincode
+1,1,P-001,ABC Hospital,Company,,,,John Doe,9999999999,contact@abchospital.com,PAN1234A,,,1,2,27AAECS1234F1Z5,CIN123,MSME123,1,UDYAM123,1,Billing,"Address line 1","Address line 2","",India,Maharashtra,Mumbai,400001
+1,1,P-002,Rahul Sharma,Individual,,,,Rahul Sharma,8888888888,rahul@example.com,PAN5678B,123412341234,,,,,,,1,Billing,"Address line 1","","",India,Maharashtra,Pune,411001
